@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container">
+    <h3>Stitch ↔ GitHub 同步助手</h3>
+
+    <!-- GitHub 配置区 -->
+    <details id="configSection">
+      <summary>⚙️ GitHub 私有仓库配置</summary>
+      <div class="form-group">
+        <label>Personal Access Token (需 repo 权限)</label>
+        <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx" />
+      </div>
+      <div class="form-row">
+        <input type="text" id="ghOwner" placeholder="用户名/组织 (Owner)" />
+        <input type="text" id="ghRepo" placeholder="仓库名 (Repo)" />
+      </div>
+      <div class="form-row">
+        <input type="text" id="ghBranch" value="main" placeholder="分支 (默认 main)" />
+        <button id="saveConfigBtn" class="btn-secondary">保存配置</button>
+      </div>
+    </details>
+
+    <hr />
+
+    <!-- 功能 1：从 GitHub 上传到 Stitch -->
+    <div class="section">
+      <div class="section-header">
+        <strong>1. GitHub 资料 → Stitch</strong>
+        <button id="loadFilesBtn" class="btn-small">刷新文件列表</button>
+      </div>
+      <div id="fileList" class="file-list">
+        <p class="hint">点击“刷新文件列表”加载私有仓库文件</p>
+      </div>
+      <button id="sendToStitchBtn" class="btn-primary">上传选中资料到当前 Stitch</button>
+    </div>
+
+    <hr />
+
+    <!-- 功能 2：从 Stitch 导出到 GitHub 或本地 -->
+    <div class="section">
+      <strong>2. Stitch 生成资料 → 导出</strong>
+      <div class="form-group" style="margin-top: 6px;">
+        <input type="text" id="exportPath" placeholder="保存路径，如: designs/home.html" />
+      </div>
+      <div class="form-row">
+        <button id="exportToGithubBtn" class="btn-primary">推送到 GitHub</button>
+        <button id="exportToLocalBtn" class="btn-secondary">保存到本地磁盘</button>
+      </div>
+    </div>
+
+    <div id="statusBar" class="status"></div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
