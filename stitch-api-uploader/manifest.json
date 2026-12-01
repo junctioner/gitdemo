@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Stitch Direct API Uploader",
+  "version": "1.0.0",
+  "description": "直接调用 Stitch API 上传 Markdown 文档与图片",
+  "permissions": [
+    "storage",
+    "cookies",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "https://stitch.google.com/*",
+    "https://*.googleapis.com/*",
+    "https://clients6.google.com/*"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Stitch API Uploader"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "stitch-api-uploader@local.dev",
+      "strict_min_version": "109.0"
+    }
+  }
+}

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body {
+      width: 360px;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      color: #1f2937;
+      background: #f9fafb;
+    }
+    h3 { margin: 0 0 10px 0; font-size: 15px; color: #111827; }
+    .card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    label { display: block; font-weight: 600; margin-bottom: 4px; color: #374151; }
+    input[type="text"], select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      background: #ecfdf5;
+      color: #065f46;
+      margin-bottom: 8px;
+    }
+    .status-warn { background: #fef3c7; color: #92400e; }
+    button {
+      width: 100%;
+      padding: 8px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    button.secondary {
+      background: #4b5563;
+      margin-top: 4px;
+    }
+    #log {
+      margin-top: 10px;
+      padding: 8px;
+      background: #111827;
+      color: #10b981;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 11px;
+      max-height: 140px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <h3>Stitch API 直传助手</h3>
+
+  <div class="card">
+    <div id="authStatus" class="status-badge status-warn">正在检测 Stitch 凭证...</div>
+
+    <label>调用协议模式</label>
+    <select id="apiMode">
+      <option value="rest">REST API (Multipart 二进制直传 - 适合大图/大MD)</option>
+      <option value="graphql">GraphQL Mutation (JSON/Base64 载荷)</option>
+    </select>
+
+    <label>API Endpoint (自动捕获或手动覆盖)</label>
+    <input type="text" id="endpointInput" placeholder="https://stitch.google.com/api/..." />
+
+    <label>Authorization / Bearer Token (留空则自动用 Cookie 签名)</label>
+    <input type="text" id="tokenInput" placeholder="Bearer ya29... 或 SAPISIDHASH ..." />
+
+    <label>Project ID (可选)</label>
+    <input type="text" id="projectIdInput" placeholder="从 Stitch URL 中获取的项目 ID" />
+
+    <button id="saveBtn" class="secondary">保存接口配置</button>
+  </div>
+
+  <div class="card">
+    <label>选择 Markdown (.md) 或图片文件 (支持多选，无大小限制)</label>
+    <input type="file" id="fileInput" multiple accept=".md,.markdown,text/markdown,image/*" />
+    <button id="uploadBtn" style="margin-top: 8px;">直接调用 API 上传</button>
+  </div>
+
+  <div id="log">等待操作...</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
