@@ -66,7 +66,7 @@ async function githubRequest(url, token, options = {}) {
   const res = await fetch(url, {
     ...options,
     headers: {
-      Authorization: `Bearer ${token}`,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       Accept: "application/vnd.github+json",
       ...(options.headers || {})
     }
@@ -81,22 +81,22 @@ async function githubRequest(url, token, options = {}) {
 
 async function validateOwner({ token, owner }) {
   try {
-    if (!token || !owner) throw new Error("请先填写 Owner 和 GitHub PAT");
-    let data;
+    if (!owner) throw new Error("请先填写 Owner");
+    let data, type = "User";
     try {
-      data = await (await githubRequest(`https://api.github.com/users/${encodeURIComponent(owner)}`, token)).json();
+      data = await (await githubRequest(`https://api.github.com/users/${encodeURIComponent(owner)}`, token || null)).json();
     } catch (userError) {
-      data = await (await githubRequest(`https://api.github.com/orgs/${encodeURIComponent(owner)}`, token)).json();
-      data.type = "Organization";
+      data = await (await githubRequest(`https://api.github.com/orgs/${encodeURIComponent(owner)}`, token || null)).json();
+      type = "Organization";
     }
-    return { success: true, owner: data.login, type: data.type || "User" };
+    return { success: true, owner: data.login, type: data.type || type };
   } catch (err) { return { success: false, error: safeError(err) }; }
 }
 
 async function validateRepo({ token, owner, repo }) {
   try {
-    if (!token || !owner || !repo) throw new Error("请填写 Owner、PAT 和仓库名称");
-    const data = await (await githubRequest(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, token)).json();
+    if (!owner || !repo) throw new Error("请填写 Owner 和仓库名称");
+    const data = await (await githubRequest(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, token || null)).json();
     if (data.owner.login.toLowerCase() !== owner.toLowerCase()) throw new Error("仓库不属于当前 Owner");
     return { success: true, repo: { name: data.name, full_name: data.full_name, default_branch: data.default_branch, private: data.private } };
   } catch (err) { return { success: false, error: safeError(err) }; }
@@ -104,31 +104,28 @@ async function validateRepo({ token, owner, repo }) {
 
 async function listBranches({ token, owner, repo }) {
   try {
-    const data = await (await githubRequest(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/branches?per_page=100`, token)).json();
+    const data = await (await githubRequest(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/branches?per_page=100`, token || null)).json();
     return { success: true, branches: data.map(b => b.name) };
   } catch (err) { return { success: false, error: safeError(err) }; }
 }
 
 async function listUserRepos({ token, owner }) {
   try {
-    if (!token) throw new Error("缺少 GitHub Token");
+    if (!owner) throw new Error("请先填写 Owner");
     const repos = [];
     for (let page = 1; page <= 10; page++) {
-      const data = await (await githubRequest(
-        `https://api.github.com/user/repos?per_page=100&page=${page}&sort=updated&direction=desc&affiliation=owner,collaborator,organization_member`, token
-      )).json();
+      const url = token
+        ? `https://api.github.com/users/${encodeURIComponent(owner)}/repos?type=all&per_page=100&page=${page}&sort=updated`
+        : `https://api.github.com/users/${encodeURIComponent(owner)}/repos?type=public&per_page=100&page=${page}&sort=updated`;
+      const data = await (await githubRequest(url, token || null)).json();
       repos.push(...data.map(r => ({
-        id: r.id,
-        name: r.name,
-        full_name: r.full_name,
-        owner: { login: r.owner.login },
-        private: r.private,
-        default_branch: r.default_branch,
-        description: r.description || ""
+        id: r.id, name: r.name, full_name: r.full_name,
+        owner: { login: r.owner.login }, private: r.private,
+        default_branch: r.default_branch, description: r.description || ""
       })));
       if (data.length < 100) break;
     }
-    return { success: true, repos: owner ? repos.filter(r => r.owner.login.toLowerCase() === owner.toLowerCase()) : repos };
+    return { success: true, repos };
   } catch (err) { return { success: false, error: safeError(err) }; }
 }
 

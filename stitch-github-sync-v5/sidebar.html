@@ -5,13 +5,13 @@
 <div class="container">
 <header class="sidebar-header"><div class="brand-mark">S↔G</div><div><h2>Stitch ↔ GitHub</h2><p>双向同步工作台 · v5</p></div></header>
 <details id="configSection"><summary>⚙️ GitHub 私有仓库配置</summary>
-<div class="form-group"><label for="ghOwner">1. Owner</label><input type="text" id="ghOwner" placeholder="先输入 GitHub 用户名或组织名"><small id="ownerStatus" class="field-status">输入 Owner 后离开输入框进行验证</small></div>
-    <div class="form-group"><label for="ghToken">2. Personal Access Token（需要对应仓库权限）</label><input type="password" id="ghToken" placeholder="GitHub PAT"><small class="field-status">填写 PAT 后将自动验证 Owner</small></div><div class="form-group"><label for="ghRepo">3. 仓库（Owner 验证通过后启用）</label><div class="repo-picker">
+<div class="form-group"><label for="ghOwner">1. Owner（输入后自动加载仓库）</label><input type="text" id="ghOwner" placeholder="先输入 GitHub 用户名或组织名"><small id="ownerStatus" class="field-status">Owner 变化时自动加载仓库列表</small></div>
+    <div class="form-group"><label for="ghToken">2. Personal Access Token（可选；为空时只加载公开仓库）</label><input type="password" id="ghToken" placeholder="GitHub PAT"><small class="field-status">PAT 可选；填写后可加载有权限访问的仓库</small></div><div class="form-group"><label for="ghRepo">3. 仓库（Owner 加载后启用）</label><div class="repo-picker">
       <input type="text" id="ghRepo" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="repoOptions" placeholder="输入仓库名或关键字" disabled>
       <button type="button" id="loadReposBtn" class="btn-small" disabled>加载仓库</button>
       <div id="repoOptions" class="repo-options" role="listbox" hidden></div>
     </div><small id="repoStatus" class="field-status">请先验证 Owner</small></div>
-<div class="form-group"><label for="ghBranch">4. 分支（仓库验证通过后启用，可输入关键字过滤）</label><input type="text" id="ghBranch" list="branchOptions" value="main" placeholder="选择或输入分支" disabled><datalist id="branchOptions"></datalist><small id="branchStatus" class="field-status">请先验证仓库</small></div><div class="form-row"><button id="saveConfigBtn" class="btn-secondary">保存</button></div></details>
+<div class="form-group"><label for="ghBranch">4. 分支（选择仓库后自动加载，可输入关键字过滤）</label><input type="text" id="ghBranch" list="branchOptions" value="main" placeholder="选择或输入分支" disabled><datalist id="branchOptions"></datalist><small id="branchStatus" class="field-status">请先验证仓库</small></div><div class="form-row"><button id="saveConfigBtn" class="btn-secondary">保存</button></div></details>
 <hr><section><div class="section-header"><strong>1. GitHub → Stitch</strong><button id="loadFilesBtn" class="btn-small">刷新</button></div>
 <div id="fileList" class="file-list"><p class="hint">刷新以读取仓库文件</p></div><button id="sendToStitchBtn" class="btn-primary">注入选中资料到 Stitch</button></section>
 <hr><section><strong>2. Stitch → GitHub / 本地</strong><input type="text" id="exportPath" placeholder="保存路径，如 designs/home.html">
