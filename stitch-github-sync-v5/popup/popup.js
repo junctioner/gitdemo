@@ -33,7 +33,7 @@ function renderRepoOptions(query=""){
   });
   list.hidden=false;input.setAttribute("aria-expanded","true");activeRepoIndex=-1;
 }
-async function loadRepositories(){
+async function loadRepositories({restoreSelection=false}={}){
   const owner=$("ghOwner").value.trim(),token=$("ghToken").value.trim(),seq=ownerValidationSeq;
   if(!owner)return;
   const button=$("loadReposBtn");button.disabled=true;button.textContent="加载中…";
@@ -45,7 +45,16 @@ async function loadRepositories(){
     availableRepos=result.repos||[];
     ownerValid=true;setFieldStatus("ownerStatus","✓ Owner 有效："+owner);
     setFieldStatus("repoStatus","已加载 "+availableRepos.length+(token?" 个可访问仓库":" 个公开仓库")+"；可输入关键字过滤");
-    updateDependencyState();renderRepoOptions($("ghRepo").value);
+    updateDependencyState();
+    if(restoreSelection){
+      closeRepoOptions();
+      const savedRepo=$("ghRepo").value.trim();
+      if(savedRepo){
+        const match=availableRepos.find(r=>r.name.toLowerCase()===savedRepo.toLowerCase()||r.full_name.toLowerCase()===savedRepo.toLowerCase());
+        if(match)await validateRepo(match.name,$("ghBranch").value.trim()||match.default_branch);
+        else{$("ghRepo").value="";$("ghBranch").value="";setFieldStatus("repoStatus","已保存的仓库不在当前可访问列表中，请重新选择",true);}
+      }
+    }else renderRepoOptions($("ghRepo").value);
   }catch(error){if(seq===ownerValidationSeq){ownerValid=false;availableRepos=[];setFieldStatus("ownerStatus",error.message,true);setFieldStatus("repoStatus","Owner 无效或仓库列表无法访问",true);updateDependencyState();}}
   finally{if(seq===ownerValidationSeq){button.disabled=!ownerValid;button.textContent="重新加载";}}
 }
@@ -117,7 +126,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   for(const k of ["ghToken","ghOwner","ghRepo","ghBranch","exportPath"])if(d[k])$(k).value=d[k];
   initRepoPicker();
   updateDependencyState();
-  if(d.ghOwner){scheduleOwnerLoad();}
+  if(d.ghOwner){loadRepositories({restoreSelection:true});}
   if(!d.ghToken)$("configSection").open=true;
   if(d.cachedFiles)renderFiles(d.cachedFiles,d.selectedFiles||[]);
   $("exportPath").addEventListener("input",e=>browser.storage.local.set({exportPath:e.target.value}));
