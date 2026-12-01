@@ -118,7 +118,8 @@ function renderFiles(files,selected=[]){
 }
 async function getConfig(){
   const config={token:$("ghToken").value.trim(),owner:$("ghOwner").value.trim(),repo:$("ghRepo").value.trim(),branch:$("ghBranch").value.trim()||"main"};
-  if(!config.token||!config.owner||!config.repo){setStatus("请填写 GitHub Token、Owner 和 Repo",true);return null;}return config;
+  if(!config.token||!config.owner||!config.repo){setStatus("请填写 GitHub Token、Owner 和 Repo",true);return null;}
+  if(!ownerValid||!repoValid){setStatus("请先依次验证 Owner 和仓库，再继续操作",true);return null;}return config;
 }
 document.addEventListener("DOMContentLoaded",async()=>{
   const d=await browser.storage.local.get(["ghToken","ghOwner","ghRepo","ghBranch","cachedFiles","selectedFiles","exportPath"]);
