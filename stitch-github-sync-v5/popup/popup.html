@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><link rel="stylesheet" href="popup.css"></head>
+<body>
+<div class="container">
+  <h3>Stitch ↔ GitHub 同步助手 v5</h3>
+  <details id="configSection">
+    <summary>⚙️ GitHub 私有仓库配置</summary>
+    <div class="form-group"><label>Personal Access Token（需要 repo 权限）</label><input type="password" id="ghToken" placeholder="GitHub PAT"></div>
+    <div class="form-row"><input type="text" id="ghOwner" placeholder="Owner"><input type="text" id="ghRepo" placeholder="Repo"></div>
+    <div class="form-row"><input type="text" id="ghBranch" value="main" placeholder="Branch"><button id="saveConfigBtn" class="btn-secondary">保存</button></div>
+  </details>
+  <hr>
+  <section>
+    <div class="section-header"><strong>1. GitHub → Stitch</strong><button id="loadFilesBtn" class="btn-small">刷新文件列表</button></div>
+    <div id="fileList" class="file-list"><p class="hint">刷新以读取仓库文件</p></div>
+    <button id="sendToStitchBtn" class="btn-primary">注入选中资料到 Stitch</button>
+  </section>
+  <hr>
+  <section>
+    <strong>2. Stitch → GitHub / 本地</strong>
+    <input type="text" id="exportPath" placeholder="保存路径，如 designs/home.html">
+    <div class="form-row"><button id="exportToGithubBtn" class="btn-primary">推送到 GitHub</button><button id="exportToLocalBtn" class="btn-secondary">保存到本地</button></div>
+  </section>
+  <hr>
+  <details id="apiSection" open>
+    <summary>3. Stitch API 直传（Markdown / 图片）</summary>
+    <div id="authStatus" class="hint">正在检测认证状态…</div>
+    <label>上传模式</label>
+    <select id="apiMode"><option value="rest">REST Multipart（优先用于图片/大文件）</option><option value="graphql">GraphQL JSON/Base64（实验性）</option></select>
+    <label>API Endpoint（自动捕获候选地址，也可修改）</label>
+    <input type="text" id="endpointInput" placeholder="https://…">
+    <label>手动 Authorization（可选，留空使用捕获凭证/Cookie）</label>
+    <input type="password" id="tokenInput" autocomplete="off" placeholder="Bearer … / SAPISIDHASH …">
+    <label>Project ID（可选）</label><input type="text" id="projectIdInput" placeholder="Stitch 项目 ID">
+    <button id="saveApiBtn" class="btn-secondary">保存 API 配置</button>
+    <label class="file-label">选择 Markdown 或图片（多选）</label>
+    <input type="file" id="apiFileInput" multiple accept=".md,.markdown,.txt,image/*">
+    <button id="apiUploadBtn" class="btn-primary">调用 API 上传文件</button>
+    <p class="hint">提示：默认 REST / GraphQL 地址及 Mutation 仅为候选模板，需以实际网络请求为准。自定义域名须加入扩展 host_permissions 后重新加载。</p>
+    <div id="apiLog" class="log">等待操作…</div>
+  </details>
+  <div id="statusBar" class="status"></div>
+</div>
+<script src="popup.js"></script>
+</body></html>

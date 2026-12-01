@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Stitch GitHub Sync v5",
+  "version": "2.0.0",
+  "description": "GitHub 与 Google Stitch 双向同步，并提供可配置的 API 文件直传能力",
+  "permissions": ["storage", "activeTab", "scripting", "downloads", "cookies", "webRequest"],
+  "host_permissions": [
+    "https://api.github.com/*",
+    "https://stitch.google.com/*",
+    "https://*.googleapis.com/*",
+    "https://clients6.google.com/*"
+  ],
+  "browser_specific_settings": {
+    "gecko": { "id": "stitch-github-sync-v5@example.com", "strict_min_version": "109.0" }
+  },
+  "icons": { "48": "icons/icon-48.png", "96": "icons/icon-96.png" },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Stitch GitHub Sync v5",
+    "default_icon": { "48": "icons/icon-48.png", "96": "icons/icon-96.png" }
+  },
+  "background": { "scripts": ["background.js"] },
+  "content_scripts": [{
+    "matches": ["https://stitch.google.com/*"],
+    "js": ["content.js"],
+    "run_at": "document_idle"
+  }]
+}
