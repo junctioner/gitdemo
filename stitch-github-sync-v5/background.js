@@ -82,8 +82,14 @@ async function githubRequest(url, token, options = {}) {
 async function validateOwner({ token, owner }) {
   try {
     if (!token || !owner) throw new Error("请先填写 Owner 和 GitHub PAT");
-    const data = await (await githubRequest(`https://api.github.com/users/${encodeURIComponent(owner)}`, token)).json();
-    return { success: true, owner: data.login, type: data.type };
+    let data;
+    try {
+      data = await (await githubRequest(`https://api.github.com/users/${encodeURIComponent(owner)}`, token)).json();
+    } catch (userError) {
+      data = await (await githubRequest(`https://api.github.com/orgs/${encodeURIComponent(owner)}`, token)).json();
+      data.type = "Organization";
+    }
+    return { success: true, owner: data.login, type: data.type || "User" };
   } catch (err) { return { success: false, error: safeError(err) }; }
 }
 
