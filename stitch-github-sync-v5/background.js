@@ -48,6 +48,7 @@ browser.webRequest.onBeforeSendHeaders.addListener((details) => {
 browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const payload = message.payload || {};
   switch (message.action) {
+    case "GITHUB_LIST_REPOS": listUserRepos(payload).then(sendResponse); return true;
     case "GITHUB_GET_TREE": getRepoTree(payload).then(sendResponse); return true;
     case "GITHUB_GET_FILE": getFileContent(payload).then(sendResponse); return true;
     case "GITHUB_PUSH_FILE": pushFileToRepo(payload).then(sendResponse); return true;
@@ -73,6 +74,29 @@ async function githubRequest(url, token, options = {}) {
     throw new Error(`GitHub API ${res.status}: ${detail || res.statusText}`);
   }
   return res;
+}
+
+async function listUserRepos({ token }) {
+  try {
+    if (!token) throw new Error("缺少 GitHub Token");
+    const repos = [];
+    for (let page = 1; page <= 10; page++) {
+      const data = await (await githubRequest(
+        `https://api.github.com/user/repos?per_page=100&page=${page}&sort=updated&direction=desc&affiliation=owner,collaborator,organization_member`, token
+      )).json();
+      repos.push(...data.map(r => ({
+        id: r.id,
+        name: r.name,
+        full_name: r.full_name,
+        owner: { login: r.owner.login },
+        private: r.private,
+        default_branch: r.default_branch,
+        description: r.description || ""
+      })));
+      if (data.length < 100) break;
+    }
+    return { success: true, repos };
+  } catch (err) { return { success: false, error: safeError(err) }; }
 }
 
 async function getRepoTree({ token, owner, repo, branch = "main" }) {

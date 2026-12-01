@@ -12,3 +12,14 @@ button{cursor:pointer;border:0;border-radius:4px;padding:7px 9px;font-size:11px;
 .file-size{color:#9ca3af;font-size:10px}.hint{color:#9ca3af;font-size:10px;line-height:1.45;margin:6px 0}
 .status{margin-top:8px;color:#059669;word-break:break-word}.status.error{color:#dc2626}
 .log{margin-top:7px;padding:7px;background:#111827;color:#a7f3d0;border-radius:4px;font:10px/1.45 monospace;max-height:110px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+
+.repo-picker{position:relative;display:flex;gap:6px;align-items:stretch}
+.repo-picker input{flex:1;min-width:0}
+.repo-picker .btn-small{flex:none}
+.repo-options{position:absolute;z-index:1000;top:calc(100% + 3px);left:0;right:0;max-height:230px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:6px;box-shadow:0 8px 22px rgba(15,23,42,.16);padding:4px}
+.repo-options[hidden]{display:none}
+.repo-option{display:flex;width:100%;flex-direction:column;align-items:flex-start;gap:2px;background:#fff;color:#1f2937;text-align:left;padding:7px 8px;border-radius:4px}
+.repo-option:hover,.repo-option.active{background:#eff6ff}
+.repo-option-name{font-size:12px;font-weight:650;overflow-wrap:anywhere}
+.repo-option small{font-size:10px;color:#64748b;font-weight:400}
+.repo-empty{padding:10px;color:#64748b;font-size:11px}

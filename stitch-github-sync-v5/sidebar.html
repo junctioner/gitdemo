@@ -6,7 +6,11 @@
 <header class="sidebar-header"><div class="brand-mark">S↔G</div><div><h2>Stitch ↔ GitHub</h2><p>双向同步工作台 · v5</p></div></header>
 <details id="configSection"><summary>⚙️ GitHub 私有仓库配置</summary>
 <div class="form-group"><label>Personal Access Token（需要 repo 权限）</label><input type="password" id="ghToken" placeholder="GitHub PAT"></div>
-<div class="form-row"><input type="text" id="ghOwner" placeholder="Owner"><input type="text" id="ghRepo" placeholder="Repo"></div>
+<div class="form-group"><label for="ghOwner">Owner</label><input type="text" id="ghOwner" placeholder="Owner"></div><div class="form-group"><label for="ghRepo">仓库（可输入关键字过滤）</label><div class="repo-picker">
+      <input type="text" id="ghRepo" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="repoOptions" placeholder="输入关键字搜索或选择仓库">
+      <button type="button" id="loadReposBtn" class="btn-small">加载仓库</button>
+      <div id="repoOptions" class="repo-options" role="listbox" hidden></div>
+    </div></div>
 <div class="form-row"><input type="text" id="ghBranch" value="main" placeholder="Branch"><button id="saveConfigBtn" class="btn-secondary">保存</button></div></details>
 <hr><section><div class="section-header"><strong>1. GitHub → Stitch</strong><button id="loadFilesBtn" class="btn-small">刷新</button></div>
 <div id="fileList" class="file-list"><p class="hint">刷新以读取仓库文件</p></div><button id="sendToStitchBtn" class="btn-primary">注入选中资料到 Stitch</button></section>
