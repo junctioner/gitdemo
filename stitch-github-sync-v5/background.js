@@ -113,10 +113,15 @@ async function listUserRepos({ token, owner }) {
   try {
     if (!owner) throw new Error("请先填写 Owner");
     const repos = [];
+    let endpoint = `https://api.github.com/users/${encodeURIComponent(owner)}/repos`;
+    try {
+      await githubRequest(endpoint + `?type=${token ? "all" : "public"}&per_page=1`, token || null);
+    } catch (userError) {
+      endpoint = `https://api.github.com/orgs/${encodeURIComponent(owner)}/repos`;
+      await githubRequest(endpoint + `?type=${token ? "all" : "public"}&per_page=1`, token || null);
+    }
     for (let page = 1; page <= 10; page++) {
-      const url = token
-        ? `https://api.github.com/users/${encodeURIComponent(owner)}/repos?type=all&per_page=100&page=${page}&sort=updated`
-        : `https://api.github.com/users/${encodeURIComponent(owner)}/repos?type=public&per_page=100&page=${page}&sort=updated`;
+      const url = endpoint + `?type=${token ? "all" : "public"}&per_page=100&page=${page}&sort=updated`;
       const data = await (await githubRequest(url, token || null)).json();
       repos.push(...data.map(r => ({
         id: r.id, name: r.name, full_name: r.full_name,
