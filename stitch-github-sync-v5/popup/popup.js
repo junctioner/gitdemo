@@ -141,14 +141,41 @@ $("loadFilesBtn").addEventListener("click",async()=>{
   await browser.storage.local.set({cachedFiles:r.files,selectedFiles:selected});setStatus("已加载 "+r.files.length+" 个文件");
 });
 $("sendToStitchBtn").addEventListener("click",async()=>{
-  const c=await getConfig();if(!c)return;const items=checkedItems();if(!items.length)return setStatus("请先选择文件",true);
-  const [tab]=await browser.tabs.query({active:true,currentWindow:true});if(!tab||!isStitchUrl(tab.url))return setStatus("请先打开 Stitch 标签页",true);
+  const button=$("sendToStitchBtn");
+  if(button.disabled)return;
+  button.disabled=true;
   try{
-    const files=[];for(let i=0;i<items.length;i++){setStatus("下载 "+(i+1)+"/"+items.length+"："+items[i].path);const r=await withTimeout(browser.runtime.sendMessage({action:"GITHUB_GET_FILE",payload:{...c,...items[i]}}),60000,"下载超时");if(!r.success)throw new Error(r.error);files.push(r);}
-    await browser.scripting.executeScript({target:{tabId:tab.id},files:["/content.js"]}).catch(()=>{});
-    const result=await withTimeout(browser.tabs.sendMessage(tab.id,{action:"INJECT_FILES_TO_STITCH",files}),20000,"注入超时");
-    if(!result.success)throw new Error(result.error);setStatus("已发送 "+files.length+" 个文件："+result.info);
-  }catch(e){setStatus(e.message,true);}
+    setStatus("正在检查 GitHub 配置…");
+    const c=await getConfig();if(!c)return;
+    const items=checkedItems();if(!items.length){setStatus("请先勾选要注入的文件",true);return;}
+    setStatus("正在查找当前 Stitch 标签页…");
+    const tabs=await browser.tabs.query({active:true,currentWindow:true});
+    const tab=tabs[0];
+    if(!tab||!isStitchUrl(tab.url)){setStatus("请先切换到 https://stitch.google.com/ 的页面，再点击注入",true);return;}
+    const files=[];
+    for(let i=0;i<items.length;i++){
+      setStatus("正在下载文件 "+(i+1)+"/"+items.length+"："+items[i].path);
+      const r=await withTimeout(browser.runtime.sendMessage({action:"GITHUB_GET_FILE",payload:{...c,...items[i]}}),60000,"下载超时："+items[i].path);
+      if(!r?.success)throw new Error(r?.error||("下载失败："+items[i].path));
+      files.push(r);
+    }
+    setStatus("正在连接 Stitch 页面…");
+    const message={action:"INJECT_FILES_TO_STITCH",files};
+    let result;
+    try{
+      result=await withTimeout(browser.tabs.sendMessage(tab.id,message),20000,"Stitch 页面响应超时");
+    }catch(firstError){
+      setStatus("正在初始化 Stitch 页面脚本…");
+      await browser.scripting.executeScript({target:{tabId:tab.id},files:["content.js"]});
+      result=await withTimeout(browser.tabs.sendMessage(tab.id,message),20000,"Stitch 页面脚本已加载，但仍未响应");
+    }
+    if(!result?.success)throw new Error(result?.error||"Stitch 页面未能接收文件");
+    setStatus("已发送 "+files.length+" 个文件："+result.info);
+  }catch(e){
+    setStatus("注入失败："+(e?.message||String(e)),true);
+  }finally{
+    button.disabled=false;
+  }
 });
 async function fetchStitchData(){
   const [tab]=await browser.tabs.query({active:true,currentWindow:true});if(!tab||!isStitchUrl(tab.url)){setStatus("当前标签页不是 Stitch",true);return null;}

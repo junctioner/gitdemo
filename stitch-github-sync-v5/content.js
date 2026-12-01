@@ -27,6 +27,7 @@ async function injectFilesToStitch(files) {
   const input = document.querySelector('input[type="file"]');
   if (input) {
     input.files = transfer.files;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
     input.dispatchEvent(new Event("change", { bubbles: true }));
     return "已通过文件选择器注入";
   }
