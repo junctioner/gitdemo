@@ -9,3 +9,7 @@
 .repo-option-name{font-size:12px;font-weight:650;overflow-wrap:anywhere}
 .repo-option small{font-size:10px;color:#64748b;font-weight:400}
 .repo-empty{padding:10px;color:#64748b;font-size:11px}
+
+.field-status{display:block;margin-top:4px;color:#64748b;font-size:10px;line-height:1.4}
+.field-status.error{color:#dc2626}
+input:disabled,button:disabled{opacity:.48;cursor:not-allowed;background:#f1f5f9}

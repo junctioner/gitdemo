@@ -7,65 +7,89 @@ function formatBytes(n){if(n<1024)return n+" B";if(n<1048576)return(n/1024).toFi
 
 let availableRepos=[];
 let activeRepoIndex=-1;
+let ownerValid=false, repoValid=false, ownerTouched=false, ownerValidationSeq=0, repoValidationSeq=0;
+function setFieldStatus(id,message,error=false){const el=$(id);if(el){el.textContent=message;el.className=error?"field-status error":"field-status";}}
+function updateDependencyState(){
+  const ownerReady=ownerValid && Boolean($("ghToken").value.trim());
+  $("ghRepo").disabled=!ownerReady;
+  $("loadReposBtn").disabled=!ownerReady;
+  $("ghBranch").disabled=!repoValid;
+}
+function clearRepoState(){
+  repoValid=false;availableRepos=[];$("ghRepo").value="";$("ghBranch").value="";$("branchOptions").replaceChildren();
+  closeRepoOptions();setFieldStatus("repoStatus","请先验证 Owner");setFieldStatus("branchStatus","请先验证仓库");updateDependencyState();
+}
 function closeRepoOptions(){
-  const input=$("ghRepo"),list=$("repoOptions");
-  if(!input||!list)return;
+  const input=$("ghRepo"),list=$("repoOptions");if(!input||!list)return;
   list.hidden=true;input.setAttribute("aria-expanded","false");activeRepoIndex=-1;
 }
 function renderRepoOptions(query=""){
-  const input=$("ghRepo"),list=$("repoOptions");
-  if(!input||!list)return;
+  const input=$("ghRepo"),list=$("repoOptions");if(!input||!list)return;
   const q=query.trim().toLowerCase();
-  const matches=availableRepos.filter(r=>!q||r.full_name.toLowerCase().includes(q)||r.description?.toLowerCase().includes(q));
+  const matches=availableRepos.filter(r=>!q||r.name.toLowerCase().includes(q)||r.full_name.toLowerCase().includes(q)||r.description?.toLowerCase().includes(q));
   list.textContent="";
-  if(!matches.length){
-    const empty=document.createElement("div");empty.className="repo-empty";
-    empty.textContent=availableRepos.length?"没有匹配的仓库":"请先点击“加载仓库”";
-    list.append(empty);
-  }else{
-    matches.slice(0,100).forEach((r,index)=>{
-      const option=document.createElement("button");option.type="button";option.className="repo-option";
-      option.setAttribute("role","option");option.dataset.fullName=r.full_name;
-      const name=document.createElement("span");name.className="repo-option-name";name.textContent=r.full_name;
-      const meta=document.createElement("small");meta.textContent=(r.private?"私有":"公开")+" · "+(r.default_branch||"main");
-      option.append(name,meta);
-      option.addEventListener("mousedown",e=>e.preventDefault());
-      option.addEventListener("click",()=>selectRepo(r));
-      list.append(option);
-    });
-  }
+  if(!matches.length){const empty=document.createElement("div");empty.className="repo-empty";empty.textContent=availableRepos.length?"没有匹配的仓库":"请先点击“加载仓库”";list.append(empty);}
+  else matches.slice(0,100).forEach(r=>{
+    const option=document.createElement("button");option.type="button";option.className="repo-option";option.setAttribute("role","option");option.dataset.fullName=r.full_name;
+    const name=document.createElement("span");name.className="repo-option-name";name.textContent=r.full_name;
+    const meta=document.createElement("small");meta.textContent=(r.private?"私有":"公开")+" · "+(r.default_branch||"main");
+    option.append(name,meta);option.addEventListener("mousedown",e=>e.preventDefault());option.addEventListener("click",()=>selectRepo(r));list.append(option);
+  });
   list.hidden=false;input.setAttribute("aria-expanded","true");activeRepoIndex=-1;
 }
-function selectRepo(repo){
-  $("ghOwner").value=repo.owner.login;
-  $("ghRepo").value=repo.name;
-  if(repo.default_branch)$("ghBranch").value=repo.default_branch;
-  closeRepoOptions();
-  setStatus("已选择仓库："+repo.full_name);
+async function validateOwner(){
+  const seq=++ownerValidationSeq,owner=$("ghOwner").value.trim(),token=$("ghToken").value.trim();
+  ownerValid=false;clearRepoState();
+  if(!owner){setFieldStatus("ownerStatus","请输入 Owner",true);return false;}
+  if(!token){setFieldStatus("ownerStatus","Owner 已填写；请填写 PAT 后再次离开 Owner 输入框验证");return false;}
+  setFieldStatus("ownerStatus","正在验证 Owner…");
+  const r=await browser.runtime.sendMessage({action:"GITHUB_VALIDATE_OWNER",payload:{owner,token}});
+  if(seq!==ownerValidationSeq)return false;
+  if(!r?.success){setFieldStatus("ownerStatus",r?.error||"Owner 验证失败",true);return false;}
+  ownerValid=true;setFieldStatus("ownerStatus","✓ Owner 有效："+r.owner+"（"+r.type+"）");
+  setFieldStatus("repoStatus","Owner 已验证，可以输入或加载仓库");updateDependencyState();return true;
 }
+async function validateRepo(repoName=$("ghRepo").value.trim(),defaultBranch=""){
+  const seq=++repoValidationSeq,owner=$("ghOwner").value.trim(),token=$("ghToken").value.trim();
+  repoValid=false;updateDependencyState();
+  if(!ownerValid||!repoName||!token){setFieldStatus("repoStatus","请先验证 Owner，再输入仓库",true);return false;}
+  setFieldStatus("repoStatus","正在验证仓库…");
+  const r=await browser.runtime.sendMessage({action:"GITHUB_VALIDATE_REPO",payload:{owner,repo:repoName,token}});
+  if(seq!==repoValidationSeq)return false;
+  if(!r?.success){setFieldStatus("repoStatus",r?.error||"仓库验证失败",true);return false;}
+  repoValid=true;$("ghRepo").value=r.repo.name;
+  if(r.repo.default_branch)$("ghBranch").value=defaultBranch||r.repo.default_branch;
+  setFieldStatus("repoStatus","✓ 仓库有效："+r.repo.full_name);
+  setFieldStatus("branchStatus","正在加载分支…");updateDependencyState();
+  await loadBranches();return true;
+}
+async function loadBranches(){
+  if(!repoValid)return;
+  const r=await browser.runtime.sendMessage({action:"GITHUB_LIST_BRANCHES",payload:{token:$("ghToken").value.trim(),owner:$("ghOwner").value.trim(),repo:$("ghRepo").value.trim()}});
+  if(!r?.success){setFieldStatus("branchStatus",r?.error||"分支加载失败",true);return;}
+  const data=$("branchOptions");data.replaceChildren();
+  r.branches.forEach(name=>{const option=document.createElement("option");option.value=name;data.append(option);});
+  setFieldStatus("branchStatus","✓ 已加载 "+r.branches.length+" 个分支；可输入关键字筛选");
+}
+function selectRepo(repo){$("ghRepo").value=repo.name;closeRepoOptions();validateRepo(repo.name,repo.default_branch);}
 async function loadRepositories(){
-  const token=$("ghToken").value.trim();
-  if(!token){setStatus("请先填写 GitHub Token，再加载仓库",true);$("ghToken").focus();return;}
-  const button=$("loadReposBtn");button.disabled=true;button.textContent="加载中…";
-  setStatus("正在读取当前 Token 可访问的 GitHub 仓库…");
+  if(!ownerValid)return;
+  const token=$("ghToken").value.trim(),owner=$("ghOwner").value.trim(),button=$("loadReposBtn");
+  button.disabled=true;button.textContent="加载中…";setStatus("正在读取 Owner 可访问的仓库…");
   try{
-    const result=await browser.runtime.sendMessage({action:"GITHUB_LIST_REPOS",payload:{token}});
+    const result=await browser.runtime.sendMessage({action:"GITHUB_LIST_REPOS",payload:{token,owner}});
     if(!result?.success)throw new Error(result?.error||"仓库列表读取失败");
-    availableRepos=result.repos||[];
-    renderRepoOptions($("ghRepo").value);
+    availableRepos=result.repos||[];renderRepoOptions($("ghRepo").value);
     setStatus("已加载 "+availableRepos.length+" 个仓库，可输入关键字过滤");
   }catch(error){setStatus(error.message,true);}
-  finally{button.disabled=false;button.textContent="加载仓库";}
+  finally{button.disabled=!ownerValid;button.textContent="加载仓库";}
 }
 function initRepoPicker(){
-  const input=$("ghRepo"),button=$("loadReposBtn"),list=$("repoOptions");
-  if(!input||!button||!list)return;
+  const input=$("ghRepo"),button=$("loadReposBtn"),list=$("repoOptions");if(!input||!button||!list)return;
   button.addEventListener("click",loadRepositories);
   input.addEventListener("focus",()=>{if(availableRepos.length)renderRepoOptions(input.value);});
-  input.addEventListener("input",()=>{
-    if(availableRepos.length)renderRepoOptions(input.value);
-    else input.setAttribute("aria-expanded","false");
-  });
+  input.addEventListener("input",()=>{repoValid=false;updateDependencyState();setFieldStatus("repoStatus","仓库名称已修改，离开输入框后重新验证");if(availableRepos.length)renderRepoOptions(input.value);else input.setAttribute("aria-expanded","false");});
+  input.addEventListener("blur",()=>{setTimeout(()=>{if(!list.contains(document.activeElement)&&input.value.trim())validateRepo();},120);});
   input.addEventListener("keydown",event=>{
     const options=Array.from(list.querySelectorAll(".repo-option"));
     if(event.key==="ArrowDown"&&options.length){event.preventDefault();activeRepoIndex=Math.min(activeRepoIndex+1,options.length-1);options.forEach((el,i)=>el.classList.toggle("active",i===activeRepoIndex));}
@@ -74,6 +98,10 @@ function initRepoPicker(){
     else if(event.key==="Escape")closeRepoOptions();
   });
   document.addEventListener("click",event=>{if(!event.target.closest(".repo-picker"))closeRepoOptions();});
+  $("ghOwner").addEventListener("blur",()=>{ownerTouched=true;validateOwner();});
+  $("ghOwner").addEventListener("input",()=>{ownerTouched=false;ownerValid=false;ownerValidationSeq++;clearRepoState();setFieldStatus("ownerStatus","Owner 已修改，离开输入框后重新验证");});
+  $("ghToken").addEventListener("input",()=>{ownerValid=false;ownerValidationSeq++;clearRepoState();setFieldStatus("ownerStatus","PAT 已修改；请离开 Owner 输入框重新验证");});
+  $("ghToken").addEventListener("blur",()=>{if(ownerTouched||$("ghOwner").value.trim())validateOwner();});
 }
 
 function checkedItems(){return Array.from(document.querySelectorAll("#fileList input:checked")).map(x=>({path:x.value,sha:x.dataset.sha||""}));}
@@ -96,12 +124,13 @@ document.addEventListener("DOMContentLoaded",async()=>{
   const d=await browser.storage.local.get(["ghToken","ghOwner","ghRepo","ghBranch","cachedFiles","selectedFiles","exportPath"]);
   for(const k of ["ghToken","ghOwner","ghRepo","ghBranch","exportPath"])if(d[k])$(k).value=d[k];
   initRepoPicker();
+  updateDependencyState();
   if(!d.ghToken)$("configSection").open=true;
   if(d.cachedFiles)renderFiles(d.cachedFiles,d.selectedFiles||[]);
   $("exportPath").addEventListener("input",e=>browser.storage.local.set({exportPath:e.target.value}));
   await refreshApiState();
 });
-$("saveConfigBtn").addEventListener("click",async()=>{const c={ghToken:$("ghToken").value.trim(),ghOwner:$("ghOwner").value.trim(),ghRepo:$("ghRepo").value.trim(),ghBranch:$("ghBranch").value.trim()||"main"};await browser.storage.local.set(c);setStatus("GitHub 配置已保存");});
+$("saveConfigBtn").addEventListener("click",async()=>{if(!ownerValid||!repoValid)return setStatus("请依次完成 Owner 和仓库验证",true);const c={ghToken:$("ghToken").value.trim(),ghOwner:$("ghOwner").value.trim(),ghRepo:$("ghRepo").value.trim(),ghBranch:$("ghBranch").value.trim()||"main"};await browser.storage.local.set(c);setStatus("GitHub 配置已保存");});
 $("loadFilesBtn").addEventListener("click",async()=>{
   const c=await getConfig();if(!c)return;setStatus("正在读取仓库文件…");
   const r=await browser.runtime.sendMessage({action:"GITHUB_GET_TREE",payload:c});

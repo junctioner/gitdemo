@@ -48,7 +48,10 @@ browser.webRequest.onBeforeSendHeaders.addListener((details) => {
 browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const payload = message.payload || {};
   switch (message.action) {
+    case "GITHUB_VALIDATE_OWNER": validateOwner(payload).then(sendResponse); return true;
+    case "GITHUB_VALIDATE_REPO": validateRepo(payload).then(sendResponse); return true;
     case "GITHUB_LIST_REPOS": listUserRepos(payload).then(sendResponse); return true;
+    case "GITHUB_LIST_BRANCHES": listBranches(payload).then(sendResponse); return true;
     case "GITHUB_GET_TREE": getRepoTree(payload).then(sendResponse); return true;
     case "GITHUB_GET_FILE": getFileContent(payload).then(sendResponse); return true;
     case "GITHUB_PUSH_FILE": pushFileToRepo(payload).then(sendResponse); return true;
@@ -76,7 +79,31 @@ async function githubRequest(url, token, options = {}) {
   return res;
 }
 
-async function listUserRepos({ token }) {
+async function validateOwner({ token, owner }) {
+  try {
+    if (!token || !owner) throw new Error("请先填写 Owner 和 GitHub PAT");
+    const data = await (await githubRequest(`https://api.github.com/users/${encodeURIComponent(owner)}`, token)).json();
+    return { success: true, owner: data.login, type: data.type };
+  } catch (err) { return { success: false, error: safeError(err) }; }
+}
+
+async function validateRepo({ token, owner, repo }) {
+  try {
+    if (!token || !owner || !repo) throw new Error("请填写 Owner、PAT 和仓库名称");
+    const data = await (await githubRequest(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, token)).json();
+    if (data.owner.login.toLowerCase() !== owner.toLowerCase()) throw new Error("仓库不属于当前 Owner");
+    return { success: true, repo: { name: data.name, full_name: data.full_name, default_branch: data.default_branch, private: data.private } };
+  } catch (err) { return { success: false, error: safeError(err) }; }
+}
+
+async function listBranches({ token, owner, repo }) {
+  try {
+    const data = await (await githubRequest(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/branches?per_page=100`, token)).json();
+    return { success: true, branches: data.map(b => b.name) };
+  } catch (err) { return { success: false, error: safeError(err) }; }
+}
+
+async function listUserRepos({ token, owner }) {
   try {
     if (!token) throw new Error("缺少 GitHub Token");
     const repos = [];
@@ -95,7 +122,7 @@ async function listUserRepos({ token }) {
       })));
       if (data.length < 100) break;
     }
-    return { success: true, repos };
+    return { success: true, repos: owner ? repos.filter(r => r.owner.login.toLowerCase() === owner.toLowerCase()) : repos };
   } catch (err) { return { success: false, error: safeError(err) }; }
 }
 
