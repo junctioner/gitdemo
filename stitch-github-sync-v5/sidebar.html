@@ -276,7 +276,9 @@
         target.addEventListener("toggle", () => {
           button.setAttribute("aria-expanded", String(target.open));
         });
-        button.addEventListener("click", () => {
+        button.addEventListener("click", event => {
+          event.preventDefault();
+          event.stopPropagation();
           target.open = !target.open;
           button.setAttribute("aria-expanded", String(target.open));
           if (target.open) target.scrollIntoView({ behavior: "smooth", block: "nearest" });
