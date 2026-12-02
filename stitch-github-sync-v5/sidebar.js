@@ -323,7 +323,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (d.ghOwner) {
     loadRepositories({ restoreSelection: true });
   }
-  if (!d.ghToken) $("configSection").open = true;
+  updateConnectionStatus();
   if (d.cachedFiles) renderFiles(d.cachedFiles, d.selectedFiles || []);
   $("exportPath").addEventListener("input", (e) =>
     browser.storage.local.set({ exportPath: e.target.value })
@@ -339,6 +339,9 @@ $("saveConfigBtn").addEventListener("click", async () => {
     ghBranch: $("ghBranch").value.trim() || "main",
   };
   await browser.storage.local.set(c);
+  updateConnectionStatus();
+  $("githubConnectionArea").classList.remove("open");
+  document.querySelector('[data-open="githubConnectionArea"]')?.setAttribute("aria-expanded", "false");
   setStatus("GitHub 配置已保存");
 });
 $("loadFilesBtn").addEventListener("click", async () => {
@@ -395,6 +398,18 @@ $("exportToLocalBtn").addEventListener("click", async () => {
 
 let apiState = {};
 
+function updateConnectionStatus() {
+  const githubConfigured = Boolean(
+    $("ghOwner").value.trim() &&
+    $("ghRepo").value.trim() &&
+    $("ghBranch").value.trim()
+  );
+  const stitchHasKey = Boolean(apiState.hasApiKey || $("apiKeyInput").value.trim());
+  const stitchHasProject = Boolean($("projectIdInput").value.trim() || apiState.projectId);
+  $("githubConnectionState").textContent = githubConfigured ? "已配置" : "尚未配置";
+  $("stitchConnectionState").textContent = stitchHasKey && stitchHasProject ? "已配置" : "尚未配置";
+}
+
 async function refreshApiState() {
   const r = await browser.runtime.sendMessage({ action: "API_GET_STATE" });
   if (!r || !r.success) return;
@@ -410,6 +425,7 @@ async function refreshApiState() {
   $("apiKeyInput").placeholder = r.hasApiKey
     ? "API Key 已保存；输入新 Key 可替换"
     : "输入 Google Stitch API Key";
+  updateConnectionStatus();
 }
 
 function isHttpsUrl(value) {
@@ -561,6 +577,8 @@ $("saveApiBtn").addEventListener("click", async () => {
     : "输入 Google Stitch API Key";
   apiLog("API 配置已保存；当前输入保持掩码显示");
   await refreshApiState();
+  $("stitchConnectionArea").classList.remove("open");
+  document.querySelector('[data-open="stitchConnectionArea"]')?.setAttribute("aria-expanded", "false");
 });
 
 function escapeHtml(value) {
@@ -850,17 +868,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
-  document.querySelectorAll("[data-toggle]").forEach(button => {
-    const target = document.getElementById(button.dataset.toggle);
+  document.querySelectorAll("[data-open]").forEach(button => {
+    const target = document.getElementById(button.dataset.open);
     if (!target) return;
-    button.setAttribute("aria-expanded", String(!target.hidden));
+    target.classList.remove("open");
+    button.setAttribute("aria-expanded", "false");
     button.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
-      target.hidden = !target.hidden;
-      button.setAttribute("aria-expanded", String(!target.hidden));
-      button.title = `${target.hidden ? "显示" : "隐藏"} ${button.dataset.toggle === "githubConnectionArea" ? "GitHub" : "Stitch"} 连接配置`;
+      const expanded = target.classList.toggle("open");
+      button.setAttribute("aria-expanded", String(expanded));
+      const service = button.dataset.open === "githubConnectionArea" ? "GitHub" : "Stitch";
+      button.title = `${expanded ? "隐藏" : "显示"} ${service} 连接配置`;
     });
+  });
+
+  ["ghOwner", "ghRepo", "ghBranch", "apiKeyInput", "projectIdInput"].forEach(id => {
+    $(id).addEventListener("input", updateConnectionStatus);
   });
 
   activate(0);
