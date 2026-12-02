@@ -465,6 +465,11 @@ async function refreshApiState() {
   if (r.projectId && !$("projectIdInput").value) {
     $("projectIdInput").value = r.projectId;
   }
+  // Never read the saved secret back into the page. The placeholder communicates
+  // that a key exists while allowing the user to enter a replacement key.
+  $("apiKeyInput").placeholder = r.hasApiKey
+    ? "API Key 已保存；输入新 Key 可替换"
+    : "输入 Google Stitch API Key";
 }
 
 function apiLog(message) {
@@ -481,8 +486,12 @@ $("saveApiBtn").addEventListener("click", async () => {
     },
   });
   if (!r || !r.success) return apiLog("API 配置保存失败");
-  $("apiKeyInput").value = "";
-  apiLog("API 配置已保存；密钥不会回显");
+  // Keep the just-entered value in the password field (masked by the browser).
+  // On a later popup opening, only the saved-state placeholder is shown.
+  $("apiKeyInput").placeholder = r.hasApiKey
+    ? "API Key 已保存；输入新 Key 可替换"
+    : "输入 Google Stitch API Key";
+  apiLog("API 配置已保存；当前输入保持掩码显示");
   await refreshApiState();
 });
 
