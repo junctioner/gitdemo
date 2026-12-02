@@ -1,5 +1,5 @@
 /* Stitch GitHub Sync v5 background service
- * Uses the documented Stitch BatchCreateScreens REST endpoint for uploads.
+ * Uses the current BatchCreateScreens upload implementation from Google Labs' Stitch SDK.
  * No session-cookie scraping or guessed GraphQL mutations are used.
  */
 async function getAuthConfig() {

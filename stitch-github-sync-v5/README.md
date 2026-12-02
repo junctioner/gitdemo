@@ -28,8 +28,8 @@ Firefox 扩展：整合原 `stitch-github-sync-v4` 与 `stitch-api-uploader`。
 
 ## Stitch API 上传
 
-- API 地址固定使用 Google Stitch 的 `https://stitch.googleapis.com/v1/projects/{projectId}/screens:batchCreate`。
-- 上传结构参考 Google Labs 的 `@google/stitch-sdk`：`parent`、`requests[].screen`、`htmlCode` / `screenshot`、`createScreenInstances`。
+- 当前上传地址为 `https://stitch.googleapis.com/v1/projects/{projectId}/screens:batchCreate`，请求结构参考 Google Labs 的 `@google/stitch-sdk` 当前实现。
+- 注意：SDK 源码将 BatchCreateScreens 标注为 private REST endpoint；这不是公开稳定 API 的兼容性承诺，Google 可能调整。实际上传前应先用少量文件验证。
 - 支持 HTML、PNG、JPG、JPEG、WEBP；Markdown、TXT、JSON 会先包装成 HTML 文档再上传。
 - 在扩展的 API 上传区域填写 Stitch API Key 和目标 Project ID。API Key 存在 Firefox 扩展本地存储，不会回显，也不会从网页 Cookie 中捕获。
 - GitHub 文件列表勾选文件后，可直接点击“上传 GitHub 选中文件到 Stitch”；也可选择本地文件上传。

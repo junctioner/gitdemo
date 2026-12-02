@@ -87,7 +87,7 @@
       </section>
       <hr />
       <details id="apiSection" open>
-        <summary>3. Stitch 官方 API 直传（GitHub / 本地文件）</summary>
+        <summary>3. Stitch SDK API 上传（GitHub / 本地文件）</summary>
         <div id="authStatus" class="hint">正在读取 API 配置…</div>
         <label for="apiKeyInput">Stitch API Key</label>
         <input type="password" id="apiKeyInput" autocomplete="off" placeholder="输入 Google Stitch API Key" />
@@ -99,8 +99,8 @@
         <input type="file" id="apiFileInput" multiple accept=".md,.markdown,.txt,.json,.html,.htm,.png,.jpg,.jpeg,.webp" />
         <button id="apiUploadBtn" class="btn-primary">上传本地文件到 Stitch</button>
         <p class="hint">
-          使用 Google Stitch BatchCreateScreens 接口。支持 HTML、PNG、JPG、WEBP；Markdown / TXT / JSON 会先转换为 HTML 文档。
-          API Key 仅保存在 Firefox 扩展本地存储中，不会自动读取网页 Cookie。
+          上传结构参考 Google Labs Stitch SDK 当前的 BatchCreateScreens 实现；该上传端点不是公开稳定 API 保证，可能随服务端调整。支持 HTML、PNG、JPG、WEBP；Markdown / TXT / JSON 会先转换为 HTML 文档。
+          API Key 仅保存在 Firefox 扩展本地存储中，不会自动读取网页 Cookie。建议先用少量文件验证。
         </p>
         <div id="apiLog" class="log">等待操作…</div>
       </details>tails>
