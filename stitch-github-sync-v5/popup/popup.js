@@ -667,4 +667,7 @@ $("apiUploadBtn").addEventListener("click", async () => {
 $("refreshScreensBtn").addEventListener("click", refreshProjectScreens);
 document.addEventListener("DOMContentLoaded", async () => {
   await refreshApiState();
+  if (apiState.hasApiKey && apiState.projectId) {
+    await refreshProjectScreens();
+  }
 });
