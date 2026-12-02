@@ -454,11 +454,17 @@ async function uploadDesignContextFiles({ projectId, files = [] }) {
           throw new Error("设计上下文仅支持 Markdown、TXT、JSON 资料");
         }
         if (!file.base64Content) throw new Error("文件内容为空");
-        const content = atob(String(file.base64Content).replace(/\s/g, ""));
-        if (!content.length) throw new Error("文件内容为空");
+        const binary = atob(String(file.base64Content).replace(/\s/g, ""));
+        if (!binary.length) throw new Error("文件内容为空");
+        const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+        const sourceText = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+        const referenceText =
+          "# 资料来源：" + String(file.fileName).replace(/[\r\n#]/g, " ") +
+          "\n\n" + sourceText;
+        const referenceBytes = new TextEncoder().encode(referenceText);
         const result = await callStitchMcpTool(apiKey, "upload_design_md", {
           projectId: targetProject,
-          designMdBase64: file.base64Content.replace(/\s/g, ""),
+          designMdBase64: bytesToBase64(referenceBytes.buffer),
         });
         results.push({
           fileName: file.fileName,
