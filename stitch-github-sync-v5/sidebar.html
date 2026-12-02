@@ -113,33 +113,7 @@
           placeholder="输入目标项目 ID"
         />
         <button id="saveApiBtn" class="btn-secondary">保存 API 配置</button>
-        <button id="apiUploadGithubAutoBtn" class="btn-primary">按扩展名自动上传 GitHub 文件</button>
-        <button id="apiUploadGithubBtn" class="btn-secondary">手动指定：上传 GitHub 选中文件为 Screen</button>
-        <button id="apiUploadGithubContextBtn" class="btn-secondary">手动指定：将选中文件作为设计上下文导入</button>
-        <label class="file-label" for="designContextFileInput">本地设计参考资料（不会转换成 Screen）</label>
-        <input
-          type="file"
-          id="designContextFileInput"
-          multiple
-          accept=".md,.markdown,.txt,.json"
-        />
-        <button id="uploadLocalDesignContextBtn" class="btn-secondary">手动指定：本地资料作为设计上下文导入</button>
-        <div class="screens-toolbar">
-          <strong>设计参考资料（画布文本节点）</strong>
-          <span id="referenceDocsCount" class="hint">尚未加载</span>
-        </div>
-        <div id="referenceDocsList" class="reference-docs-list">
-          <p class="hint">导入后会显示在这里</p>
-        </div>
-        <label class="file-label" for="apiFileInput">本地文件转为 Screen（MD / TXT / JSON 会转换为 HTML）</label>
-        <input
-          type="file"
-          id="apiFileInput"
-          multiple
-          accept=".md,.markdown,.txt,.json,.html,.htm,.png,.jpg,.jpeg,.webp"
-        />
-        <button id="apiUploadAutoBtn" class="btn-primary">按扩展名自动上传本地文件</button>
-        <button id="apiUploadBtn" class="btn-secondary">手动指定：上传本地文件为 Screen</button>
+        <button id="addGithubFilesBtn" class="btn-secondary">将 GitHub 勾选文件加入待上传列表</button>
         <div class="screens-toolbar">
           <strong>项目中的 Screens</strong>
           <button id="refreshScreensBtn" class="btn-small" type="button">刷新列表</button>
