@@ -412,6 +412,98 @@ async function refreshApiState() {
     : "输入 Google Stitch API Key";
 }
 
+function renderProjectScreens(screens) {
+  const container = $("screensList");
+  container.replaceChildren();
+  if (!screens.length) {
+    const empty = document.createElement("p");
+    empty.className = "hint";
+    empty.textContent = "当前项目暂未查询到 Screens。若刚上传成功，可稍后刷新；Stitch 后端列表可能存在同步延迟。";
+    container.append(empty);
+    return;
+  }
+  for (const screen of screens) {
+    const card = document.createElement("article");
+    card.className = "screen-card";
+    const previewUrl = screen.screenshotUrl || "";
+    if (/^https:\\/\\//i.test(previewUrl)) {
+      const image = document.createElement("img");
+      image.className = "screen-preview";
+      image.src = previewUrl;
+      image.alt = screen.title || "Screen preview";
+      image.loading = "lazy";
+      card.append(image);
+    }
+    const info = document.createElement("div");
+    info.className = "screen-info";
+    const title = document.createElement("div");
+    title.className = "screen-title";
+    title.textContent = screen.title || "未命名 Screen";
+    const meta = document.createElement("div");
+    meta.className = "screen-meta";
+    meta.textContent =
+      (screen.deviceType ? screen.deviceType + " · " : "") +
+      "Screen ID: " + (screen.screenId || "未知");
+    info.append(title, meta);
+    const links = document.createElement("div");
+    links.className = "screen-links";
+    const projectLink = document.createElement("a");
+    projectLink.href = "https://stitch.withgoogle.com/";
+    projectLink.target = "_blank";
+    projectLink.rel = "noopener noreferrer";
+    projectLink.textContent = "打开 Stitch";
+    links.append(projectLink);
+    if (/^https:\\/\\//i.test(previewUrl)) {
+      const previewLink = document.createElement("a");
+      previewLink.href = previewUrl;
+      previewLink.target = "_blank";
+      previewLink.rel = "noopener noreferrer";
+      previewLink.textContent = "查看预览图";
+      links.append(previewLink);
+    }
+    if (/^https:\\/\\//i.test(screen.htmlUrl || "")) {
+      const htmlLink = document.createElement("a");
+      htmlLink.href = screen.htmlUrl;
+      htmlLink.target = "_blank";
+      htmlLink.rel = "noopener noreferrer";
+      htmlLink.textContent = "查看 HTML";
+      links.append(htmlLink);
+    }
+    info.append(links);
+    card.append(info);
+    container.append(card);
+  }
+}
+
+async function refreshProjectScreens() {
+  const projectId = $("projectIdInput").value.trim() || apiState.projectId || "";
+  if (!projectId) {
+    $("screensStatus").textContent = "请先填写并保存 Stitch Project ID";
+    return;
+  }
+  const button = $("refreshScreensBtn");
+  button.disabled = true;
+  button.textContent = "读取中…";
+  $("screensStatus").textContent = "正在读取 Stitch 项目屏幕列表…";
+  try {
+    const result = await browser.runtime.sendMessage({
+      action: "API_LIST_SCREENS",
+      payload: { projectId },
+    });
+    if (!result || !result.success) throw new Error(result?.error || "读取 Screens 失败");
+    renderProjectScreens(result.screens || []);
+    $("screensStatus").textContent =
+      "项目 " + projectId + " · 共 " + (result.screens || []).length + " 个 Screens";
+    apiLog("已刷新项目屏幕列表，共 " + (result.screens || []).length + " 个");
+  } catch (error) {
+    $("screensStatus").textContent = "读取失败：" + (error.message || String(error));
+    apiLog("读取 Stitch Screens 失败：" + (error.message || String(error)));
+  } finally {
+    button.disabled = false;
+    button.textContent = "刷新列表";
+  }
+}
+
 function apiLog(message) {
   $("apiLog").textContent =
     "[" + new Date().toLocaleTimeString() + "] " + message + "\n" + $("apiLog").textContent;
@@ -507,6 +599,7 @@ async function uploadPreparedFiles(files, sourceLabel) {
   if (!r.success) apiLog(sourceLabel + "上传未全部成功");
   else apiLog(sourceLabel + "上传完成");
   await refreshApiState();
+  if (r.success) await refreshProjectScreens();
 }
 
 $("apiUploadGithubBtn").addEventListener("click", async () => {
@@ -567,4 +660,7 @@ $("apiUploadBtn").addEventListener("click", async () => {
   }
 });
 
-document.addEventListener("DOMContentLoaded", refreshApiState);
+$("refreshScreensBtn").addEventListener("click", refreshProjectScreens);
+document.addEventListener("DOMContentLoaded", async () => {
+  await refreshApiState();
+});
