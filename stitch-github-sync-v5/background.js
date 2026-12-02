@@ -1,5 +1,5 @@
 /* Stitch GitHub Sync v5 background service
- * Uses the current BatchCreateScreens upload implementation from Google Labs' Stitch SDK.
+ * Uses Stitch MCP tools for design-context imports and project queries, plus BatchCreateScreens for direct screen uploads.
  * No session-cookie scraping or guessed GraphQL mutations are used.
  */
 async function getAuthConfig() {
@@ -492,7 +492,7 @@ async function listProjectScreens({ projectId }) {
       params: {
         protocolVersion: "2025-03-26",
         capabilities: {},
-        clientInfo: { name: "stitch-github-sync-v5", version: "2.2.0" },
+        clientInfo: { name: "stitch-github-sync-v5", version: "2.3.0" },
       },
     });
     const sessionId = initialized._sessionId || "";
