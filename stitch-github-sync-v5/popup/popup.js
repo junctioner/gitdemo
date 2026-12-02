@@ -412,6 +412,10 @@ async function refreshApiState() {
     : "输入 Google Stitch API Key";
 }
 
+function isHttpsUrl(value) {
+  return typeof value === "string" && value.startsWith("https://");
+}
+
 function renderProjectScreens(screens) {
   const container = $("screensList");
   container.replaceChildren();
@@ -426,7 +430,7 @@ function renderProjectScreens(screens) {
     const card = document.createElement("article");
     card.className = "screen-card";
     const previewUrl = screen.screenshotUrl || "";
-    if (/^https:\\/\\//i.test(previewUrl)) {
+    if (isHttpsUrl(previewUrl)) {
       const image = document.createElement("img");
       image.className = "screen-preview";
       image.src = previewUrl;
@@ -453,7 +457,7 @@ function renderProjectScreens(screens) {
     projectLink.rel = "noopener noreferrer";
     projectLink.textContent = "打开 Stitch";
     links.append(projectLink);
-    if (/^https:\\/\\//i.test(previewUrl)) {
+    if (isHttpsUrl(previewUrl)) {
       const previewLink = document.createElement("a");
       previewLink.href = previewUrl;
       previewLink.target = "_blank";
@@ -461,7 +465,7 @@ function renderProjectScreens(screens) {
       previewLink.textContent = "查看预览图";
       links.append(previewLink);
     }
-    if (/^https:\\/\\//i.test(screen.htmlUrl || "")) {
+    if (isHttpsUrl(screen.htmlUrl || "")) {
       const htmlLink = document.createElement("a");
       htmlLink.href = screen.htmlUrl;
       htmlLink.target = "_blank";
