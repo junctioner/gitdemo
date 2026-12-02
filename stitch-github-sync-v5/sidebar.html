@@ -114,6 +114,22 @@
         />
         <button id="saveApiBtn" class="btn-secondary">保存 API 配置</button>
         <button id="apiUploadGithubBtn" class="btn-primary">上传 GitHub 选中文件到 Stitch</button>
+        <button id="apiUploadGithubContextBtn" class="btn-secondary">将选中的 MD / TXT / JSON 作为设计上下文导入</button>
+        <label class="file-label" for="designContextFileInput">本地设计参考资料（不会转换成 Screen）</label>
+        <input
+          type="file"
+          id="designContextFileInput"
+          multiple
+          accept=".md,.markdown,.txt,.json"
+        />
+        <button id="uploadLocalDesignContextBtn" class="btn-secondary">导入本地资料为设计上下文</button>
+        <div class="screens-toolbar">
+          <strong>设计参考资料（画布文本节点）</strong>
+          <span id="referenceDocsCount" class="hint">尚未加载</span>
+        </div>
+        <div id="referenceDocsList" class="reference-docs-list">
+          <p class="hint">导入后会显示在这里</p>
+        </div>
         <label class="file-label" for="apiFileInput">也可选择本地文件（MD / HTML / 图片）</label>
         <input
           type="file"
@@ -131,7 +147,7 @@
           <p class="hint">尚未加载项目屏幕</p>
         </div>
         <p class="hint">
-          上传结构参考 Google Labs Stitch SDK 当前的 BatchCreateScreens 实现；该上传端点不是公开稳定 API 保证，可能随服务端调整。支持 HTML、PNG、JPG、WEBP；Markdown / TXT / JSON 会先转换为 HTML 文档。
+          普通文件上传会创建 Screen（HTML / 图片）；设计参考资料使用 Stitch 官方 upload_design_md MCP 工具，作为项目画布中的文本参考节点导入，不会伪装成设计页面。
           API Key 仅保存在 Firefox 扩展本地存储中，不会自动读取网页 Cookie。建议先用少量文件验证。
         </p>
         <div id="apiLog" class="log">等待操作…</div>
