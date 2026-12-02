@@ -257,3 +257,66 @@ button:disabled {
   cursor: not-allowed;
   background: #f1f5f9;
 }
+
+.screens-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 0 5px;
+}
+.screens-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 7px;
+}
+.screen-card {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 7px;
+  background: #fff;
+  min-width: 0;
+}
+.screen-preview {
+  width: 76px;
+  height: 92px;
+  object-fit: cover;
+  object-position: top;
+  flex: none;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  background: #f8fafc;
+}
+.screen-info {
+  min-width: 0;
+  flex: 1;
+}
+.screen-title {
+  font-size: 12px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  margin-bottom: 4px;
+}
+.screen-meta {
+  color: #64748b;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.screen-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.screen-links a {
+  color: #2563eb;
+  font-size: 10px;
+  text-decoration: none;
+}
+.screen-links a:hover {
+  text-decoration: underline;
+}
