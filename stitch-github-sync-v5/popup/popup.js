@@ -648,6 +648,7 @@ async function uploadDesignContextFiles(files, sourceLabel) {
     apiLog(sourceLabel + "设计上下文导入完成；资料作为画布文本节点保存，不会创建 HTML Screen");
   }
   await refreshProjectScreens();
+  return Boolean(result && result.success);
 }
 
 
