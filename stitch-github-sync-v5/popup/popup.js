@@ -416,6 +416,37 @@ function isHttpsUrl(value) {
   return typeof value === "string" && value.startsWith("https://");
 }
 
+function renderReferenceDocs(docs) {
+  const container = $("referenceDocsList");
+  container.replaceChildren();
+  $("referenceDocsCount").textContent = docs.length + " 项";
+  if (!docs.length) {
+    const empty = document.createElement("p");
+    empty.className = "hint";
+    empty.textContent = "项目中暂未查询到设计参考文本节点";
+    container.append(empty);
+    return;
+  }
+  for (const doc of docs) {
+    const card = document.createElement("article");
+    card.className = "reference-doc-card";
+    const title = document.createElement("div");
+    title.className = "reference-doc-title";
+    title.textContent = doc.title || "设计参考资料";
+    const meta = document.createElement("div");
+    meta.className = "reference-doc-meta";
+    meta.textContent = (doc.type || "TEXT_INSTANCE") + (doc.id ? " · ID: " + doc.id : "");
+    card.append(title, meta);
+    if (doc.content) {
+      const preview = document.createElement("div");
+      preview.className = "reference-doc-preview";
+      preview.textContent = doc.content.slice(0, 700);
+      card.append(preview);
+    }
+    container.append(card);
+  }
+}
+
 function renderProjectScreens(screens) {
   const container = $("screensList");
   container.replaceChildren();
@@ -496,6 +527,7 @@ async function refreshProjectScreens() {
     });
     if (!result || !result.success) throw new Error(result?.error || "读取 Screens 失败");
     renderProjectScreens(result.screens || []);
+    renderReferenceDocs(result.referenceDocs || []);
     $("screensStatus").textContent =
       "项目 " + projectId + " · 共 " + (result.screens || []).length + " 个 Screens";
     apiLog("已刷新项目屏幕列表，共 " + (result.screens || []).length + " 个");
@@ -582,6 +614,42 @@ function base64ToArrayBuffer(base64) {
   return bytes.buffer;
 }
 
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  return btoa(binary);
+}
+
+async function uploadDesignContextFiles(files, sourceLabel) {
+  if (!files.length) return apiLog("没有可导入的设计参考资料");
+  if (!apiState.hasApiKey) return apiLog("请先填写并保存 Stitch API Key");
+  const projectId = $("projectIdInput").value.trim() || apiState.projectId;
+  if (!projectId) return apiLog("请先填写 Stitch Project ID");
+  apiLog("开始将 " + files.length + " 份资料作为设计上下文导入项目…");
+  const result = await browser.runtime.sendMessage({
+    action: "API_UPLOAD_DESIGN_CONTEXT",
+    payload: { projectId, files },
+  });
+  for (const item of result.results || []) {
+    apiLog(
+      (item.status === "success" ? "设计上下文已导入 " : "设计上下文导入失败 ") +
+      item.fileName +
+      (item.instanceId ? " · 文本节点 ID: " + item.instanceId : "") +
+      (item.error ? " · " + item.error : "")
+    );
+  }
+  if (!result.success) {
+    apiLog(sourceLabel + "设计上下文未全部导入" + (result.error ? " · " + result.error : ""));
+  } else {
+    apiLog(sourceLabel + "设计上下文导入完成；资料作为画布文本节点保存，不会创建 HTML Screen");
+  }
+  await refreshProjectScreens();
+}
+
 async function uploadPreparedFiles(files, sourceLabel) {
   if (!files.length) return apiLog("没有选择文件");
   if (!apiState.hasApiKey) return apiLog("请先填写并保存 Stitch API Key");
@@ -652,6 +720,49 @@ function readLocalUploadFile(file) {
     reader.readAsArrayBuffer(file);
   });
 }
+
+$("apiUploadGithubContextBtn").addEventListener("click", async () => {
+  try {
+    const config = await getConfig();
+    if (!config) return;
+    const selected = checkedItems();
+    if (!selected.length) return apiLog("请先在 GitHub 文件列表中勾选 Markdown / TXT / JSON 资料");
+    const eligible = selected.filter((item) => /\.(md|markdown|txt|json)$/i.test(item.path));
+    const skipped = selected.filter((item) => !/\.(md|markdown|txt|json)$/i.test(item.path));
+    if (skipped.length) apiLog("以下非文本文档已跳过：" + skipped.map((item) => item.path).join("、"));
+    if (!eligible.length) return apiLog("所选文件中没有 MD / TXT / JSON 资料");
+    const files = [];
+    for (let i = 0; i < eligible.length; i++) {
+      apiLog("读取设计参考资料 " + (i + 1) + "/" + eligible.length + "：" + eligible[i].path);
+      const file = await browser.runtime.sendMessage({
+        action: "GITHUB_GET_FILE",
+        payload: { ...config, ...eligible[i] },
+      });
+      if (!file || !file.success) throw new Error(file?.error || "读取失败：" + eligible[i].path);
+      files.push({
+        fileName: eligible[i].path,
+        base64Content: file.base64Content,
+      });
+    }
+    await uploadDesignContextFiles(files, "GitHub 资料");
+  } catch (error) {
+    apiLog("GitHub 设计上下文导入失败：" + (error.message || String(error)));
+  }
+});
+
+$("uploadLocalDesignContextBtn").addEventListener("click", async () => {
+  try {
+    const selected = Array.from($("designContextFileInput").files);
+    if (!selected.length) return apiLog("请先选择本地 MD / TXT / JSON 资料");
+    const files = await Promise.all(selected.map(async (file) => ({
+      fileName: file.name,
+      base64Content: arrayBufferToBase64(await file.arrayBuffer()),
+    })));
+    await uploadDesignContextFiles(files, "本地资料");
+  } catch (error) {
+    apiLog("本地设计上下文导入失败：" + (error.message || String(error)));
+  }
+});
 
 $("apiUploadBtn").addEventListener("click", async () => {
   try {
