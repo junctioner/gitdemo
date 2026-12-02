@@ -850,5 +850,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
+  document.querySelectorAll("[data-toggle]").forEach(button => {
+    const target = document.getElementById(button.dataset.toggle);
+    if (!target) return;
+    button.setAttribute("aria-expanded", String(!target.hidden));
+    button.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      target.hidden = !target.hidden;
+      button.setAttribute("aria-expanded", String(!target.hidden));
+      button.title = `${target.hidden ? "显示" : "隐藏"} ${button.dataset.toggle === "githubConnectionArea" ? "GitHub" : "Stitch"} 连接配置`;
+    });
+  });
+
   activate(0);
 })();
