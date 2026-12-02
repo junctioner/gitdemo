@@ -60,12 +60,13 @@
       <hr />
       <section>
         <div class="section-header">
-          <details id="fileListSection" open>
-            <summary>1. GitHub 仓库文件列表</summary>
-          </details>
+          <strong>1. GitHub 仓库文件列表</strong>
           <button id="loadFilesBtn" class="btn-small">刷新文件列表</button>
         </div>
-        <div id="fileList" class="file-list"><p class="hint">刷新以读取仓库文件</p></div>
+        <details id="fileListSection" open>
+          <summary>展开 / 收起文件列表</summary>
+          <div id="fileList" class="file-list"><p class="hint">刷新以读取仓库文件</p></div>
+        </details>
       </section>
       <hr />
       <section>
