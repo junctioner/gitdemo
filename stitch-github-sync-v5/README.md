@@ -7,7 +7,7 @@ Firefox 扩展：整合原 `stitch-github-sync-v4` 与 `stitch-api-uploader`。
 - GitHub 私有仓库文件树读取、文件下载并尝试注入当前 Stitch 页面。
 - 从 Stitch Code View / iframe srcdoc 提取内容，推送到 GitHub 或保存本地。
 - 使用 Google Stitch BatchCreateScreens REST 接口，通过 API Key 上传 HTML 与图片；Markdown / TXT / JSON 自动包装为 HTML 文档。
-- 新增 Firefox 原生侧边栏工作台；工具栏 Popup 仍保留。
+- 新增 Firefox 原生侧边栏工作台；旧版 Popup 页面文件保留作兼容参考；当前 manifest 注册的入口为 Firefox 原生侧边栏。
 
 ## 安装（Firefox）
 
@@ -19,7 +19,7 @@ Firefox 扩展：整合原 `stitch-github-sync-v4` 与 `stitch-api-uploader`。
 ## 侧边栏实现
 
 - 使用 Firefox WebExtension `sidebar_action`，页面为根目录 `sidebar.html`。
-- 侧边栏复用 `popup.js` 与现有后台消息协议，不重复实现同步逻辑。
+- 侧边栏统一加载根目录 `sidebar.js`；该文件合并同步业务逻辑与侧边栏交互逻辑，并复用现有后台消息协议。
 - 所有新增文件都放在 `stitch-github-sync-v5/` 根目录，没有新建项目子目录。
 
 ## GitHub 配置
