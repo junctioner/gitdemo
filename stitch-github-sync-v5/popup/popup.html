@@ -60,11 +60,12 @@
       <hr />
       <section>
         <div class="section-header">
-          <strong>1. GitHub → Stitch</strong
-          ><button id="loadFilesBtn" class="btn-small">刷新文件列表</button>
+          <details id="fileListSection" open>
+            <summary>1. GitHub 仓库文件列表</summary>
+          </details>
+          <button id="loadFilesBtn" class="btn-small">刷新文件列表</button>
         </div>
         <div id="fileList" class="file-list"><p class="hint">刷新以读取仓库文件</p></div>
-        <button id="sendToStitchBtn" class="btn-primary">注入选中资料到 Stitch</button>
       </section>
       <hr />
       <section>
