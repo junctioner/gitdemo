@@ -853,16 +853,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.querySelectorAll("[data-toggle]").forEach(button => {
     const target = document.getElementById(button.dataset.toggle);
     if (!target) return;
-    button.setAttribute("aria-expanded", String(target.open));
-    target.addEventListener("toggle", () => {
-      button.setAttribute("aria-expanded", String(target.open));
-    });
+    button.setAttribute("aria-expanded", String(!target.hidden));
     button.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
-      target.open = !target.open;
-      button.setAttribute("aria-expanded", String(target.open));
-      if (target.open) target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      target.hidden = !target.hidden;
+      button.setAttribute("aria-expanded", String(!target.hidden));
     });
   });
 
