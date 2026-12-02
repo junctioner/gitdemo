@@ -320,3 +320,37 @@ button:disabled {
 .screen-links a:hover {
   text-decoration: underline;
 }
+
+.reference-docs-list {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+.reference-doc-card {
+  padding: 8px;
+  border: 1px solid #dbeafe;
+  border-radius: 7px;
+  background: #eff6ff;
+  min-width: 0;
+}
+.reference-doc-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1e40af;
+  overflow-wrap: anywhere;
+}
+.reference-doc-meta {
+  margin-top: 3px;
+  font-size: 10px;
+  color: #64748b;
+}
+.reference-doc-preview {
+  margin-top: 5px;
+  font-size: 10px;
+  line-height: 1.45;
+  color: #475569;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 72px;
+  overflow: hidden;
+}
