@@ -650,77 +650,98 @@ async function uploadDesignContextFiles(files, sourceLabel) {
   await refreshProjectScreens();
 }
 
+
 function getDefaultUploadType(fileName) {
   const name = String(fileName || "").toLowerCase();
   if (/\.(md|markdown|txt|json)$/.test(name)) return "context";
   if (/\.(html?|png|jpe?g|webp)$/.test(name)) return "screen";
   return "unsupported";
 }
-
-async function uploadFilesByExtension(files, sourceLabel) {
-  if (!files.length) return apiLog("没有选择文件");
-  const contextFiles = [];
-  const screenFiles = [];
-  const unsupported = [];
-
-  for (const file of files) {
-    const type = getDefaultUploadType(file.fileName);
-    if (type === "context") {
-      contextFiles.push({
-        fileName: file.fileName,
-        base64Content: arrayBufferToBase64(file.arrayBuffer),
-      });
-    } else if (type === "screen") {
-      try {
-        screenFiles.push(
-          normalizeUploadFile(file.fileName, file.mimeType || "", file.arrayBuffer, file.title || file.fileName)
-        );
-      } catch (error) {
-        unsupported.push(file.fileName + "（" + error.message + "）");
-      }
-    } else {
-      unsupported.push(file.fileName);
-    }
+const uploadTypeLabels = { context: "设计上下文", screen: "Screen", unsupported: "不支持" };
+let pendingUploads = [];
+function renderPendingUploads() {
+  const root = $("pendingUploadList");
+  root.replaceChildren();
+  $("pendingUploadCount").textContent = pendingUploads.length + " 个文件";
+  if (!pendingUploads.length) {
+    const empty = document.createElement("p");
+    empty.className = "hint";
+    empty.textContent = "请从 GitHub 勾选文件后加入，或选择本地文件";
+    root.append(empty);
+    return;
   }
-
-  apiLog(sourceLabel + "自动识别：设计上下文 " + contextFiles.length + " 份，Screen " + screenFiles.length + " 个，跳过 " + unsupported.length + " 个");
-  if (unsupported.length) apiLog("未识别/暂不支持的文件已跳过：" + unsupported.join("、"));
-
-  if (contextFiles.length) await uploadDesignContextFiles(contextFiles, sourceLabel);
-  if (screenFiles.length) await uploadPreparedFiles(screenFiles, sourceLabel);
-  if (!contextFiles.length && !screenFiles.length) apiLog("没有可自动上传的受支持文件");
+  pendingUploads.forEach((item, index) => {
+    const row = document.createElement("div");
+    row.className = "pending-upload-item";
+    const name = document.createElement("div");
+    name.className = "pending-upload-name";
+    name.textContent = item.fileName;
+    name.title = item.fileName;
+    const select = document.createElement("select");
+    select.className = "pending-upload-type";
+    for (const [value, label] of Object.entries(uploadTypeLabels)) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      select.append(option);
+    }
+    select.value = item.uploadType;
+    select.disabled = item.uploadType === "unsupported";
+    select.addEventListener("change", () => { pendingUploads[index].uploadType = select.value; });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn-small";
+    remove.textContent = "移除";
+    remove.addEventListener("click", () => { pendingUploads.splice(index, 1); renderPendingUploads(); });
+    row.append(name, select, remove);
+    root.append(row);
+  });
 }
-
-async function uploadPreparedFiles(files, sourceLabel) {
-  if (!files.length) return apiLog("没有选择文件");
+function addPendingFiles(files, source) {
+  for (const file of files) {
+    const key = source + ":" + file.fileName;
+    if (pendingUploads.some((item) => item.key === key)) continue;
+    pendingUploads.push({ ...file, key, source, uploadType: getDefaultUploadType(file.fileName) });
+  }
+  renderPendingUploads();
+  apiLog("已加入待上传列表；当前共 " + pendingUploads.length + " 个文件");
+}
+async function uploadPendingFiles() {
+  if (!pendingUploads.length) return apiLog("待上传列表为空");
   if (!apiState.hasApiKey) return apiLog("请先填写并保存 Stitch API Key");
   const projectId = $("projectIdInput").value.trim() || apiState.projectId;
   if (!projectId) return apiLog("请先填写 Stitch Project ID");
-  apiLog("开始上传 " + files.length + " 个文件到「随手记 App」…");
-  const r = await browser.runtime.sendMessage({
-    action: "API_UPLOAD_FILES",
-    payload: { projectId, files },
-  });
-  for (const item of r.results || []) {
-    apiLog(
-      (item.status === "success" ? "成功 " : "失败 ") +
-      item.fileName +
-      (item.screenId ? " · Screen ID: " + item.screenId : "") +
-      (item.error ? " · " + item.error : "")
-    );
+  const contextItems = pendingUploads.filter((item) => item.uploadType === "context");
+  const screenItems = pendingUploads.filter((item) => item.uploadType === "screen");
+  const unsupported = pendingUploads.filter((item) => item.uploadType === "unsupported");
+  if (unsupported.length) apiLog("跳过不支持的文件：" + unsupported.map((x) => x.fileName).join("、"));
+  if (!contextItems.length && !screenItems.length) return apiLog("没有可上传的受支持文件");
+  try {
+    if (contextItems.length) {
+      await uploadDesignContextFiles(contextItems.map((item) => ({
+        fileName: item.fileName,
+        base64Content: arrayBufferToBase64(item.arrayBuffer),
+      })), "待上传列表");
+    }
+    if (screenItems.length) {
+      const prepared = screenItems.map((item) =>
+        normalizeUploadFile(item.fileName, item.mimeType || "", item.arrayBuffer, item.title || item.fileName)
+      );
+      await uploadPreparedFiles(prepared, "待上传列表");
+    }
+    const completedKeys = [...contextItems, ...screenItems].map((item) => item.key);
+    pendingUploads = pendingUploads.filter((item) => !completedKeys.includes(item.key));
+    renderPendingUploads();
+  } catch (error) {
+    apiLog("上传待处理文件失败：" + (error.message || String(error)));
   }
-  if (!r.success) apiLog(sourceLabel + "上传未全部成功");
-  else apiLog(sourceLabel + "上传完成");
-  await refreshApiState();
-  if (r.success) await refreshProjectScreens();
 }
-
-$("apiUploadGithubAutoBtn").addEventListener("click", async () => {
+$("addGithubFilesBtn").addEventListener("click", async () => {
   try {
     const config = await getConfig();
     if (!config) return;
     const selected = checkedItems();
-    if (!selected.length) return apiLog("请先在 GitHub 文件列表中勾选要上传的文件");
+    if (!selected.length) return apiLog("请先在 GitHub 文件列表中勾选文件");
     const files = [];
     for (let i = 0; i < selected.length; i++) {
       apiLog("从 GitHub 读取 " + (i + 1) + "/" + selected.length + "：" + selected[i].path);
@@ -728,138 +749,33 @@ $("apiUploadGithubAutoBtn").addEventListener("click", async () => {
         action: "GITHUB_GET_FILE",
         payload: { ...config, ...selected[i] },
       });
-      if (!result || !result.success) {
-        throw new Error(result?.error || "读取失败：" + selected[i].path);
-      }
+      if (!result || !result.success) throw new Error(result?.error || "读取失败：" + selected[i].path);
       files.push({
-        fileName: result.name || selected[i].path.split("/").pop(),
+        fileName: selected[i].path,
         title: selected[i].path,
         mimeType: "",
         arrayBuffer: base64ToArrayBuffer(result.base64Content),
       });
     }
-    await uploadFilesByExtension(files, "GitHub 文件");
+    addPendingFiles(files, "github");
   } catch (error) {
-    apiLog("GitHub 自动上传失败：" + (error.message || String(error)));
+    apiLog("加入 GitHub 文件失败：" + (error.message || String(error)));
   }
 });
-
-$("apiUploadGithubBtn").addEventListener("click", async () => {
-  try {
-    const config = await getConfig();
-    if (!config) return;
-    const selected = checkedItems();
-    if (!selected.length) return apiLog("请先在 GitHub 文件列表中勾选要上传的资料");
-    const files = [];
-    for (let i = 0; i < selected.length; i++) {
-      apiLog("从 GitHub 读取 " + (i + 1) + "/" + selected.length + "：" + selected[i].path);
-      const result = await browser.runtime.sendMessage({
-        action: "GITHUB_GET_FILE",
-        payload: { ...config, ...selected[i] },
-      });
-      if (!result || !result.success) {
-        throw new Error(result && result.error ? result.error : "读取失败：" + selected[i].path);
-      }
-      const buffer = base64ToArrayBuffer(result.base64Content);
-      files.push(
-        normalizeUploadFile(
-          result.name || selected[i].path.split("/").pop(),
-          "",
-          buffer,
-          selected[i].path
-        )
-      );
-    }
-    await uploadPreparedFiles(files, "GitHub 资料");
-  } catch (error) {
-    apiLog("GitHub 上传失败：" + (error.message || String(error)));
-  }
-});
-
-function readLocalUploadFile(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        resolve(normalizeUploadFile(file.name, file.type, reader.result, file.name));
-      } catch (error) {
-        reject(error);
-      }
-    };
-    reader.onerror = () => reject(reader.error);
-    reader.readAsArrayBuffer(file);
-  });
-}
-
-$("apiUploadGithubContextBtn").addEventListener("click", async () => {
-  try {
-    const config = await getConfig();
-    if (!config) return;
-    const selected = checkedItems();
-    if (!selected.length) return apiLog("请先在 GitHub 文件列表中勾选 Markdown / TXT / JSON 资料");
-    const eligible = selected.filter((item) => /\.(md|markdown|txt|json)$/i.test(item.path));
-    const skipped = selected.filter((item) => !/\.(md|markdown|txt|json)$/i.test(item.path));
-    if (skipped.length) apiLog("以下非文本文档已跳过：" + skipped.map((item) => item.path).join("、"));
-    if (!eligible.length) return apiLog("所选文件中没有 MD / TXT / JSON 资料");
-    const files = [];
-    for (let i = 0; i < eligible.length; i++) {
-      apiLog("读取设计参考资料 " + (i + 1) + "/" + eligible.length + "：" + eligible[i].path);
-      const file = await browser.runtime.sendMessage({
-        action: "GITHUB_GET_FILE",
-        payload: { ...config, ...eligible[i] },
-      });
-      if (!file || !file.success) throw new Error(file?.error || "读取失败：" + eligible[i].path);
-      files.push({
-        fileName: eligible[i].path,
-        base64Content: file.base64Content,
-      });
-    }
-    await uploadDesignContextFiles(files, "GitHub 资料");
-  } catch (error) {
-    apiLog("GitHub 设计上下文导入失败：" + (error.message || String(error)));
-  }
-});
-
-$("uploadLocalDesignContextBtn").addEventListener("click", async () => {
-  try {
-    const selected = Array.from($("designContextFileInput").files);
-    if (!selected.length) return apiLog("请先选择本地 MD / TXT / JSON 资料");
-    const files = await Promise.all(selected.map(async (file) => ({
-      fileName: file.name,
-      base64Content: arrayBufferToBase64(await file.arrayBuffer()),
-    })));
-    await uploadDesignContextFiles(files, "本地资料");
-  } catch (error) {
-    apiLog("本地设计上下文导入失败：" + (error.message || String(error)));
-  }
-});
-
-$("apiUploadAutoBtn").addEventListener("click", async () => {
+$("apiFileInput").addEventListener("change", async () => {
   try {
     const selected = Array.from($("apiFileInput").files);
-    if (!selected.length) return apiLog("请先选择本地文件");
+    if (!selected.length) return;
     const files = await Promise.all(selected.map(async (file) => ({
-      fileName: file.name,
-      title: file.name,
-      mimeType: file.type,
-      arrayBuffer: await file.arrayBuffer(),
+      fileName: file.name, title: file.name, mimeType: file.type, arrayBuffer: await file.arrayBuffer(),
     })));
-    await uploadFilesByExtension(files, "本地文件");
+    addPendingFiles(files, "local");
+    $("apiFileInput").value = "";
   } catch (error) {
-    apiLog("本地文件自动上传失败：" + (error.message || String(error)));
+    apiLog("读取本地文件失败：" + (error.message || String(error)));
   }
 });
-
-$("apiUploadBtn").addEventListener("click", async () => {
-  try {
-    const selected = Array.from($("apiFileInput").files);
-    if (!selected.length) return apiLog("请先选择本地文件");
-    const files = await Promise.all(selected.map(readLocalUploadFile));
-    await uploadPreparedFiles(files, "本地文件");
-  } catch (error) {
-    apiLog("本地文件上传失败：" + (error.message || String(error)));
-  }
-});
+$("uploadPendingBtn").addEventListener("click", uploadPendingFiles);
 
 $("refreshScreensBtn").addEventListener("click", refreshProjectScreens);
 document.addEventListener("DOMContentLoaded", async () => {
