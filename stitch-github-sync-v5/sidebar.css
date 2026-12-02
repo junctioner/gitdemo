@@ -354,3 +354,9 @@ button:disabled {
   max-height: 72px;
   overflow: hidden;
 }
+
+.pending-upload-list { display:grid; gap:6px; max-height:240px; overflow:auto; margin:7px 0; }
+.pending-upload-item { display:grid; grid-template-columns:minmax(0,1fr) 112px auto; align-items:center; gap:6px; padding:7px; border:1px solid #e5e7eb; border-radius:6px; background:#fff; }
+.pending-upload-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; }
+.pending-upload-type { width:100%; min-width:0; padding:5px; border:1px solid #d1d5db; border-radius:5px; background:#fff; font-size:11px; }
+.pending-upload-item .btn-small { padding:5px 7px; }
