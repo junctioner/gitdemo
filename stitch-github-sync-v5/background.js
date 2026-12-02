@@ -52,6 +52,9 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     case "API_LIST_SCREENS":
       listProjectScreens(payload).then(sendResponse);
       return true;
+    case "API_UPLOAD_DESIGN_CONTEXT":
+      uploadDesignContextFiles(payload).then(sendResponse);
+      return true;
   }
 });
 
@@ -390,6 +393,90 @@ async function mcpPost(apiKey, body, sessionId = "") {
   throw new Error("Stitch MCP 返回了无法识别的数据：" + responseText.slice(0, 180));
 }
 
+function parseMcpToolPayload(envelope, toolName) {
+  if (envelope && envelope.error) {
+    throw new Error(envelope.error.message || JSON.stringify(envelope.error));
+  }
+  const payload = envelope && envelope.result ? envelope.result : envelope;
+  if (payload && payload.isError) {
+    const message = (payload.content || []).map((item) => item.text || "").join("\n");
+    throw new Error(message || "Stitch " + toolName + " 调用失败");
+  }
+  if (payload && payload.structuredContent) return payload.structuredContent;
+  if (payload && Array.isArray(payload.content)) {
+    const item = payload.content.find((part) => part.type === "text" && part.text);
+    if (item) {
+      try { return JSON.parse(item.text); } catch (_) { return { text: item.text }; }
+    }
+  }
+  return payload || {};
+}
+
+async function callStitchMcpTool(apiKey, toolName, args) {
+  const initialized = await mcpPost(apiKey, {
+    jsonrpc: "2.0",
+    id: 1,
+    method: "initialize",
+    params: {
+      protocolVersion: "2025-03-26",
+      capabilities: {},
+      clientInfo: { name: "stitch-github-sync-v5", version: "2.3.0" },
+    },
+  });
+  const sessionId = initialized._sessionId || "";
+  await mcpPost(apiKey, {
+    jsonrpc: "2.0",
+    method: "notifications/initialized",
+    params: {},
+  }, sessionId);
+  const response = await mcpPost(apiKey, {
+    jsonrpc: "2.0",
+    id: 2,
+    method: "tools/call",
+    params: { name: toolName, arguments: args },
+  }, sessionId);
+  return parseMcpToolPayload(response, toolName);
+}
+
+async function uploadDesignContextFiles({ projectId, files = [] }) {
+  try {
+    const cfg = await getAuthConfig();
+    const apiKey = cfg.stitchApiKey || "";
+    const targetProject = String(projectId || cfg.stitchApiProjectId || "").trim();
+    if (!apiKey) throw new Error("请先填写并保存 Stitch API Key");
+    if (!targetProject) throw new Error("请先填写 Stitch Project ID");
+    if (!Array.isArray(files) || files.length === 0) throw new Error("没有可导入的资料");
+
+    const results = [];
+    for (const file of files) {
+      try {
+        if (!/\.(md|markdown|txt|json)$/i.test(file.fileName || "")) {
+          throw new Error("设计上下文仅支持 Markdown、TXT、JSON 资料");
+        }
+        if (!file.base64Content) throw new Error("文件内容为空");
+        const content = atob(String(file.base64Content).replace(/\s/g, ""));
+        if (!content.length) throw new Error("文件内容为空");
+        const result = await callStitchMcpTool(apiKey, "upload_design_md", {
+          projectId: targetProject,
+          designMdBase64: file.base64Content.replace(/\s/g, ""),
+        });
+        results.push({
+          fileName: file.fileName,
+          status: "success",
+          instanceId: result.id || "",
+          instanceType: result.type || "TEXT_INSTANCE",
+          label: result.label || file.fileName,
+        });
+      } catch (err) {
+        results.push({ fileName: file.fileName, status: "error", error: safeError(err) });
+      }
+    }
+    return { success: results.every((item) => item.status === "success"), projectId: targetProject, results };
+  } catch (err) {
+    return { success: false, error: safeError(err), results: [] };
+  }
+}
+
 async function listProjectScreens({ projectId }) {
   try {
     const cfg = await getAuthConfig();
@@ -439,9 +526,33 @@ async function listProjectScreens({ projectId }) {
       }
     }
     const screens = data && Array.isArray(data.screens) ? data.screens : [];
+    let referenceDocs = [];
+    try {
+      const projectEnvelope = await mcpPost(apiKey, {
+        jsonrpc: "2.0",
+        id: 3,
+        method: "tools/call",
+        params: {
+          name: "get_project",
+          arguments: { name: "projects/" + targetProject },
+        },
+      }, sessionId);
+      const projectData = parseMcpToolPayload(projectEnvelope, "get_project");
+      referenceDocs = (projectData.screenInstances || [])
+        .filter((item) => item && (item.type === "TEXT_INSTANCE" || item.textContent))
+        .map((item) => ({
+          id: item.id || "",
+          title: item.label || "设计参考资料",
+          content: item.textContent || "",
+          type: item.type || "TEXT_INSTANCE",
+        }));
+    } catch (_) {
+      // Screen listing remains useful even if this Stitch account does not expose project instances.
+    }
     return {
       success: true,
       projectId: targetProject,
+      referenceDocs,
       screens: screens.map((screen) => ({
         name: screen.name || "",
         screenId: screen.screenId || (screen.name || "").split("/").pop(),
