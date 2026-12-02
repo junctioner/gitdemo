@@ -47,11 +47,7 @@
     .tab-btn{min-height:36px;padding:7px 5px;background:transparent;color:#526078;border-radius:6px;font-size:12px;font-weight:700}
     .tab-btn[aria-selected=true]{background:#fff;color:var(--blue);box-shadow:0 1px 3px #1d35551c}
     .tab-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px;min-width:0}
-    .tab-panel[hidden]{display:none!important}
-    .tab-panel:not([hidden]){display:block!important}
-    .connection-icon.icon-toggle{border:0;cursor:pointer;transition:transform .15s,background .15s}
-    .connection-icon.icon-toggle[aria-expanded=true]{background:var(--blue);color:#fff}
-    .connection-icon.icon-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+    .tab-panel[hidden]{display:none}
     .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
     .panel-heading h2{font-size:13px;margin:0;font-weight:750}
     .section-card{border:1px solid var(--line);border-radius:8px;padding:9px;background:#fbfcfe;margin:9px 0}
@@ -102,18 +98,20 @@
 
     <section class="connection-grid" aria-label="服务连接配置">
       <article class="connection-card">
-        <button type="button" class="connection-icon icon-toggle" data-toggle="configSection" aria-controls="configSection" aria-expanded="false" aria-label="展开或收起 GitHub 连接配置" title="展开或收起 GitHub 连接配置">GH</button>
+        <div class="connection-icon">GH</div>
         <div class="connection-info">
           <div class="connection-title">GitHub 连接</div>
-          <div class="connection-desc">点击 GH 图标展开或收起配置</div>
+          <div class="connection-desc">仓库、分支与访问令牌</div>
         </div>
+        <button type="button" class="icon-btn" data-toggle="configSection" aria-label="配置 GitHub" title="配置 GitHub">⚙</button>
       </article>
       <article class="connection-card">
-        <button type="button" class="connection-icon icon-toggle" data-toggle="apiSection" aria-controls="apiSection" aria-expanded="false" aria-label="展开或收起 Stitch 连接配置" title="展开或收起 Stitch 连接配置">ST</button>
+        <div class="connection-icon">ST</div>
         <div class="connection-info">
           <div class="connection-title">Stitch 连接</div>
-          <div class="connection-desc">点击 ST 图标展开或收起配置</div>
+          <div class="connection-desc">Project ID 与 API Key</div>
         </div>
+        <button type="button" class="icon-btn" data-toggle="apiSection" aria-label="配置 Stitch" title="配置 Stitch">⚙</button>
       </article>
     </section>
 
@@ -246,8 +244,6 @@
           tab.button.setAttribute("aria-selected", String(active));
           tab.button.tabIndex = active ? 0 : -1;
           tab.panel.hidden = !active;
-          tab.panel.style.display = active ? "block" : "none";
-          tab.panel.setAttribute("aria-hidden", String(!active));
         });
       }
       tabs.forEach((tab, index) => {
@@ -266,7 +262,6 @@
           const target = document.getElementById(button.dataset.toggle);
           if (target) {
             target.open = !target.open;
-            button.setAttribute("aria-expanded", String(target.open));
             if (target.open) target.scrollIntoView({ behavior: "smooth", block: "nearest" });
           }
         });
