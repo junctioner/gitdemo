@@ -113,19 +113,26 @@
 
     <section class="connection-controls" aria-label="连接配置显示控制">
       <span class="connection-controls-label">连接配置</span>
-      <button type="button" class="connection-toggle" data-toggle="githubConnectionArea" aria-expanded="true" aria-controls="githubConnectionArea" title="隐藏或显示 GitHub 连接配置">⚙ <span>GitHub</span></button>
-      <button type="button" class="connection-toggle" data-toggle="stitchConnectionArea" aria-expanded="true" aria-controls="stitchConnectionArea" title="隐藏或显示 Stitch 连接配置">⚙ <span>Stitch</span></button>
-    </section>
-
-    <div class="connection-grid">
-    <section id="githubConnectionArea" class="connection-area">
       <article class="connection-card">
         <div class="connection-icon">GH</div>
         <div class="connection-info">
           <div class="connection-title">GitHub 连接</div>
           <div class="connection-desc">仓库、分支与访问令牌</div>
         </div>
+      <button type="button" class="connection-toggle" data-toggle="githubConnectionArea" aria-expanded="true" aria-controls="githubConnectionArea" title="隐藏或显示 GitHub 连接配置">⚙ <span>GitHub</span></button>
       </article>
+      <article class="connection-card">
+        <div class="connection-icon">ST</div>
+        <div class="connection-info">
+          <div class="connection-title">Stitch 连接</div>
+          <div class="connection-desc">Project ID 与 API Key</div>
+        </div>
+      <button type="button" class="connection-toggle" data-toggle="stitchConnectionArea" aria-expanded="true" aria-controls="stitchConnectionArea" title="隐藏或显示 Stitch 连接配置">⚙ <span>Stitch</span></button>
+      </article>
+    </section>
+
+    <div class="connection-grid">
+    <section id="githubConnectionArea" class="connection-area">
     <details id="configSection" class="config-details">
       <summary>GitHub 连接配置</summary>
       <div class="form-group">
@@ -160,13 +167,6 @@
     </section>
 
     <section id="stitchConnectionArea" class="connection-area">
-      <article class="connection-card">
-        <div class="connection-icon">ST</div>
-        <div class="connection-info">
-          <div class="connection-title">Stitch 连接</div>
-          <div class="connection-desc">Project ID 与 API Key</div>
-        </div>
-      </article>
     <details id="apiSection" class="config-details">
       <summary>Stitch 连接配置</summary>
       <div id="authStatus" class="hint">正在读取 API 配置…</div>
