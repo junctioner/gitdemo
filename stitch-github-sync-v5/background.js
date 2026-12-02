@@ -546,12 +546,16 @@ async function listProjectScreens({ projectId }) {
       const projectData = parseMcpToolPayload(projectEnvelope, "get_project");
       referenceDocs = (projectData.screenInstances || [])
         .filter((item) => item && (item.type === "TEXT_INSTANCE" || item.textContent))
-        .map((item) => ({
-          id: item.id || "",
-          title: item.label || "设计参考资料",
-          content: item.textContent || "",
-          type: item.type || "TEXT_INSTANCE",
-        }));
+        .map((item) => {
+          const content = item.textContent || "";
+          const heading = content.match(/^#\\s+(.+)$/m);
+          return {
+            id: item.id || "",
+            title: item.label || (heading && heading[1]) || "设计参考资料",
+            content,
+            type: item.type || "TEXT_INSTANCE",
+          };
+        });
     } catch (_) {
       // Screen listing remains useful even if this Stitch account does not expose project instances.
     }
