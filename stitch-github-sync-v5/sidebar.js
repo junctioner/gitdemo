@@ -850,17 +850,5 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
-  document.querySelectorAll("[data-toggle]").forEach(button => {
-    const target = document.getElementById(button.dataset.toggle);
-    if (!target) return;
-    button.setAttribute("aria-expanded", String(!target.hidden));
-    button.addEventListener("click", event => {
-      event.preventDefault();
-      event.stopPropagation();
-      target.hidden = !target.hidden;
-      button.setAttribute("aria-expanded", String(!target.hidden));
-    });
-  });
-
   activate(0);
 })();
