@@ -1,59 +1,17 @@
 /* Stitch GitHub Sync v5 background service
- * API endpoints and GraphQL operation are configurable candidates, not verified official contracts.
+ * Uses the documented Stitch BatchCreateScreens REST endpoint for uploads.
+ * No session-cookie scraping or guessed GraphQL mutations are used.
  */
-const DEFAULT_AUTH = {
-  apiEndpoint: "https://stitch.google.com/api/v1/assets/upload",
-  graphqlEndpoint: "https://stitch.google.com/graphql",
-  apiKey: "",
-  authUser: "0",
-};
-
 async function getAuthConfig() {
-  const data = await browser.storage.local.get(["stitchAuthConfig", "stitchManualAuthorization"]);
-  return {
-    ...DEFAULT_AUTH,
-    ...(data.stitchAuthConfig || {}),
-    manualAuthorization: data.stitchManualAuthorization || "",
-  };
+  return browser.storage.local.get(["stitchApiKey", "stitchApiProjectId"]);
 }
 
 function safeError(err) {
   return String(err && err.message ? err.message : err)
+    .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_API_KEY]")
     .replace(/(Bearer|SAPISIDHASH)\s+[^\s"'<>]+/gi, "$1 [REDACTED]")
-    .slice(0, 240);
+    .slice(0, 300);
 }
-
-browser.webRequest.onBeforeSendHeaders.addListener(
-  (details) => {
-    if (!details.requestHeaders) return;
-    const patch = {};
-    for (const h of details.requestHeaders) {
-      const name = h.name.toLowerCase();
-      if (name === "authorization" && h.value) patch.capturedAuthorization = h.value;
-      if (name === "x-goog-api-key" && h.value) patch.apiKey = h.value;
-      if (name === "x-goog-authuser" && h.value) patch.authUser = h.value;
-    }
-    if (/graphql/i.test(details.url)) patch.graphqlEndpoint = details.url;
-    else if (/(upload|media|assets)/i.test(details.url)) patch.apiEndpoint = details.url;
-    if (Object.keys(patch).length) {
-      getAuthConfig()
-        .then((cfg) => {
-          const next = { ...cfg, ...patch };
-          delete next.manualAuthorization;
-          return browser.storage.local.set({ stitchAuthConfig: next });
-        })
-        .catch(() => {});
-    }
-  },
-  {
-    urls: [
-      "https://stitch.google.com/*",
-      "https://clients6.google.com/*",
-      "https://*.googleapis.com/*",
-    ],
-  },
-  ["requestHeaders"]
-);
 
 browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const payload = message.payload || {};
@@ -292,144 +250,128 @@ async function saveToLocalDisk({ filename, content }) {
     return { success: false, error: safeError(err) };
   }
 }
-
 async function getPublicAuthState() {
   const cfg = await getAuthConfig();
   return {
     success: true,
-    hasCapturedAuthorization: Boolean(cfg.capturedAuthorization),
-    hasManualAuthorization: Boolean(cfg.manualAuthorization),
-    hasApiKey: Boolean(cfg.apiKey),
-    authUser: cfg.authUser || "0",
-    apiEndpoint: cfg.apiEndpoint,
-    graphqlEndpoint: cfg.graphqlEndpoint,
+    hasApiKey: Boolean(cfg.stitchApiKey),
+    projectId: cfg.stitchApiProjectId || "",
+    apiMode: "official-rest",
   };
 }
 
-async function saveApiConfig({ mode, endpoint, authorization, projectId }) {
-  const cfg = await getAuthConfig();
-  if (endpoint) {
-    if (mode === "graphql") cfg.graphqlEndpoint = endpoint;
-    else cfg.apiEndpoint = endpoint;
-  }
-  if (authorization !== undefined) {
-    await browser.storage.local.set({ stitchManualAuthorization: authorization.trim() });
-  }
-  await browser.storage.local.set({
-    stitchAuthConfig: {
-      apiEndpoint: cfg.apiEndpoint,
-      graphqlEndpoint: cfg.graphqlEndpoint,
-      apiKey: cfg.apiKey,
-      authUser: cfg.authUser,
-    },
-    stitchApiProjectId: projectId || "",
-  });
-  return { success: true };
-}
-
-async function generateSapisidHash() {
-  const origins = ["https://stitch.google.com", "https://google.com"];
-  for (const origin of origins) {
-    const cookie =
-      (await browser.cookies.get({ url: origin, name: "SAPISID" })) ||
-      (await browser.cookies.get({ url: origin, name: "__Secure-3PAPISID" }));
-    if (!cookie || !cookie.value) continue;
-    const timestamp = Math.floor(Date.now() / 1000);
-    const raw = `${timestamp} ${cookie.value} https://stitch.google.com`;
-    const digest = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(raw));
-    const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
-    return `SAPISIDHASH ${timestamp}_${hex}`;
-  }
-  return "";
-}
-
-async function buildApiHeaders() {
-  const cfg = await getAuthConfig();
-  const headers = {
-    "X-Goog-AuthUser": cfg.authUser || "0",
-    Origin: "https://stitch.google.com",
-    Referer: "https://stitch.google.com/",
+async function saveApiConfig({ apiKey, projectId }) {
+  const current = await getAuthConfig();
+  const next = {
+    stitchApiKey: typeof apiKey === "string" && apiKey.trim()
+      ? apiKey.trim()
+      : current.stitchApiKey || "",
+    stitchApiProjectId: typeof projectId === "string"
+      ? projectId.trim()
+      : current.stitchApiProjectId || "",
   };
-  if (cfg.apiKey) headers["X-Goog-Api-Key"] = cfg.apiKey;
-  const authorization =
-    cfg.manualAuthorization || cfg.capturedAuthorization || (await generateSapisidHash());
-  if (authorization) headers.Authorization = authorization;
-  return { headers, cfg };
+  await browser.storage.local.set(next);
+  return {
+    success: true,
+    hasApiKey: Boolean(next.stitchApiKey),
+    projectId: next.stitchApiProjectId,
+  };
 }
 
-async function uploadViaRest(file, projectId, endpoint) {
-  const { headers } = await buildApiHeaders();
-  const form = new FormData();
-  form.append("file", new Blob([file.arrayBuffer], { type: file.mimeType }), file.fileName);
-  if (projectId) form.append("projectId", projectId);
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers,
-    credentials: "include",
-    body: form,
-  });
-  const text = await response.text();
-  if (!response.ok) throw new Error(`HTTP ${response.status}: ${text.slice(0, 160)}`);
-  try {
-    return JSON.parse(text);
-  } catch (_) {
-    return { responseText: text.slice(0, 160) };
-  }
-}
-
-async function uploadViaGraphQL(file, projectId, endpoint) {
-  const { headers } = await buildApiHeaders();
-  headers["Content-Type"] = "application/json";
-  const isText = /\.(md|markdown|txt)$/i.test(file.fileName) || file.mimeType.startsWith("text/");
-  const bytes = new Uint8Array(file.arrayBuffer);
+function bytesToBase64(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
   let binary = "";
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  const base64 = btoa(binary);
-  const textData = isText ? new TextDecoder("utf-8").decode(file.arrayBuffer) : undefined;
-  const payload = {
-    operationName: "UploadProjectAsset",
-    variables: {
-      input: {
-        projectId: projectId || null,
-        fileName: file.fileName,
-        mimeType: file.mimeType,
-        ...(isText ? { textData } : { base64Data: base64 }),
-      },
-    },
-    query:
-      "mutation UploadProjectAsset($input: UploadProjectAssetInput!) { uploadProjectAsset(input: $input) { assetId url status } }",
-  };
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers,
-    credentials: "include",
-    body: JSON.stringify(payload),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok || data.errors)
-    throw new Error(
-      `HTTP ${response.status}: ${JSON.stringify(data.errors || data).slice(0, 160)}`
-    );
-  return data;
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
 }
 
-async function uploadFiles({ mode = "rest", endpoint, projectId, files = [] }) {
-  const state = await getPublicAuthState();
-  const target = endpoint || (mode === "graphql" ? state.graphqlEndpoint : state.apiEndpoint);
-  if (!/^https:\/\//i.test(target))
-    return { success: false, error: "API Endpoint 必须是 HTTPS 地址", results: [] };
+function getUploadType(fileName) {
+  const ext = fileName.toLowerCase().split(".").pop();
+  const types = {
+    html: { mimeType: "text/html", field: "htmlCode", screenType: "DOCUMENT" },
+    htm: { mimeType: "text/html", field: "htmlCode", screenType: "DOCUMENT" },
+    png: { mimeType: "image/png", field: "screenshot", screenType: "IMAGE" },
+    jpg: { mimeType: "image/jpeg", field: "screenshot", screenType: "IMAGE" },
+    jpeg: { mimeType: "image/jpeg", field: "screenshot", screenType: "IMAGE" },
+    webp: { mimeType: "image/webp", field: "screenshot", screenType: "IMAGE" },
+  };
+  return types[ext] || null;
+}
+
+async function uploadOneStitchFile(file, projectId, apiKey) {
+  const type = getUploadType(file.fileName);
+  if (!type) {
+    throw new Error("不支持的文件类型：" + file.fileName + "。请使用 HTML、PNG、JPG 或 WEBP；Markdown 请先转换为 HTML。");
+  }
+  if (!(file.arrayBuffer instanceof ArrayBuffer)) {
+    throw new Error("文件数据格式无效：" + file.fileName);
+  }
+
+  const screen = {
+    screenType: type.screenType,
+    isCreatedByClient: true,
+    title: file.title || file.fileName,
+    [type.field]: {
+      fileContentBase64: bytesToBase64(file.arrayBuffer),
+      mimeType: type.mimeType,
+    },
+  };
+  const response = await fetch(
+    "https://stitch.googleapis.com/v1/projects/" +
+      encodeURIComponent(projectId) +
+      "/screens:batchCreate",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": apiKey,
+      },
+      body: JSON.stringify({
+        parent: "projects/" + projectId,
+        requests: [{ screen }],
+        createScreenInstances: true,
+      }),
+    }
+  );
+  const responseText = await response.text();
+  let data = {};
+  try {
+    data = responseText ? JSON.parse(responseText) : {};
+  } catch (_) {
+    data = { rawResponse: responseText.slice(0, 300) };
+  }
+  if (!response.ok) {
+    throw new Error("Stitch API HTTP " + response.status + ": " + JSON.stringify(data).slice(0, 300));
+  }
+  const created = data.results && data.results[0] && data.results[0].screen;
+  return { screenId: created && created.id ? created.id : "" };
+}
+
+async function uploadFiles({ projectId, files = [] }) {
+  const cfg = await getAuthConfig();
+  const apiKey = cfg.stitchApiKey || "";
+  const targetProject = projectId || cfg.stitchApiProjectId || "";
+  if (!apiKey) {
+    return { success: false, error: "请先填写并保存 Stitch API Key", results: [] };
+  }
+  if (!targetProject) {
+    return { success: false, error: "请先填写 Stitch Project ID", results: [] };
+  }
+  if (!Array.isArray(files) || files.length === 0) {
+    return { success: false, error: "没有可上传的文件", results: [] };
+  }
+
   const results = [];
   for (const file of files) {
     try {
-      const data =
-        mode === "graphql"
-          ? await uploadViaGraphQL(file, projectId, target)
-          : await uploadViaRest(file, projectId, target);
-      results.push({ fileName: file.fileName, status: "success", summary: "HTTP 请求成功", data });
+      const result = await uploadOneStitchFile(file, targetProject, apiKey);
+      results.push({ fileName: file.fileName, status: "success", screenId: result.screenId });
     } catch (err) {
       results.push({ fileName: file.fileName, status: "error", error: safeError(err) });
     }
   }
-  return { success: true, results };
+  return { success: results.every((item) => item.status === "success"), results };
 }
