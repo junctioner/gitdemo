@@ -652,8 +652,8 @@ async function uploadDesignContextFiles(files, sourceLabel) {
 
 function getDefaultUploadType(fileName) {
   const name = String(fileName || "").toLowerCase();
-  if (/\\.(md|markdown|txt|json)$/.test(name)) return "context";
-  if (/\\.(html?|png|jpe?g|webp)$/.test(name)) return "screen";
+  if (/\.(md|markdown|txt|json)$/.test(name)) return "context";
+  if (/\.(html?|png|jpe?g|webp)$/.test(name)) return "screen";
   return "unsupported";
 }
 
