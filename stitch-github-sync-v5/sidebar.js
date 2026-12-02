@@ -184,6 +184,7 @@ async function validateRepo(repoName, defaultBranch = "") {
   repoValid = true;
   $("ghRepo").value = r.repo.name;
   $("ghBranch").value = defaultBranch || r.repo.default_branch || "";
+  updateConnectionStatus();
   setFieldStatus("repoStatus", "✓ 已选择：" + r.repo.full_name);
   setFieldStatus("branchStatus", "正在加载分支…");
   updateDependencyState();
