@@ -19,8 +19,17 @@
     .connection-controls-label{font-size:11px;color:var(--muted);font-weight:650;margin-right:auto}
     .connection-toggle{display:flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--blue);font-size:11px;font-weight:700}
     .connection-toggle[aria-expanded=false]{background:var(--soft);color:var(--muted)}
-    .connection-area{min-width:0;margin-bottom:9px}
+    .connection-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;margin-bottom:10px}
+    .connection-area{min-width:0;margin:0}
     .connection-area[hidden]{display:none!important}
+    .connection-card{align-items:flex-start;gap:6px;padding:8px;min-height:58px}
+    .connection-icon{width:26px;height:26px;font-size:10px}
+    .connection-title{font-size:11px}
+    .connection-desc{white-space:normal;overflow-wrap:anywhere;font-size:9px;line-height:1.3}
+    .config-details{padding:8px;margin:0;min-width:0}
+    .config-details summary{font-size:11px}
+    .config-details input[type=text],.config-details input[type=password],.config-details input[type=search],.config-details select{font-size:11px;padding:6px 7px}
+    .connection-grid .btn-primary{font-size:10px;padding:7px 5px}
     .connection-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;align-items:center;gap:8px;margin-bottom:7px}
     .connection-icon{width:30px;height:30px;flex:none;border-radius:8px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:12px}
     .connection-info{min-width:0;flex:1}
@@ -108,6 +117,7 @@
       <button type="button" class="connection-toggle" data-toggle="stitchConnectionArea" aria-expanded="true" aria-controls="stitchConnectionArea" title="隐藏或显示 Stitch 连接配置">⚙ <span>Stitch</span></button>
     </section>
 
+    <div class="connection-grid">
     <section id="githubConnectionArea" class="connection-area">
       <article class="connection-card">
         <div class="connection-icon">GH</div>
@@ -147,6 +157,8 @@
     </details>
 
     </section>
+    </section>
+
     <section id="stitchConnectionArea" class="connection-area">
       <article class="connection-card">
         <div class="connection-icon">ST</div>
@@ -165,6 +177,7 @@
       <button id="saveApiBtn" class="btn-primary full" type="button">保存 Stitch 配置</button>
     </details>
     </section>
+    </div>
 
     <nav class="tabbar" role="tablist" aria-label="同步方向">
       <button type="button" id="tabA" class="tab-btn" role="tab" aria-selected="true" aria-controls="viewA" tabindex="0">GitHub → Stitch</button>
