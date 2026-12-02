@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Stitch GitHub Sync v5",
-  "version": "2.4.0",
-  "description": "GitHub 与 Google Stitch 双向同步，支持按扩展名自动选择设计上下文或 Screen 上传类型",
+  "version": "2.5.0",
+  "description": "GitHub and local file sync for Google Stitch with a unified upload queue and editable upload types.",
   "permissions": [
     "storage",
     "activeTab",
