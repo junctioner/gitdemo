@@ -156,11 +156,11 @@
     </details>
 
     <nav class="tabbar" role="tablist" aria-label="同步方向">
-      <button type="button" id="tabA" class="tab-btn" role="tab" aria-selected="false" aria-controls="viewA" tabindex="-1">GitHub → Stitch</button>
-      <button type="button" id="tabB" class="tab-btn" role="tab" aria-selected="true" aria-controls="viewB" tabindex="0">Stitch → GitHub</button>
+      <button type="button" id="tabA" class="tab-btn" role="tab" aria-selected="true" aria-controls="viewA" tabindex="0">GitHub → Stitch</button>
+      <button type="button" id="tabB" class="tab-btn" role="tab" aria-selected="false" aria-controls="viewB" tabindex="-1">Stitch → GitHub</button>
     </nav>
 
-    <section id="viewA" class="tab-panel" role="tabpanel" aria-labelledby="tabA" hidden>
+    <section id="viewA" class="tab-panel" role="tabpanel" aria-labelledby="tabA">
       <div class="panel-heading">
         <h2>GitHub 文件导入 Stitch</h2>
         <button id="loadFilesBtn" class="btn-small" type="button">刷新文件</button>
@@ -194,7 +194,7 @@
       <p class="footer-note">Markdown、TXT、JSON 等资料作为设计上下文导入；HTML 与图片作为 Screen 上传。文件类型会按扩展名自动识别，也可以在待上传列表中逐项调整。</p>
     </section>
 
-    <section id="viewB" class="tab-panel" role="tabpanel" aria-labelledby="tabB">
+    <section id="viewB" class="tab-panel" role="tabpanel" aria-labelledby="tabB" hidden>
       <div class="panel-heading">
         <h2>Stitch 产物导出 GitHub</h2>
       </div>
@@ -266,7 +266,7 @@
           }
         });
       });
-      activate(1);
+      activate(0);
     })();
   </script>
 </body>
