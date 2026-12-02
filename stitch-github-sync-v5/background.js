@@ -49,6 +49,9 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     case "API_UPLOAD_FILES":
       uploadFiles(payload).then(sendResponse);
       return true;
+    case "API_LIST_SCREENS":
+      listProjectScreens(payload).then(sendResponse);
+      return true;
   }
 });
 
@@ -348,6 +351,103 @@ async function uploadOneStitchFile(file, projectId, apiKey) {
   }
   const created = data.results && data.results[0] && data.results[0].screen;
   return { screenId: created && created.id ? created.id : "" };
+}
+
+async function mcpPost(apiKey, body, sessionId = "") {
+  const headers = {
+    "Content-Type": "application/json",
+    Accept: "application/json, text/event-stream",
+    "X-Goog-Api-Key": apiKey,
+  };
+  if (sessionId) headers["Mcp-Session-Id"] = sessionId;
+  const response = await fetch("https://stitch.googleapis.com/mcp", {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+  });
+  const responseText = await response.text();
+  if (!response.ok) {
+    throw new Error("Stitch MCP HTTP " + response.status + ": " + responseText.slice(0, 260));
+  }
+  if (!responseText.trim()) return {};
+  if (responseText.trim().startsWith("{")) return JSON.parse(responseText);
+  const dataLines = responseText
+    .split(/\\r?\\n/)
+    .filter((line) => line.startsWith("data:"))
+    .map((line) => line.slice(5).trim())
+    .filter(Boolean);
+  for (let i = dataLines.length - 1; i >= 0; i--) {
+    try { return JSON.parse(dataLines[i]); } catch (_) {}
+  }
+  throw new Error("Stitch MCP 返回了无法识别的数据：" + responseText.slice(0, 180));
+}
+
+async function listProjectScreens({ projectId }) {
+  try {
+    const cfg = await getAuthConfig();
+    const apiKey = cfg.stitchApiKey || "";
+    const targetProject = String(projectId || cfg.stitchApiProjectId || "").trim();
+    if (!apiKey) throw new Error("请先填写并保存 Stitch API Key");
+    if (!targetProject) throw new Error("请先填写 Stitch Project ID");
+
+    const initialized = await mcpPost(apiKey, {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: {
+        protocolVersion: "2025-03-26",
+        capabilities: {},
+        clientInfo: { name: "stitch-github-sync-v5", version: "2.2.0" },
+      },
+    });
+    const sessionId = initialized.sessionId || "";
+    await mcpPost(apiKey, {
+      jsonrpc: "2.0",
+      method: "notifications/initialized",
+      params: {},
+    }, sessionId);
+    const result = await mcpPost(apiKey, {
+      jsonrpc: "2.0",
+      id: 2,
+      method: "tools/call",
+      params: {
+        name: "list_screens",
+        arguments: { projectId: targetProject },
+      },
+    }, sessionId);
+    if (result.error) {
+      throw new Error(result.error.message || JSON.stringify(result.error));
+    }
+    const payload = result.result || result;
+    if (payload.isError) {
+      const message = (payload.content || []).map((item) => item.text || "").join("\\n");
+      throw new Error(message || "Stitch list_screens 调用失败");
+    }
+    let data = payload.structuredContent;
+    if (!data && Array.isArray(payload.content)) {
+      const item = payload.content.find((part) => part.type === "text" && part.text);
+      if (item) {
+        try { data = JSON.parse(item.text); } catch (_) {}
+      }
+    }
+    const screens = data && Array.isArray(data.screens) ? data.screens : [];
+    return {
+      success: true,
+      projectId: targetProject,
+      screens: screens.map((screen) => ({
+        name: screen.name || "",
+        screenId: screen.screenId || (screen.name || "").split("/").pop(),
+        title: screen.title || screen.name || "未命名 Screen",
+        deviceType: screen.deviceType || "",
+        screenshotUrl: screen.screenshot && screen.screenshot.downloadUrl
+          ? screen.screenshot.downloadUrl : "",
+        htmlUrl: screen.htmlCode && screen.htmlCode.downloadUrl
+          ? screen.htmlCode.downloadUrl : "",
+      })),
+    };
+  } catch (err) {
+    return { success: false, error: safeError(err), screens: [] };
+  }
 }
 
 async function uploadFiles({ projectId, files = [] }) {
