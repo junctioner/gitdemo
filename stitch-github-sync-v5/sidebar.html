@@ -47,7 +47,8 @@
     .tab-btn{min-height:36px;padding:7px 5px;background:transparent;color:#526078;border-radius:6px;font-size:12px;font-weight:700}
     .tab-btn[aria-selected=true]{background:#fff;color:var(--blue);box-shadow:0 1px 3px #1d35551c}
     .tab-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px;min-width:0}
-    .tab-panel[hidden]{display:none}
+    .tab-panel[hidden]{display:none!important}
+    .tab-panel:not([hidden]){display:block!important}
     .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
     .panel-heading h2{font-size:13px;margin:0;font-weight:750}
     .section-card{border:1px solid var(--line);border-radius:8px;padding:9px;background:#fbfcfe;margin:9px 0}
@@ -103,7 +104,7 @@
           <div class="connection-title">GitHub 连接</div>
           <div class="connection-desc">仓库、分支与访问令牌</div>
         </div>
-        <button type="button" class="icon-btn" data-toggle="configSection" aria-label="配置 GitHub" title="配置 GitHub">⚙</button>
+        <button type="button" class="icon-btn" data-toggle="configSection" aria-expanded="false" aria-controls="configSection" aria-label="配置 GitHub" title="配置 GitHub">⚙</button>
       </article>
       <article class="connection-card">
         <div class="connection-icon">ST</div>
@@ -111,7 +112,7 @@
           <div class="connection-title">Stitch 连接</div>
           <div class="connection-desc">Project ID 与 API Key</div>
         </div>
-        <button type="button" class="icon-btn" data-toggle="apiSection" aria-label="配置 Stitch" title="配置 Stitch">⚙</button>
+        <button type="button" class="icon-btn" data-toggle="apiSection" aria-expanded="false" aria-controls="apiSection" aria-label="配置 Stitch" title="配置 Stitch">⚙</button>
       </article>
     </section>
 
@@ -238,34 +239,50 @@
         { button: document.getElementById("tabA"), panel: document.getElementById("viewA") },
         { button: document.getElementById("tabB"), panel: document.getElementById("viewB") }
       ];
+
+      function setPanelVisibility(panel, visible) {
+        panel.hidden = !visible;
+        panel.style.setProperty("display", visible ? "block" : "none", "important");
+        panel.setAttribute("aria-hidden", String(!visible));
+      }
+
       function activate(index) {
         tabs.forEach((tab, i) => {
           const active = i === index;
           tab.button.setAttribute("aria-selected", String(active));
           tab.button.tabIndex = active ? 0 : -1;
-          tab.panel.hidden = !active;
+          setPanelVisibility(tab.panel, active);
         });
       }
+
       tabs.forEach((tab, index) => {
         tab.button.addEventListener("click", () => activate(index));
         tab.button.addEventListener("keydown", event => {
           if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
             event.preventDefault();
-            const next = event.key === "ArrowRight" ? (index + 1) % tabs.length : (index + tabs.length - 1) % tabs.length;
+            const next = event.key === "ArrowRight"
+              ? (index + 1) % tabs.length
+              : (index + tabs.length - 1) % tabs.length;
             activate(next);
             tabs[next].button.focus();
           }
         });
       });
+
       document.querySelectorAll("[data-toggle]").forEach(button => {
+        const target = document.getElementById(button.dataset.toggle);
+        if (!target) return;
+        button.setAttribute("aria-expanded", String(target.open));
+        target.addEventListener("toggle", () => {
+          button.setAttribute("aria-expanded", String(target.open));
+        });
         button.addEventListener("click", () => {
-          const target = document.getElementById(button.dataset.toggle);
-          if (target) {
-            target.open = !target.open;
-            if (target.open) target.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          }
+          target.open = !target.open;
+          button.setAttribute("aria-expanded", String(target.open));
+          if (target.open) target.scrollIntoView({ behavior: "smooth", block: "nearest" });
         });
       });
+
       activate(0);
     })();
   </script>
