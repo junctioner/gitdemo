@@ -529,7 +529,7 @@ async function refreshProjectScreens() {
     renderProjectScreens(result.screens || []);
     renderReferenceDocs(result.referenceDocs || []);
     $("screensStatus").textContent =
-      "项目 " + projectId + " · 共 " + (result.screens || []).length + " 个 Screens";
+      "项目 " + projectId + " · " + (result.referenceDocs || []).length + " 份设计参考资料 · " + (result.screens || []).length + " 个 Screens";
     apiLog("已刷新项目屏幕列表，共 " + (result.screens || []).length + " 个");
   } catch (error) {
     $("screensStatus").textContent = "读取失败：" + (error.message || String(error));
