@@ -400,6 +400,7 @@ $("exportToLocalBtn").addEventListener("click", async () => {
 });
 
 let apiState = {};
+const SAVED_API_KEY_MASK = "••••••••••••";
 
 function updateConnectionStatus() {
   const githubConfigured = Boolean(
@@ -423,11 +424,11 @@ async function refreshApiState() {
   if (r.projectId && !$("projectIdInput").value) {
     $("projectIdInput").value = r.projectId;
   }
-  // Never read the saved secret back into the page. The placeholder communicates
-  // that a key exists while allowing the user to enter a replacement key.
-  $("apiKeyInput").placeholder = r.hasApiKey
-    ? "API Key 已保存；输入新 Key 可替换"
-    : "输入 Google Stitch API Key";
+  // Display only a fixed mask; the real saved secret is never read back into the page.
+  // Focusing the field clears the mask so a replacement key can be entered safely.
+  const apiKeyInput = $("apiKeyInput");
+  apiKeyInput.placeholder = "输入新 Key 可替换已保存的 Key";
+  apiKeyInput.value = r.hasApiKey ? SAVED_API_KEY_MASK : "";
   updateConnectionStatus();
 }
 
@@ -568,17 +569,15 @@ $("saveApiBtn").addEventListener("click", async () => {
   const r = await browser.runtime.sendMessage({
     action: "API_SAVE_CONFIG",
     payload: {
-      apiKey: $("apiKeyInput").value.trim(),
+      apiKey: $("apiKeyInput").value.trim() === SAVED_API_KEY_MASK
+        ? ""
+        : $("apiKeyInput").value.trim(),
       projectId: $("projectIdInput").value.trim(),
     },
   });
   if (!r || !r.success) return apiLog("API 配置保存失败");
-  // Keep the just-entered value in the password field (masked by the browser).
-  // On a later popup opening, only the saved-state placeholder is shown.
-  $("apiKeyInput").placeholder = r.hasApiKey
-    ? "API Key 已保存；输入新 Key 可替换"
-    : "输入 Google Stitch API Key";
-  apiLog("API 配置已保存；当前输入保持掩码显示");
+  // Refresh the fixed mask after saving; never display or retrieve the real secret.
+  apiLog("API 配置已保存；Key 以掩码显示");
   await refreshApiState();
   $("stitchConnectionArea").classList.remove("open");
   const stitchToggle = document.querySelector('[data-open="stitchConnectionArea"]');
