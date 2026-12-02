@@ -113,7 +113,7 @@
           placeholder="输入目标项目 ID"
         />
         <button id="saveApiBtn" class="btn-secondary">保存 API 配置</button>
-        <button id="apiUploadGithubBtn" class="btn-primary">上传 GitHub 选中文件到 Stitch</button>
+        <button id="apiUploadGithubBtn" class="btn-primary">上传 GitHub 选中文件为 Screen</button>
         <button id="apiUploadGithubContextBtn" class="btn-secondary">将选中的 MD / TXT / JSON 作为设计上下文导入</button>
         <label class="file-label" for="designContextFileInput">本地设计参考资料（不会转换成 Screen）</label>
         <input
@@ -130,14 +130,14 @@
         <div id="referenceDocsList" class="reference-docs-list">
           <p class="hint">导入后会显示在这里</p>
         </div>
-        <label class="file-label" for="apiFileInput">也可选择本地文件（MD / HTML / 图片）</label>
+        <label class="file-label" for="apiFileInput">本地文件转为 Screen（MD / TXT / JSON 会转换为 HTML）</label>
         <input
           type="file"
           id="apiFileInput"
           multiple
           accept=".md,.markdown,.txt,.json,.html,.htm,.png,.jpg,.jpeg,.webp"
         />
-        <button id="apiUploadBtn" class="btn-primary">上传本地文件到 Stitch</button>
+        <button id="apiUploadBtn" class="btn-primary">上传本地文件为 Screen</button>
         <div class="screens-toolbar">
           <strong>项目中的 Screens</strong>
           <button id="refreshScreensBtn" class="btn-small" type="button">刷新列表</button>
