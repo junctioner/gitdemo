@@ -114,6 +114,23 @@
         />
         <button id="saveApiBtn" class="btn-secondary">保存 API 配置</button>
         <button id="addGithubFilesBtn" class="btn-secondary">将 GitHub 勾选文件加入待上传列表</button>
+        <label class="file-label" for="apiFileInput">选择本地待上传文件</label>
+        <input type="file" id="apiFileInput" multiple accept=".md,.markdown,.txt,.json,.html,.htm,.png,.jpg,.jpeg,.webp" />
+        <div class="screens-toolbar">
+          <strong>待上传文件</strong>
+          <span id="pendingUploadCount" class="hint">0 个文件</span>
+        </div>
+        <div id="pendingUploadList" class="pending-upload-list">
+          <p class="hint">请从 GitHub 勾选文件后加入，或选择本地文件</p>
+        </div>
+        <button id="uploadPendingBtn" class="btn-primary">上传待上传文件到 Stitch</button>
+        <div class="screens-toolbar">
+          <strong>设计参考资料（画布文本节点）</strong>
+          <span id="referenceDocsCount" class="hint">尚未加载</span>
+        </div>
+        <div id="referenceDocsList" class="reference-docs-list">
+          <p class="hint">导入后会显示在这里</p>
+        </div>
         <div class="screens-toolbar">
           <strong>项目中的 Screens</strong>
           <button id="refreshScreensBtn" class="btn-small" type="button">刷新列表</button>
