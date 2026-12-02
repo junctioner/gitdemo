@@ -77,31 +77,35 @@
       </section>
       <hr />
       <details id="apiSection" open>
-        <summary>3. Stitch API 直传（Markdown / 图片）</summary>
-        <div id="authStatus" class="hint">正在检测认证状态…</div>
-        <label>上传模式</label>
-        <select id="apiMode">
-          <option value="rest">REST Multipart（优先用于图片/大文件）</option>
-          <option value="graphql">GraphQL JSON/Base64（实验性）</option>
-        </select>
-        <label>API Endpoint（自动捕获候选地址，也可修改）</label>
-        <input type="text" id="endpointInput" placeholder="https://…" />
-        <label>手动 Authorization（可选，留空使用捕获凭证/Cookie）</label>
+        <summary>3. Stitch 官方 API 直传（GitHub / 本地文件）</summary>
+        <div id="authStatus" class="hint">正在读取 API 配置…</div>
+        <label for="apiKeyInput">Stitch API Key</label>
         <input
           type="password"
-          id="tokenInput"
+          id="apiKeyInput"
           autocomplete="off"
-          placeholder="Bearer … / SAPISIDHASH …"
+          placeholder="输入 Google Stitch API Key"
         />
-        <label>Project ID（可选）</label
-        ><input type="text" id="projectIdInput" placeholder="Stitch 项目 ID" />
+        <label for="projectIdInput">Stitch Project ID（随手记 App）</label>
+        <input
+          type="text"
+          id="projectIdInput"
+          autocomplete="off"
+          placeholder="输入目标项目 ID"
+        />
         <button id="saveApiBtn" class="btn-secondary">保存 API 配置</button>
-        <label class="file-label">选择 Markdown 或图片（多选）</label>
-        <input type="file" id="apiFileInput" multiple accept=".md,.markdown,.txt,image/*" />
-        <button id="apiUploadBtn" class="btn-primary">调用 API 上传文件</button>
+        <button id="apiUploadGithubBtn" class="btn-primary">上传 GitHub 选中文件到 Stitch</button>
+        <label class="file-label" for="apiFileInput">也可选择本地文件（MD / HTML / 图片）</label>
+        <input
+          type="file"
+          id="apiFileInput"
+          multiple
+          accept=".md,.markdown,.txt,.json,.html,.htm,.png,.jpg,.jpeg,.webp"
+        />
+        <button id="apiUploadBtn" class="btn-primary">上传本地文件到 Stitch</button>
         <p class="hint">
-          提示：默认 REST / GraphQL 地址及 Mutation
-          仅为候选模板，需以实际网络请求为准。自定义域名须加入扩展 host_permissions 后重新加载。
+          使用 Google Stitch BatchCreateScreens 接口。支持 HTML、PNG、JPG、WEBP；Markdown / TXT / JSON 会先转换为 HTML 文档。
+          API Key 仅保存在 Firefox 扩展本地存储中，不会自动读取网页 Cookie。
         </p>
         <div id="apiLog" class="log">等待操作…</div>
       </details>

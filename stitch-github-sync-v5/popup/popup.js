@@ -454,80 +454,168 @@ $("exportToLocalBtn").addEventListener("click", async () => {
 });
 
 let apiState = {};
+
 async function refreshApiState() {
   const r = await browser.runtime.sendMessage({ action: "API_GET_STATE" });
   if (!r || !r.success) return;
   apiState = r;
   $("authStatus").textContent =
-    (r.hasCapturedAuthorization ? "已捕获会话认证" : "未捕获 Authorization") +
-    (r.hasApiKey ? " · API Key 已捕获" : "") +
-    ". 凭证不会显示在界面中。";
-  $("endpointInput").value = $("apiMode").value === "graphql" ? r.graphqlEndpoint : r.apiEndpoint;
+    (r.hasApiKey ? "API Key 已保存" : "尚未配置 API Key") +
+    (r.projectId ? " · Project ID 已保存" : " · 尚未配置 Project ID");
+  if (r.projectId && !$("projectIdInput").value) {
+    $("projectIdInput").value = r.projectId;
+  }
 }
-$("apiMode").addEventListener("change", () => {
-  $("endpointInput").value =
-    $("apiMode").value === "graphql" ? apiState.graphqlEndpoint || "" : apiState.apiEndpoint || "";
-});
+
+function apiLog(message) {
+  $("apiLog").textContent =
+    "[" + new Date().toLocaleTimeString() + "] " + message + "\n" + $("apiLog").textContent;
+}
+
 $("saveApiBtn").addEventListener("click", async () => {
   const r = await browser.runtime.sendMessage({
     action: "API_SAVE_CONFIG",
     payload: {
-      mode: $("apiMode").value,
-      endpoint: $("endpointInput").value.trim(),
-      authorization: $("tokenInput").value,
+      apiKey: $("apiKeyInput").value.trim(),
       projectId: $("projectIdInput").value.trim(),
     },
   });
-  if (r.success) {
-    $("tokenInput").value = "";
-    apiLog("API 配置已保存（手动凭证不会回显）");
-    await refreshApiState();
-  } else apiLog("保存失败");
+  if (!r || !r.success) return apiLog("API 配置保存失败");
+  $("apiKeyInput").value = "";
+  apiLog("API 配置已保存；密钥不会回显");
+  await refreshApiState();
 });
-function apiLog(msg) {
-  $("apiLog").textContent =
-    "[" + new Date().toLocaleTimeString() + "] " + msg + "\n" + $("apiLog").textContent;
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
-function readApiFile(file) {
-  return new Promise((resolve, reject) => {
-    const fr = new FileReader();
-    fr.onload = () =>
-      resolve({
-        fileName: file.name,
-        mimeType:
-          file.type ||
-          (/\.(md|markdown|txt)$/i.test(file.name) ? "text/markdown" : "application/octet-stream"),
-        arrayBuffer: fr.result,
-      });
-    fr.onerror = () => reject(fr.error);
-    fr.readAsArrayBuffer(file);
+
+function textDocumentToHtml(text, title) {
+  return (
+    '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
+    escapeHtml(title) +
+    "</title><style>body{font-family:Arial,sans-serif;margin:32px;color:#202124;line-height:1.6}main{max-width:960px;margin:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 ui-monospace,Consolas,monospace}</style></head><body><main><h1>" +
+    escapeHtml(title) +
+    "</h1><pre>" +
+    escapeHtml(text) +
+    "</pre></main></body></html>"
+  );
+}
+
+function normalizeUploadFile(fileName, mimeType, arrayBuffer, title) {
+  const lower = fileName.toLowerCase();
+  if (/\.(md|markdown|txt|json)$/i.test(lower)) {
+    const text = new TextDecoder("utf-8").decode(arrayBuffer);
+    const html = textDocumentToHtml(text, title || fileName);
+    return {
+      fileName: fileName.replace(/\.(md|markdown|txt|json)$/i, ".html"),
+      title: title || fileName,
+      mimeType: "text/html",
+      arrayBuffer: new TextEncoder().encode(html).buffer,
+    };
+  }
+  if (!/\.(html?|png|jpe?g|webp)$/i.test(lower)) {
+    throw new Error("不支持的文件类型：" + fileName);
+  }
+  return {
+    fileName,
+    title: title || fileName,
+    mimeType: mimeType || (/\.(html?)$/i.test(lower) ? "text/html" : "application/octet-stream"),
+    arrayBuffer,
+  };
+}
+
+function base64ToArrayBuffer(base64) {
+  const binary = atob(String(base64 || "").replace(/\s/g, ""));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes.buffer;
+}
+
+async function uploadPreparedFiles(files, sourceLabel) {
+  if (!files.length) return apiLog("没有选择文件");
+  if (!apiState.hasApiKey) return apiLog("请先填写并保存 Stitch API Key");
+  const projectId = $("projectIdInput").value.trim() || apiState.projectId;
+  if (!projectId) return apiLog("请先填写 Stitch Project ID");
+  apiLog("开始上传 " + files.length + " 个文件到「随手记 App」…");
+  const r = await browser.runtime.sendMessage({
+    action: "API_UPLOAD_FILES",
+    payload: { projectId, files },
   });
+  for (const item of r.results || []) {
+    apiLog(
+      (item.status === "success" ? "成功 " : "失败 ") +
+      item.fileName +
+      (item.screenId ? " · Screen ID: " + item.screenId : "") +
+      (item.error ? " · " + item.error : "")
+    );
+  }
+  if (!r.success) apiLog(sourceLabel + "上传未全部成功");
+  else apiLog(sourceLabel + "上传完成");
+  await refreshApiState();
 }
-$("apiUploadBtn").addEventListener("click", async () => {
-  const selected = Array.from($("apiFileInput").files);
-  if (!selected.length) return apiLog("请先选择文件");
-  const mode = $("apiMode").value,
-    endpoint = $("endpointInput").value.trim(),
-    projectId = $("projectIdInput").value.trim();
+
+$("apiUploadGithubBtn").addEventListener("click", async () => {
   try {
-    apiLog("读取 " + selected.length + " 个文件…");
-    const files = await Promise.all(selected.map(readApiFile));
-    const total = files.reduce((n, f) => n + f.arrayBuffer.byteLength, 0);
-    if (mode === "graphql" && total > 12 * 1024 * 1024)
-      return apiLog("GraphQL Base64 模式文件总量超过 12 MB，请改用 REST");
-    apiLog("开始逐个上传（" + (total / 1048576).toFixed(2) + " MB）…");
-    const r = await browser.runtime.sendMessage({
-      action: "API_UPLOAD_FILES",
-      payload: { mode, endpoint, projectId, files },
-    });
-    for (const item of r.results || [])
-      apiLog(
-        (item.status === "success" ? "成功 " : "失败 ") +
-          item.fileName +
-          (item.error ? ": " + item.error : "")
+    const config = await getConfig();
+    if (!config) return;
+    const selected = checkedItems();
+    if (!selected.length) return apiLog("请先在 GitHub 文件列表中勾选要上传的资料");
+    const files = [];
+    for (let i = 0; i < selected.length; i++) {
+      apiLog("从 GitHub 读取 " + (i + 1) + "/" + selected.length + "：" + selected[i].path);
+      const result = await browser.runtime.sendMessage({
+        action: "GITHUB_GET_FILE",
+        payload: { ...config, ...selected[i] },
+      });
+      if (!result || !result.success) {
+        throw new Error(result && result.error ? result.error : "读取失败：" + selected[i].path);
+      }
+      const buffer = base64ToArrayBuffer(result.base64Content);
+      files.push(
+        normalizeUploadFile(
+          result.name || selected[i].path.split("/").pop(),
+          "",
+          buffer,
+          selected[i].path
+        )
       );
-    await refreshApiState();
-  } catch (e) {
-    apiLog("执行失败：" + e.message);
+    }
+    await uploadPreparedFiles(files, "GitHub 资料");
+  } catch (error) {
+    apiLog("GitHub 上传失败：" + (error.message || String(error)));
   }
 });
+
+function readLocalUploadFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        resolve(normalizeUploadFile(file.name, file.type, reader.result, file.name));
+      } catch (error) {
+        reject(error);
+      }
+    };
+    reader.onerror = () => reject(reader.error);
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+$("apiUploadBtn").addEventListener("click", async () => {
+  try {
+    const selected = Array.from($("apiFileInput").files);
+    if (!selected.length) return apiLog("请先选择本地文件");
+    const files = await Promise.all(selected.map(readLocalUploadFile));
+    await uploadPreparedFiles(files, "本地文件");
+  } catch (error) {
+    apiLog("本地文件上传失败：" + (error.message || String(error)));
+  }
+});
+
+document.addEventListener("DOMContentLoaded", refreshApiState);

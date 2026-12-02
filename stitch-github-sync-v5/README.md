@@ -6,8 +6,7 @@ Firefox 扩展：整合原 `stitch-github-sync-v4` 与 `stitch-api-uploader`。
 
 - GitHub 私有仓库文件树读取、文件下载并尝试注入当前 Stitch 页面。
 - 从 Stitch Code View / iframe srcdoc 提取内容，推送到 GitHub 或保存本地。
-- 自动观察 Stitch / Google API 请求；认证信息不会向界面回显。
-- REST multipart 上传 Markdown 与图片；GraphQL JSON/Base64 上传作为可配置实验模式。
+- 使用 Google Stitch BatchCreateScreens REST 接口，通过 API Key 上传 HTML 与图片；Markdown / TXT / JSON 自动包装为 HTML 文档。
 - 新增 Firefox 原生侧边栏工作台；工具栏 Popup 仍保留。
 
 ## 安装（Firefox）
@@ -27,23 +26,26 @@ Firefox 扩展：整合原 `stitch-github-sync-v4` 与 `stitch-api-uploader`。
 
 填写 GitHub Personal Access Token、Owner、Repo、Branch。私有仓库访问需要适当的 `repo` 权限。Token 保存在浏览器扩展本地存储中，请勿在共享设备上使用。
 
-## API 上传重要限制
+## Stitch API 上传
 
-默认 REST 地址、GraphQL 地址及 `UploadProjectAsset` Mutation 是原型候选值，不代表 Google Stitch 官方稳定 API，也未保证当前可用。应以浏览器开发者工具中真实请求为准。自定义 API 域名需加入 `host_permissions`。不要分享 Cookie 或令牌。
+- API 地址固定使用 Google Stitch 的 `https://stitch.googleapis.com/v1/projects/{projectId}/screens:batchCreate`。
+- 上传结构参考 Google Labs 的 `@google/stitch-sdk`：`parent`、`requests[].screen`、`htmlCode` / `screenshot`、`createScreenInstances`。
+- 支持 HTML、PNG、JPG、JPEG、WEBP；Markdown、TXT、JSON 会先包装成 HTML 文档再上传。
+- 在扩展的 API 上传区域填写 Stitch API Key 和目标 Project ID。API Key 存在 Firefox 扩展本地存储，不会回显，也不会从网页 Cookie 中捕获。
+- GitHub 文件列表勾选文件后，可直接点击“上传 GitHub 选中文件到 Stitch”；也可选择本地文件上传。
+- 目标项目 ID 需要从 Stitch 项目链接或项目设置中获取。API Key 与 Project ID 必须属于同一个有访问权限的 Google 账号 / 项目。
 
 ## 权限说明
 
 - `storage`: 保存 GitHub 与 API 配置。
 - `activeTab`, `scripting`: 与当前 Stitch 标签页交互。
 - `downloads`: 导出文件到本地。
-- `cookies`: 尝试读取 Stitch 会话 Cookie。
-- `webRequest`: 观察 Stitch/Google API 请求头。
 - `sidebar_action`: 注册 Firefox 侧边栏页面。
 - `host_permissions`: 访问 GitHub API、Stitch 与 Google API 域名。
 
 ## 已知限制
 
-Stitch 页面 DOM、文件注入方式和私有 API 可能变化；注入事件发送成功不代表页面一定接受文件。API 上传接口仍需依据真实请求验证。
+Stitch 页面 DOM 和文件注入方式可能变化；注入事件发送成功不代表页面一定接受文件。API 上传使用 SDK 公开的 BatchCreateScreens 上传结构，但实际权限、项目归属和账号配额仍需用用户自己的 API Key 验证。
 
 ## 代码格式化（Prettier）
 
