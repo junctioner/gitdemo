@@ -359,7 +359,10 @@ async function mcpPost(apiKey, body, sessionId = "") {
     Accept: "application/json, text/event-stream",
     "X-Goog-Api-Key": apiKey,
   };
-  if (sessionId) headers["Mcp-Session-Id"] = sessionId;
+  if (sessionId) {
+    headers["Mcp-Session-Id"] = sessionId;
+    headers["MCP-Protocol-Version"] = "2025-03-26";
+  }
   const response = await fetch("https://stitch.googleapis.com/mcp", {
     method: "POST",
     headers,
