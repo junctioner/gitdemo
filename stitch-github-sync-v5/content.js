@@ -3,13 +3,16 @@ if (!window.__stitchGitHubSyncLoaded) {
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.action === "INJECT_FILES_TO_STITCH") {
       injectFilesToStitch(message.files || [])
-        .then(info => sendResponse({ success: true, info }))
-        .catch(err => sendResponse({ success: false, error: err.message }));
+        .then((info) => sendResponse({ success: true, info }))
+        .catch((err) => sendResponse({ success: false, error: err.message }));
       return true;
     }
     if (message.action === "EXTRACT_FROM_STITCH") {
-      try { sendResponse(extractGeneratedContent()); }
-      catch (err) { sendResponse({ success: false, error: err.message }); }
+      try {
+        sendResponse(extractGeneratedContent());
+      } catch (err) {
+        sendResponse({ success: false, error: err.message });
+      }
       return true;
     }
   });
@@ -34,9 +37,13 @@ async function injectFilesToStitch(files) {
   const target = document.querySelector("textarea, [contenteditable=true]") || document.body;
   target.focus();
   for (const type of ["dragenter", "dragover", "drop"]) {
-    target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer }));
+    target.dispatchEvent(
+      new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer })
+    );
   }
-  target.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: transfer }));
+  target.dispatchEvent(
+    new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: transfer })
+  );
   return "已派发拖拽与粘贴事件；页面是否接受取决于 Stitch 当前界面实现";
 }
 
@@ -46,19 +53,39 @@ function extractGeneratedContent() {
   if (blocks.length && blocks[0].innerText.trim().length > 50) {
     const content = blocks[0].innerText;
     const react = content.includes("import React") || content.includes("export default");
-    return { success: true, suggestedFilename: react ? "StitchDesign.tsx" : "stitch-design.html", content };
+    return {
+      success: true,
+      suggestedFilename: react ? "StitchDesign.tsx" : "stitch-design.html",
+      content,
+    };
   }
   const frame = document.querySelector("iframe");
-  if (frame && frame.srcdoc) return { success: true, suggestedFilename: "stitch-preview.html", content: frame.srcdoc };
+  if (frame && frame.srcdoc)
+    return { success: true, suggestedFilename: "stitch-preview.html", content: frame.srcdoc };
   return { success: false, error: "未检测到代码。请先在 Stitch 中生成并打开 Code View。" };
 }
 
 function guessMimeType(filename) {
   const ext = filename.split(".").pop().toLowerCase();
-  return ({
-    png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", webp:"image/webp", gif:"image/gif",
-    svg:"image/svg+xml", md:"text/markdown", markdown:"text/markdown", txt:"text/plain",
-    json:"application/json", html:"text/html", css:"text/css", js:"application/javascript",
-    ts:"text/plain", tsx:"text/plain", pdf:"application/pdf", zip:"application/zip"
-  })[ext] || "application/octet-stream";
+  return (
+    {
+      png: "image/png",
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg",
+      webp: "image/webp",
+      gif: "image/gif",
+      svg: "image/svg+xml",
+      md: "text/markdown",
+      markdown: "text/markdown",
+      txt: "text/plain",
+      json: "application/json",
+      html: "text/html",
+      css: "text/css",
+      js: "application/javascript",
+      ts: "text/plain",
+      tsx: "text/plain",
+      pdf: "application/pdf",
+      zip: "application/zip",
+    }[ext] || "application/octet-stream"
+  );
 }

@@ -43,18 +43,12 @@
     "open_at_install": false
   },
   "background": {
-    "scripts": [
-      "background.js"
-    ]
+    "scripts": ["background.js"]
   },
   "content_scripts": [
     {
-      "matches": [
-        "https://stitch.google.com/*"
-      ],
-      "js": [
-        "content.js"
-      ],
+      "matches": ["https://stitch.google.com/*"],
+      "js": ["content.js"],
       "run_at": "document_idle"
     }
   ]
