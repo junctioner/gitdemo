@@ -342,7 +342,9 @@ $("saveConfigBtn").addEventListener("click", async () => {
   await browser.storage.local.set(c);
   updateConnectionStatus();
   $("githubConnectionArea").classList.remove("open");
-  document.querySelector('[data-open="githubConnectionArea"]')?.setAttribute("aria-expanded", "false");
+  const githubToggle = document.querySelector('[data-open="githubConnectionArea"]');
+  githubToggle?.setAttribute("aria-expanded", "false");
+  if (githubToggle) githubToggle.title = "显示 GitHub 连接配置";
   setStatus("GitHub 配置已保存");
 });
 $("loadFilesBtn").addEventListener("click", async () => {
@@ -579,7 +581,9 @@ $("saveApiBtn").addEventListener("click", async () => {
   apiLog("API 配置已保存；当前输入保持掩码显示");
   await refreshApiState();
   $("stitchConnectionArea").classList.remove("open");
-  document.querySelector('[data-open="stitchConnectionArea"]')?.setAttribute("aria-expanded", "false");
+  const stitchToggle = document.querySelector('[data-open="stitchConnectionArea"]');
+  stitchToggle?.setAttribute("aria-expanded", "false");
+  if (stitchToggle) stitchToggle.title = "显示 Stitch 连接配置";
 });
 
 function escapeHtml(value) {
@@ -874,6 +878,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!target) return;
     target.classList.remove("open");
     button.setAttribute("aria-expanded", "false");
+    const service = button.dataset.open === "githubConnectionArea" ? "GitHub" : "Stitch";
+    button.title = `显示 ${service} 连接配置`;
     button.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
