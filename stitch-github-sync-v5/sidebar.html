@@ -1,151 +1,273 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="stylesheet" href="sidebar.css" />
-    <title>Stitch GitHub Sync v5</title>
-  </head>
-  <body>
-    <div class="container">
-      <header class="sidebar-header">
-        <div class="brand-mark">S↔G</div>
-        <div>
-          <h2>Stitch ↔ GitHub</h2>
-          <p>双向同步工作台 · v5</p>
-        </div>
-      </header>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stitch GitHub Sync v5</title>
+  <link rel="stylesheet" href="sidebar.css" />
+  <style>
+    :root{color-scheme:light;--ink:#202938;--muted:#687589;--line:#dce3ed;--soft:#f4f7fb;--blue:#2459c5;--blue-dark:#17459f;--blue-soft:#eaf1ff;--green:#16834a}
+    *{box-sizing:border-box}
+    body{margin:0;padding:12px;background:#f5f7fb;color:var(--ink);font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-width:280px}
+    .container{width:100%;max-width:720px;margin:0 auto}
+    .app-header{display:flex;align-items:center;gap:10px;padding:4px 2px 12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+    .brand{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--blue);color:#fff;font-size:17px;font-weight:800}
+    .app-header h1{font-size:16px;line-height:1.2;margin:0;font-weight:760}
+    .app-header p{font-size:11px;color:var(--muted);margin:4px 0 0}
+    .version{margin-left:auto;white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 8px;font-size:10px;color:var(--muted)}
+    .connection-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+    .connection-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;align-items:center;gap:8px}
+    .connection-icon{width:30px;height:30px;flex:none;border-radius:8px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:12px}
+    .connection-info{min-width:0;flex:1}
+    .connection-title{font-size:12px;font-weight:700}
+    .connection-desc{font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+    .icon-btn{width:28px;height:28px;flex:none;padding:0;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:7px;font-size:15px}
+    .config-details{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:0 0 10px}
+    .config-details summary{font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;margin:0}
+    .config-details[open] summary{margin-bottom:10px}
+    .form-group{margin:8px 0}
+    label{display:block;font-size:11px;color:#536176;margin:7px 0 4px}
+    input[type=text],input[type=password],input[type=search],select{width:100%;min-width:0;height:34px;padding:7px 9px;border:1px solid #cfd8e5;border-radius:6px;background:#fff;color:var(--ink);font-size:12px}
+    input:focus,select:focus{outline:2px solid #b9ceff;outline-offset:0;border-color:var(--blue)}
+    input:disabled,button:disabled{opacity:.5;cursor:not-allowed}
+    .repo-picker{position:relative;display:flex;gap:6px}
+    .repo-picker input{flex:1}
+    .repo-options{position:absolute;z-index:20;top:calc(100% + 3px);left:0;right:0;max-height:210px;overflow:auto;background:#fff;border:1px solid #cfd8e5;border-radius:7px;box-shadow:0 8px 22px #172b4d24;padding:4px}
+    .repo-options[hidden]{display:none}
+    .repo-option{display:flex;width:100%;flex-direction:column;align-items:flex-start;background:#fff;color:var(--ink);text-align:left;padding:7px;border-radius:5px}
+    .repo-option:hover,.repo-option.active{background:var(--blue-soft)}
+    .repo-option-name{font-size:12px;font-weight:650;overflow-wrap:anywhere}
+    .repo-option small{font-size:10px;color:var(--muted)}
+    .repo-empty{padding:8px;color:var(--muted);font-size:11px}
+    .field-status,.hint{display:block;font-size:10px;line-height:1.45;color:var(--muted);margin-top:4px}
+    .field-status.error{color:#c23535}
+    .status{padding:7px 9px;border:1px solid #d7e4fa;background:#edf4ff;border-radius:7px;color:#244f9c;font-size:11px;overflow-wrap:anywhere;margin:0 0 10px}
+    .status.error{border-color:#f2cccc;background:#fff1f1;color:#b42318}
+    .tabbar{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#e9eef6;border:1px solid var(--line);border-radius:9px;margin:8px 0 10px}
+    .tab-btn{min-height:36px;padding:7px 5px;background:transparent;color:#526078;border-radius:6px;font-size:12px;font-weight:700}
+    .tab-btn[aria-selected=true]{background:#fff;color:var(--blue);box-shadow:0 1px 3px #1d35551c}
+    .tab-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px;min-width:0}
+    .tab-panel[hidden]{display:none}
+    .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+    .panel-heading h2{font-size:13px;margin:0;font-weight:750}
+    .section-card{border:1px solid var(--line);border-radius:8px;padding:9px;background:#fbfcfe;margin:9px 0}
+    .section-title{font-size:12px;font-weight:700;margin:0 0 7px}
+    .section-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 6px}
+    .btn-primary,.btn-secondary,.btn-small{border:0;border-radius:6px;font-size:11px;font-weight:700;padding:8px 10px}
+    .btn-primary{background:var(--blue);color:#fff}
+    .btn-primary:hover{background:var(--blue-dark)}
+    .btn-secondary{background:#e9eef6;color:#334155}
+    .btn-small{background:var(--blue-soft);color:var(--blue);padding:6px 8px;white-space:nowrap}
+    .full{width:100%;margin-top:8px}
+    .form-row{display:flex;gap:7px;margin-top:8px}
+    .form-row>*{flex:1;min-width:0}
+    .file-list{max-height:190px;overflow:auto;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px;margin:7px 0}
+    .file-item{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid #eef1f5}
+    .file-item:last-child{border-bottom:0}
+    .file-item label{margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;color:var(--ink)}
+    .file-size{font-size:10px;color:#8792a3;white-space:nowrap}
+    .pending-upload-list{display:grid;gap:6px;max-height:220px;overflow:auto;margin:7px 0}
+    .pending-upload-item{display:grid;grid-template-columns:minmax(0,1fr) 104px auto;align-items:center;gap:6px;padding:7px;border:1px solid var(--line);border-radius:6px;background:#fff}
+    .pending-upload-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+    .pending-upload-type{height:30px!important;padding:4px!important;font-size:10px!important}
+    .screens-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 5px}
+    .reference-docs-list{display:grid;gap:6px;margin:6px 0}
+    .reference-doc-card{padding:8px;border:1px solid #d8e4fa;border-radius:7px;background:#f2f6ff}
+    .reference-doc-title{font-size:11px;font-weight:700;color:#244f9c;overflow-wrap:anywhere}
+    .reference-doc-meta{font-size:10px;color:var(--muted);margin-top:3px}
+    .reference-doc-preview{font-size:10px;color:#536176;white-space:pre-wrap;overflow:hidden;max-height:65px;margin-top:5px}
+    .log{margin-top:8px;padding:9px;background:#172235;color:#c7d7f4;border-radius:7px;font:10px/1.5 ui-monospace,monospace;max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+    .file-label{display:block;margin-top:8px;padding:9px;border:1px dashed #b8c8df;border-radius:7px;background:#f8faff;color:#31558e;text-align:center;font-weight:650;cursor:pointer}
+    #apiFileInput{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+    .footer-note{font-size:10px;line-height:1.5;color:var(--muted);margin:9px 1px 0}
+    @media(max-width:360px){body{padding:8px}.connection-grid{gap:6px}.connection-card{padding:8px}.connection-desc{max-width:105px}.tab-btn{font-size:11px}.pending-upload-item{grid-template-columns:minmax(0,1fr) 90px auto}}
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="app-header">
+      <div class="brand" aria-hidden="true">S↔G</div>
+      <div>
+        <h1>Stitch GitHub Sync</h1>
+        <p>项目资料与界面设计双向同步工作台</p>
+      </div>
+      <span class="version">v5 · 双向同步</span>
+    </header>
 
-      <div id="statusBar" class="status" role="status" aria-live="polite">等待操作…</div>
+    <div id="statusBar" class="status" role="status" aria-live="polite">等待操作…</div>
 
-      <details id="configSection">
-        <summary>⚙️ GitHub 私有仓库配置</summary>
-        <div class="form-group">
-          <label for="ghOwner">1. Owner（输入后自动加载仓库）</label>
-          <input type="text" id="ghOwner" placeholder="先输入 GitHub 用户名或组织名" />
-          <small id="ownerStatus" class="field-status">Owner 变化时自动加载仓库列表</small>
+    <section class="connection-grid" aria-label="服务连接配置">
+      <article class="connection-card">
+        <div class="connection-icon">GH</div>
+        <div class="connection-info">
+          <div class="connection-title">GitHub 连接</div>
+          <div class="connection-desc">仓库、分支与访问令牌</div>
         </div>
-        <div class="form-group">
-          <label for="ghToken">2. Personal Access Token（可选；为空时只加载公开仓库）</label>
-          <input type="password" id="ghToken" placeholder="GitHub PAT" />
-          <small class="field-status">PAT 可选；填写后可加载有权限访问的仓库</small>
+        <button type="button" class="icon-btn" data-toggle="configSection" aria-label="配置 GitHub" title="配置 GitHub">⚙</button>
+      </article>
+      <article class="connection-card">
+        <div class="connection-icon">ST</div>
+        <div class="connection-info">
+          <div class="connection-title">Stitch 连接</div>
+          <div class="connection-desc">Project ID 与 API Key</div>
         </div>
-        <div class="form-group">
-          <label for="ghRepo">3. 仓库（Owner 加载后启用）</label>
-          <div class="repo-picker">
-            <input
-              type="text"
-              id="ghRepo"
-              autocomplete="off"
-              role="combobox"
-              aria-autocomplete="list"
-              aria-expanded="false"
-              aria-controls="repoOptions"
-              placeholder="输入仓库名或关键字"
-              disabled
-            />
-            <button type="button" id="loadReposBtn" class="btn-small" disabled>加载仓库</button>
-            <div id="repoOptions" class="repo-options" role="listbox" hidden></div>
-          </div>
-          <small id="repoStatus" class="field-status">请先验证 Owner</small>
-        </div>
-        <div class="form-group">
-          <label for="ghBranch">4. 分支（选择仓库后自动加载，可输入关键字过滤）</label>
-          <input
-            type="text"
-            id="ghBranch"
-            list="branchOptions"
-            value="main"
-            placeholder="选择或输入分支"
-            disabled
-          />
-          <datalist id="branchOptions"></datalist>
-          <small id="branchStatus" class="field-status">请先验证仓库</small>
-        </div>
-        <div class="form-row">
-          <button id="saveConfigBtn" class="btn-secondary">保存</button>
-        </div>
-      </details>
+        <button type="button" class="icon-btn" data-toggle="apiSection" aria-label="配置 Stitch" title="配置 Stitch">⚙</button>
+      </article>
+    </section>
 
-      <hr />
-
-      <section>
-        <div class="section-header">
-          <strong>1. GitHub 仓库文件列表</strong>
-          <button id="loadFilesBtn" class="btn-small">刷新文件列表</button>
+    <details id="configSection" class="config-details">
+      <summary>GitHub 连接配置</summary>
+      <div class="form-group">
+        <label for="ghOwner">Owner / 组织（输入后自动加载仓库）</label>
+        <input type="text" id="ghOwner" placeholder="GitHub 用户名或组织名" />
+        <small id="ownerStatus" class="field-status">Owner 变化时自动加载仓库列表</small>
+      </div>
+      <div class="form-group">
+        <label for="ghToken">Personal Access Token（可选；为空时只加载公开仓库）</label>
+        <input type="password" id="ghToken" autocomplete="off" placeholder="GitHub PAT" />
+        <small class="field-status">填写后可加载有权限访问的仓库</small>
+      </div>
+      <div class="form-group">
+        <label for="ghRepo">仓库（Owner 加载后启用）</label>
+        <div class="repo-picker">
+          <input type="text" id="ghRepo" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="repoOptions" placeholder="输入仓库名或关键字" disabled />
+          <button type="button" id="loadReposBtn" class="btn-small" disabled>加载仓库</button>
+          <div id="repoOptions" class="repo-options" role="listbox" hidden></div>
         </div>
-        <details id="fileListSection" open>
-          <summary>展开 / 收起文件列表</summary>
-          <div id="fileList" class="file-list">
-            <p class="hint">刷新以读取仓库文件</p>
-          </div>
-        </details>
-      </section>
+        <small id="repoStatus" class="field-status">请先验证 Owner</small>
+      </div>
+      <div class="form-group">
+        <label for="ghBranch">分支（选择仓库后自动加载）</label>
+        <input type="text" id="ghBranch" list="branchOptions" value="main" placeholder="选择或输入分支" disabled />
+        <datalist id="branchOptions"></datalist>
+        <small id="branchStatus" class="field-status">请先验证仓库</small>
+      </div>
+      <button id="saveConfigBtn" class="btn-primary full" type="button">保存 GitHub 配置</button>
+    </details>
 
-      <hr />
+    <details id="apiSection" class="config-details">
+      <summary>Stitch 连接配置</summary>
+      <div id="authStatus" class="hint">正在读取 API 配置…</div>
+      <label for="projectIdInput">Stitch Project ID（随手记 App）</label>
+      <input type="text" id="projectIdInput" autocomplete="off" placeholder="输入目标项目 ID" />
+      <label for="apiKeyInput">Stitch API Key</label>
+      <input type="password" id="apiKeyInput" autocomplete="off" placeholder="输入 Google Stitch API Key" />
+      <button id="saveApiBtn" class="btn-primary full" type="button">保存 Stitch 配置</button>
+    </details>
 
-      <section>
-        <strong>2. Stitch → GitHub / 本地</strong>
-        <input type="text" id="exportPath" placeholder="保存路径，如 designs/home.html" />
-        <div class="form-row">
-          <button id="exportToGithubBtn" class="btn-primary">推送到 GitHub</button>
-          <button id="exportToLocalBtn" class="btn-secondary">保存到本地</button>
-        </div>
-      </section>
+    <nav class="tabbar" role="tablist" aria-label="同步方向">
+      <button type="button" id="tabA" class="tab-btn" role="tab" aria-selected="false" aria-controls="viewA" tabindex="-1">GitHub → Stitch</button>
+      <button type="button" id="tabB" class="tab-btn" role="tab" aria-selected="true" aria-controls="viewB" tabindex="0">Stitch → GitHub</button>
+    </nav>
 
-      <hr />
-
-      <details id="apiSection" open>
-        <summary>3. Stitch API 上传（GitHub / 本地文件）</summary>
-        <div id="authStatus" class="hint">正在读取 API 配置…</div>
-        <label for="apiKeyInput">Stitch API Key</label>
-        <input
-          type="password"
-          id="apiKeyInput"
-          autocomplete="off"
-          placeholder="输入 Google Stitch API Key"
-        />
-        <label for="projectIdInput">Stitch Project ID（随手记 App）</label>
-        <input
-          type="text"
-          id="projectIdInput"
-          autocomplete="off"
-          placeholder="输入目标项目 ID"
-        />
-        <button id="saveApiBtn" class="btn-secondary">保存 API 配置</button>
-        <div class="screens-toolbar">
-          <strong>项目中的 Screens</strong>
-          <button id="refreshScreensBtn" class="btn-small" type="button">刷新列表</button>
-        </div>
-        <div id="screensStatus" class="hint">点击“刷新列表”查看 Stitch 项目中已创建的屏幕</div>
-        <div id="screensList" class="screens-list">
-          <p class="hint">尚未加载项目屏幕</p>
-        </div>
-        <button id="addGithubFilesBtn" class="btn-secondary">将 GitHub 勾选文件加入待上传列表</button>
-        <label class="file-label" for="apiFileInput">选择本地待上传文件</label>
+    <section id="viewA" class="tab-panel" role="tabpanel" aria-labelledby="tabA" hidden>
+      <div class="panel-heading">
+        <h2>GitHub 文件导入 Stitch</h2>
+        <button id="loadFilesBtn" class="btn-small" type="button">刷新文件</button>
+      </div>
+      <div class="section-card">
+        <div class="section-title">1. GitHub 仓库文件</div>
+        <p class="hint">选择仓库中的资料，加入待上传清单；支持 Markdown、文本、JSON、HTML 和图片。</p>
+        <div id="fileList" class="file-list"><p class="hint">请先配置 GitHub 并刷新文件列表</p></div>
+        <button id="addGithubFilesBtn" class="btn-secondary full" type="button">将勾选文件加入待上传列表</button>
+      </div>
+      <div class="section-card">
+        <div class="section-title">2. 选择本地文件</div>
+        <label class="file-label" for="apiFileInput">＋ 选择本地待上传文件</label>
         <input type="file" id="apiFileInput" multiple accept=".md,.markdown,.txt,.json,.html,.htm,.png,.jpg,.jpeg,.webp" />
-        <div class="screens-toolbar">
-          <strong>待上传文件</strong>
+      </div>
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">3. 待上传文件</div>
           <span id="pendingUploadCount" class="hint">0 个文件</span>
         </div>
-        <div id="pendingUploadList" class="pending-upload-list">
-          <p class="hint">请从 GitHub 勾选文件后加入，或选择本地文件</p>
-        </div>
-        <button id="uploadPendingBtn" class="btn-primary">上传待上传文件到 Stitch</button>
+        <div id="pendingUploadList" class="pending-upload-list"><p class="hint">请从 GitHub 勾选文件后加入，或选择本地文件</p></div>
+        <button id="uploadPendingBtn" class="btn-primary full" type="button">上传待上传文件到 Stitch</button>
+      </div>
+      <div class="section-card">
         <div class="screens-toolbar">
           <strong>设计参考资料（画布文本节点）</strong>
           <span id="referenceDocsCount" class="hint">尚未加载</span>
         </div>
-        <div id="referenceDocsList" class="reference-docs-list">
-          <p class="hint">导入后会显示在这里</p>
-        </div>
-        <p class="hint">
-          普通文件上传会创建 Screen（HTML / 图片）；设计参考资料使用 Stitch 官方 upload_design_md MCP 工具，作为项目画布中的文本参考节点导入，不会伪装成设计页面。
-          API Key 仅保存在 Firefox 扩展本地存储中，不会自动读取网页 Cookie。建议先用少量文件验证。
-        </p>
-        <div id="apiLog" class="log">等待操作…</div>
-      </details>
+        <div id="referenceDocsList" class="reference-docs-list"><p class="hint">导入后会显示在这里</p></div>
+      </div>
+      <p class="footer-note">Markdown、TXT、JSON 等资料作为设计上下文导入；HTML 与图片作为 Screen 上传。文件类型会按扩展名自动识别，也可以在待上传列表中逐项调整。</p>
+    </section>
+
+    <section id="viewB" class="tab-panel" role="tabpanel" aria-labelledby="tabB">
+      <div class="panel-heading">
+        <h2>Stitch 产物导出 GitHub</h2>
+      </div>
+      <div class="section-card">
+        <div class="section-title">Stitch 当前页面</div>
+        <p class="hint">请先在 Firefox 当前标签页打开需要导出的 Stitch 项目或设计页面。</p>
+        <div class="hint">导出时会从当前 Stitch 页面提取设计内容。</div>
+      </div>
+      <div class="section-card">
+        <div class="section-title">GitHub 保存位置</div>
+        <label for="exportPath">目标文件路径</label>
+        <input type="text" id="exportPath" placeholder="例如 designs/home.html" />
+        <small class="hint">留空时使用 Stitch 页面提供的建议文件名；填写目录或文件名可指定保存路径。</small>
+      </div>
+      <div class="form-row">
+        <button id="exportToGithubBtn" class="btn-primary" type="button">推送到 GitHub</button>
+        <button id="exportToLocalBtn" class="btn-secondary" type="button">保存到本地</button>
+      </div>
+    </section>
+
+    <section class="section-card" aria-label="执行日志">
+      <div class="section-header">
+        <strong>执行日志</strong>
+        <span class="hint">同步操作记录</span>
+      </div>
+      <div id="apiLog" class="log">等待操作…</div>
+    </section>
+
+    <!-- Screens 列表按当前界面要求不展示；保留隐藏节点以兼容现有脚本。 -->
+    <div hidden>
+      <button id="refreshScreensBtn" type="button">刷新列表</button>
+      <div id="screensStatus"></div>
+      <div id="screensList"></div>
     </div>
-    <script src="popup/popup.js"></script>
-  </body>
+  </main>
+
+  <script src="popup/popup.js"></script>
+  <script>
+    (() => {
+      const tabs = [
+        { button: document.getElementById("tabA"), panel: document.getElementById("viewA") },
+        { button: document.getElementById("tabB"), panel: document.getElementById("viewB") }
+      ];
+      function activate(index) {
+        tabs.forEach((tab, i) => {
+          const active = i === index;
+          tab.button.setAttribute("aria-selected", String(active));
+          tab.button.tabIndex = active ? 0 : -1;
+          tab.panel.hidden = !active;
+        });
+      }
+      tabs.forEach((tab, index) => {
+        tab.button.addEventListener("click", () => activate(index));
+        tab.button.addEventListener("keydown", event => {
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            const next = event.key === "ArrowRight" ? (index + 1) % tabs.length : (index + tabs.length - 1) % tabs.length;
+            activate(next);
+            tabs[next].button.focus();
+          }
+        });
+      });
+      document.querySelectorAll("[data-toggle]").forEach(button => {
+        button.addEventListener("click", () => {
+          const target = document.getElementById(button.dataset.toggle);
+          if (target) {
+            target.open = !target.open;
+            if (target.open) target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        });
+      });
+      activate(1);
+    })();
+  </script>
+</body>
 </html>
