@@ -15,8 +15,8 @@
     .app-header h1{font-size:16px;line-height:1.2;margin:0;font-weight:760}
     .app-header p{font-size:11px;color:var(--muted);margin:4px 0 0}
     .version{margin-left:auto;white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 8px;font-size:10px;color:var(--muted)}
-    .connection-controls{display:flex;align-items:center;gap:7px;margin:0 0 10px;padding:7px 9px;background:#fff;border:1px solid var(--line);border-radius:9px}
-    .connection-controls-label{font-size:11px;color:var(--muted);font-weight:650;margin-right:auto}
+    .connection-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:7px;margin:0 0 10px;padding:7px 9px;background:#fff;border:1px solid var(--line);border-radius:9px}
+    .connection-controls-label{grid-column:1/-1;font-size:11px;color:var(--muted);font-weight:650;margin:0}
     .connection-toggle{display:flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--blue);font-size:11px;font-weight:700}
     .connection-toggle[aria-expanded=false]{background:var(--soft);color:var(--muted)}
     .connection-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;margin-bottom:10px}
@@ -30,7 +30,7 @@
     .config-details summary{font-size:11px}
     .config-details input[type=text],.config-details input[type=password],.config-details input[type=search],.config-details select{font-size:11px;padding:6px 7px}
     .connection-grid .btn-primary{font-size:10px;padding:7px 5px}
-    .connection-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;align-items:center;gap:8px;margin-bottom:7px}
+    .connection-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;align-items:center;gap:8px;margin-bottom:0}
     .connection-icon{width:30px;height:30px;flex:none;border-radius:8px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:12px}
     .connection-info{min-width:0;flex:1}
     .connection-title{font-size:12px;font-weight:700}
