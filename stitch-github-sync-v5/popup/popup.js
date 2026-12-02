@@ -686,7 +686,7 @@ function renderPendingUploads() {
       select.append(option);
     }
     select.value = item.uploadType;
-    select.disabled = item.uploadType === "unsupported";
+
     select.addEventListener("change", () => { pendingUploads[index].uploadType = select.value; });
     const remove = document.createElement("button");
     remove.type = "button";
