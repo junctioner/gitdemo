@@ -16,7 +16,12 @@
     .app-header p{font-size:11px;color:var(--muted);margin:4px 0 0}
     .version{margin-left:auto;white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 8px;font-size:10px;color:var(--muted)}
     .connection-configs{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 10px}
+    .connection-config-block{min-width:0}
+    .connection-config-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:#fff;border:1px solid var(--line);border-radius:9px;margin-bottom:5px}
+    .connection-config-heading strong{font-size:12px}
+    .connection-toggle{flex:none}
     .connection-area{min-width:0;margin:0}
+    .connection-area[hidden]{display:none!important}
     .icon-btn{width:28px;height:28px;flex:none;padding:0;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:7px;font-size:15px}
     .config-details{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:0 0 10px}
     .form-group{margin:8px 0}
@@ -92,9 +97,12 @@
     <div id="statusBar" class="status" role="status" aria-live="polite">等待操作…</div>
 
     <div class="connection-configs">
-      <section id="githubConnectionArea" class="connection-area">
-        <div id="configSection" class="config-details">
-          <div class="section-title">GitHub 连接配置</div>
+      <div class="connection-config-block">
+        <div class="connection-config-heading">
+          <strong>GitHub 连接配置</strong>
+          <button type="button" class="icon-btn connection-toggle" data-toggle="githubConnectionArea" aria-expanded="true" aria-controls="githubConnectionArea" title="隐藏或显示 GitHub 连接配置">⚙</button>
+        </div>
+        <section id="githubConnectionArea" class="connection-area config-details">
           <div class="form-group">
             <label for="ghOwner">Owner / 组织（输入后自动加载仓库）</label>
             <input type="text" id="ghOwner" placeholder="GitHub 用户名或组织名" />
@@ -121,20 +129,23 @@
             <small id="branchStatus" class="field-status">请先验证仓库</small>
           </div>
           <button id="saveConfigBtn" class="btn-primary full" type="button">保存 GitHub 配置</button>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <section id="stitchConnectionArea" class="connection-area">
-        <div id="apiSection" class="config-details">
-          <div class="section-title">Stitch 连接配置</div>
+      <div class="connection-config-block">
+        <div class="connection-config-heading">
+          <strong>Stitch 连接配置</strong>
+          <button type="button" class="icon-btn connection-toggle" data-toggle="stitchConnectionArea" aria-expanded="true" aria-controls="stitchConnectionArea" title="隐藏或显示 Stitch 连接配置">⚙</button>
+        </div>
+        <section id="stitchConnectionArea" class="connection-area config-details">
           <div id="authStatus" class="hint">正在读取 API 配置…</div>
           <label for="projectIdInput">Stitch Project ID（随手记 App）</label>
           <input type="text" id="projectIdInput" autocomplete="off" placeholder="输入目标项目 ID" />
           <label for="apiKeyInput">Stitch API Key</label>
           <input type="password" id="apiKeyInput" autocomplete="off" placeholder="输入 Google Stitch API Key" />
           <button id="saveApiBtn" class="btn-primary full" type="button">保存 Stitch 配置</button>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
 
     <nav class="tabbar" role="tablist" aria-label="同步方向">
