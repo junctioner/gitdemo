@@ -15,15 +15,22 @@
     .app-header h1{font-size:16px;line-height:1.2;margin:0;font-weight:760}
     .app-header p{font-size:11px;color:var(--muted);margin:4px 0 0}
     .version{margin-left:auto;white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 8px;font-size:10px;color:var(--muted)}
-    .connection-configs{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start;margin:0 0 10px}
+    .connection-configs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch;margin:0 0 10px}
     .connection-config-block{min-width:0}
-    .connection-config-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:#fff;border:1px solid var(--line);border-radius:9px;margin-bottom:5px}
-    .connection-config-heading strong{font-size:12px}
-    .connection-toggle{flex:none}
-    .connection-area{min-width:0;margin:0}
-    .connection-area[hidden]{display:none!important}
-    .icon-btn{width:28px;height:28px;flex:none;padding:0;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:7px;font-size:15px}
-    .config-details{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:0 0 10px}
+    .connection-entry-card{min-width:0;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:#fff;border:1px solid #e4e9f0;border-radius:13px;box-shadow:0 7px 24px #243b5b0a}
+    .connection-entry-info{display:flex;align-items:center;gap:12px;min-width:0}
+    .connection-entry-icon{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:10px;background:#edf2ff;color:#4168cf;font-size:20px}
+    .connection-entry-copy{min-width:0}
+    .connection-entry-copy strong{font-size:12px}
+    .connection-entry-status{display:block;margin-top:3px;color:var(--muted);font-size:10px}
+    .connection-open-btn{flex:none;padding:7px 10px;border:1px solid #dce3ed;border-radius:7px;background:#fff;color:#334155;font-size:11px;font-weight:650;white-space:nowrap}
+    .connection-open-btn:hover{background:#f4f7fb}
+    .connection-panels{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0 0 10px}
+    .connection-area{display:none;min-width:0;margin:0 0 10px}
+    .connection-area.open{display:block}
+    .config-details{background:#fff;border:1px solid #e4e9f0;border-radius:13px;padding:16px;margin:0 0 10px;box-shadow:0 7px 24px #243b5b0a}
+    .connection-panel-title{display:block;margin:0 0 10px;font-size:13px;font-weight:750}
+    @media(max-width:700px){.connection-configs{grid-template-columns:minmax(0,1fr);gap:8px}}
     .form-group{margin:8px 0}
     label{display:block;font-size:11px;color:#536176;margin:7px 0 4px}
     input[type=text],input[type=password],input[type=search],select{width:100%;min-width:0;height:34px;padding:7px 9px;border:1px solid #cfd8e5;border-radius:6px;background:#fff;color:var(--ink);font-size:12px}
@@ -98,54 +105,75 @@
 
     <div class="connection-configs">
       <div class="connection-config-block">
-        <div class="connection-config-heading">
-          <strong>GitHub 连接配置</strong>
-          <button type="button" class="icon-btn connection-toggle" data-toggle="githubConnectionArea" aria-expanded="true" aria-controls="githubConnectionArea" title="隐藏或显示 GitHub 连接配置">⚙</button>
-        </div>
-        <section id="githubConnectionArea" class="connection-area config-details">
-          <div class="form-group">
-            <label for="ghOwner">Owner / 组织（输入后自动加载仓库）</label>
-            <input type="text" id="ghOwner" placeholder="GitHub 用户名或组织名" />
-            <small id="ownerStatus" class="field-status">Owner 变化时自动加载仓库列表</small>
-          </div>
-          <div class="form-group">
-            <label for="ghToken">Personal Access Token（可选；为空时只加载公开仓库）</label>
-            <input type="password" id="ghToken" autocomplete="off" placeholder="GitHub PAT" />
-            <small class="field-status">填写后可加载有权限访问的仓库</small>
-          </div>
-          <div class="form-group">
-            <label for="ghRepo">仓库（Owner 加载后启用）</label>
-            <div class="repo-picker">
-              <input type="text" id="ghRepo" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="repoOptions" placeholder="输入仓库名或关键字" disabled />
-              <button type="button" id="loadReposBtn" class="btn-small" disabled>加载仓库</button>
-              <div id="repoOptions" class="repo-options" role="listbox" hidden></div>
+        <div class="connection-entry-card">
+          <div class="connection-entry-info">
+            <div class="connection-entry-icon" aria-hidden="true">⌘</div>
+            <div class="connection-entry-copy">
+              <strong>GitHub 连接</strong>
+              <small id="githubConnectionState" class="connection-entry-status">尚未配置</small>
             </div>
-            <small id="repoStatus" class="field-status">请先验证 Owner</small>
           </div>
-          <div class="form-group">
-            <label for="ghBranch">分支（选择仓库后自动加载）</label>
-            <input type="text" id="ghBranch" list="branchOptions" value="main" placeholder="选择或输入分支" disabled />
-            <datalist id="branchOptions"></datalist>
-            <small id="branchStatus" class="field-status">请先验证仓库</small>
-          </div>
-          <button id="saveConfigBtn" class="btn-primary full" type="button">保存 GitHub 配置</button>
-        </section>
-      </div>
-
-      <div class="connection-config-block">
-        <div class="connection-config-heading">
-          <strong>Stitch 连接配置</strong>
-          <button type="button" class="icon-btn connection-toggle" data-toggle="stitchConnectionArea" aria-expanded="true" aria-controls="stitchConnectionArea" title="隐藏或显示 Stitch 连接配置">⚙</button>
+          <button type="button" class="connection-open-btn" data-open="githubConnectionArea" aria-expanded="false" aria-controls="githubConnectionArea">⚙ GitHub 配置</button>
         </div>
-        <section id="stitchConnectionArea" class="connection-area config-details">
-          <div id="authStatus" class="hint">正在读取 API 配置…</div>
-          <label for="projectIdInput">Stitch Project ID（随手记 App）</label>
-          <input type="text" id="projectIdInput" autocomplete="off" placeholder="输入目标项目 ID" />
+      </div>
+      <div class="connection-config-block">
+        <div class="connection-entry-card">
+          <div class="connection-entry-info">
+            <div class="connection-entry-icon" aria-hidden="true">◇</div>
+            <div class="connection-entry-copy">
+              <strong>Stitch 连接</strong>
+              <small id="stitchConnectionState" class="connection-entry-status">尚未配置</small>
+            </div>
+          </div>
+          <button type="button" class="connection-open-btn" data-open="stitchConnectionArea" aria-expanded="false" aria-controls="stitchConnectionArea">⚙ Stitch 配置</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="connection-panels">
+      <section id="githubConnectionArea" class="connection-area config-details" aria-label="GitHub 连接配置">
+        <strong class="connection-panel-title">GitHub 连接配置</strong>
+        <div class="form-group">
+          <label for="ghOwner">Owner / 组织（输入后自动加载仓库）</label>
+          <input type="text" id="ghOwner" placeholder="GitHub 用户名或组织名" />
+          <small id="ownerStatus" class="field-status">Owner 变化时自动加载仓库列表</small>
+        </div>
+        <div class="form-group">
+          <label for="ghToken">Personal Access Token（可选；为空时只加载公开仓库）</label>
+          <input type="password" id="ghToken" autocomplete="off" placeholder="GitHub PAT" />
+          <small class="field-status">填写后可加载有权限访问的仓库</small>
+        </div>
+        <div class="form-group">
+          <label for="ghRepo">仓库（Owner 加载后启用）</label>
+          <div class="repo-picker">
+            <input type="text" id="ghRepo" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="repoOptions" placeholder="输入仓库名或关键字" disabled />
+            <button type="button" id="loadReposBtn" class="btn-small" disabled>加载仓库</button>
+            <div id="repoOptions" class="repo-options" role="listbox" hidden></div>
+          </div>
+          <small id="repoStatus" class="field-status">请先验证 Owner</small>
+        </div>
+        <div class="form-group">
+          <label for="ghBranch">分支（选择仓库后自动加载）</label>
+          <input type="text" id="ghBranch" list="branchOptions" value="main" placeholder="选择或输入分支" disabled />
+          <datalist id="branchOptions"></datalist>
+          <small id="branchStatus" class="field-status">请先验证仓库</small>
+        </div>
+        <button id="saveConfigBtn" class="btn-primary full" type="button">保存 GitHub 配置</button>
+      </section>
+
+      <section id="stitchConnectionArea" class="connection-area config-details" aria-label="Stitch 连接配置">
+        <strong class="connection-panel-title">Stitch 连接配置</strong>
+        <div id="authStatus" class="hint">正在读取 API 配置…</div>
+        <div class="form-group">
           <label for="apiKeyInput">Stitch API Key</label>
           <input type="password" id="apiKeyInput" autocomplete="off" placeholder="输入 Google Stitch API Key" />
-          <button id="saveApiBtn" class="btn-primary full" type="button">保存 Stitch 配置</button>
-        </section>
-      </div>
+        </div>
+        <div class="form-group">
+          <label for="projectIdInput">Stitch Project ID（随手记 App）</label>
+          <input type="text" id="projectIdInput" autocomplete="off" placeholder="输入目标项目 ID" />
+        </div>
+        <button id="saveApiBtn" class="btn-primary full" type="button">保存 Stitch 配置</button>
+      </section>
     </div>
 
     <nav class="tabbar" role="tablist" aria-label="同步方向">
