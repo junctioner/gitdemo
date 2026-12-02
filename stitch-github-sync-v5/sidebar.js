@@ -402,6 +402,17 @@ $("exportToLocalBtn").addEventListener("click", async () => {
 let apiState = {};
 const SAVED_API_KEY_MASK = "••••••••••••";
 
+$("apiKeyInput").addEventListener("focus", () => {
+  if ($("apiKeyInput").value === SAVED_API_KEY_MASK) {
+    $("apiKeyInput").value = "";
+  }
+});
+$("apiKeyInput").addEventListener("blur", () => {
+  if (apiState.hasApiKey && !$("apiKeyInput").value.trim()) {
+    $("apiKeyInput").value = SAVED_API_KEY_MASK;
+  }
+});
+
 function updateConnectionStatus() {
   const githubConfigured = Boolean(
     $("ghOwner").value.trim() &&
