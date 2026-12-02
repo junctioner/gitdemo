@@ -113,6 +113,14 @@
           placeholder="输入目标项目 ID"
         />
         <button id="saveApiBtn" class="btn-secondary">保存 API 配置</button>
+        <div class="screens-toolbar">
+          <strong>项目中的 Screens</strong>
+          <button id="refreshScreensBtn" class="btn-small" type="button">刷新列表</button>
+        </div>
+        <div id="screensStatus" class="hint">点击“刷新列表”查看 Stitch 项目中已创建的屏幕</div>
+        <div id="screensList" class="screens-list">
+          <p class="hint">尚未加载项目屏幕</p>
+        </div>
         <button id="addGithubFilesBtn" class="btn-secondary">将 GitHub 勾选文件加入待上传列表</button>
         <label class="file-label" for="apiFileInput">选择本地待上传文件</label>
         <input type="file" id="apiFileInput" multiple accept=".md,.markdown,.txt,.json,.html,.htm,.png,.jpg,.jpeg,.webp" />
@@ -130,14 +138,6 @@
         </div>
         <div id="referenceDocsList" class="reference-docs-list">
           <p class="hint">导入后会显示在这里</p>
-        </div>
-        <div class="screens-toolbar">
-          <strong>项目中的 Screens</strong>
-          <button id="refreshScreensBtn" class="btn-small" type="button">刷新列表</button>
-        </div>
-        <div id="screensStatus" class="hint">点击“刷新列表”查看 Stitch 项目中已创建的屏幕</div>
-        <div id="screensList" class="screens-list">
-          <p class="hint">尚未加载项目屏幕</p>
         </div>
         <p class="hint">
           普通文件上传会创建 Screen（HTML / 图片）；设计参考资料使用 Stitch 官方 upload_design_md MCP 工具，作为项目画布中的文本参考节点导入，不会伪装成设计页面。
