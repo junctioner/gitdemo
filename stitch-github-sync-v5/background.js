@@ -369,15 +369,20 @@ async function mcpPost(apiKey, body, sessionId = "") {
   if (!response.ok) {
     throw new Error("Stitch MCP HTTP " + response.status + ": " + responseText.slice(0, 260));
   }
-  if (!responseText.trim()) return {};
-  if (responseText.trim().startsWith("{")) return JSON.parse(responseText);
+  const responseSessionId = response.headers.get("Mcp-Session-Id") || sessionId;
+  if (!responseText.trim()) return { _sessionId: responseSessionId };
+  if (responseText.trim().startsWith("{")) {
+    const parsed = JSON.parse(responseText);
+    parsed._sessionId = responseSessionId;
+    return parsed;
+  }
   const dataLines = responseText
     .split(/\\r?\\n/)
     .filter((line) => line.startsWith("data:"))
     .map((line) => line.slice(5).trim())
     .filter(Boolean);
   for (let i = dataLines.length - 1; i >= 0; i--) {
-    try { return JSON.parse(dataLines[i]); } catch (_) {}
+    try { const parsed = JSON.parse(dataLines[i]); parsed._sessionId = responseSessionId; return parsed; } catch (_) {}
   }
   throw new Error("Stitch MCP 返回了无法识别的数据：" + responseText.slice(0, 180));
 }
@@ -400,7 +405,7 @@ async function listProjectScreens({ projectId }) {
         clientInfo: { name: "stitch-github-sync-v5", version: "2.2.0" },
       },
     });
-    const sessionId = initialized.sessionId || "";
+    const sessionId = initialized._sessionId || "";
     await mcpPost(apiKey, {
       jsonrpc: "2.0",
       method: "notifications/initialized",
