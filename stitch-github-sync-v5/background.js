@@ -380,7 +380,7 @@ async function mcpPost(apiKey, body, sessionId = "") {
     return parsed;
   }
   const dataLines = responseText
-    .split(/\\r?\\n/)
+    .split(/\r?\n/)
     .filter((line) => line.startsWith("data:"))
     .map((line) => line.slice(5).trim())
     .filter(Boolean);
@@ -428,7 +428,7 @@ async function listProjectScreens({ projectId }) {
     }
     const payload = result.result || result;
     if (payload.isError) {
-      const message = (payload.content || []).map((item) => item.text || "").join("\\n");
+      const message = (payload.content || []).map((item) => item.text || "").join("\n");
       throw new Error(message || "Stitch list_screens 调用失败");
     }
     let data = payload.structuredContent;
