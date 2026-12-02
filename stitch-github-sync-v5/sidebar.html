@@ -15,8 +15,13 @@
     .app-header h1{font-size:16px;line-height:1.2;margin:0;font-weight:760}
     .app-header p{font-size:11px;color:var(--muted);margin:4px 0 0}
     .version{margin-left:auto;white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 8px;font-size:10px;color:var(--muted)}
-    .connection-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-    .connection-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;align-items:center;gap:8px}
+    .connection-controls{display:flex;align-items:center;gap:7px;margin:0 0 10px;padding:7px 9px;background:#fff;border:1px solid var(--line);border-radius:9px}
+    .connection-controls-label{font-size:11px;color:var(--muted);font-weight:650;margin-right:auto}
+    .connection-toggle{display:flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--blue);font-size:11px;font-weight:700}
+    .connection-toggle[aria-expanded=false]{background:var(--soft);color:var(--muted)}
+    .connection-area{min-width:0;margin-bottom:9px}
+    .connection-area[hidden]{display:none!important}
+    .connection-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;align-items:center;gap:8px;margin-bottom:7px}
     .connection-icon{width:30px;height:30px;flex:none;border-radius:8px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:12px}
     .connection-info{min-width:0;flex:1}
     .connection-title{font-size:12px;font-weight:700}
@@ -81,7 +86,7 @@
     .file-label{display:block;margin-top:8px;padding:9px;border:1px dashed #b8c8df;border-radius:7px;background:#f8faff;color:#31558e;text-align:center;font-weight:650;cursor:pointer}
     #apiFileInput{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
     .footer-note{font-size:10px;line-height:1.5;color:var(--muted);margin:9px 1px 0}
-    @media(max-width:360px){body{padding:8px}.connection-grid{gap:6px}.connection-card{padding:8px}.connection-desc{max-width:105px}.tab-btn{font-size:11px}.pending-upload-item{grid-template-columns:minmax(0,1fr) 90px auto}}
+    @media(max-width:360px){body{padding:8px}.connection-card{padding:8px}.connection-desc{max-width:105px}.connection-toggle{padding:6px}.tab-btn{font-size:11px}.pending-upload-item{grid-template-columns:minmax(0,1fr) 90px auto}}
   </style>
 </head>
 <body>
@@ -97,25 +102,20 @@
 
     <div id="statusBar" class="status" role="status" aria-live="polite">等待操作…</div>
 
-    <section class="connection-grid" aria-label="服务连接配置">
+    <section class="connection-controls" aria-label="连接配置显示控制">
+      <span class="connection-controls-label">连接配置</span>
+      <button type="button" class="connection-toggle" data-toggle="githubConnectionArea" aria-expanded="true" aria-controls="githubConnectionArea" title="隐藏或显示 GitHub 连接配置">⚙ <span>GitHub</span></button>
+      <button type="button" class="connection-toggle" data-toggle="stitchConnectionArea" aria-expanded="true" aria-controls="stitchConnectionArea" title="隐藏或显示 Stitch 连接配置">⚙ <span>Stitch</span></button>
+    </section>
+
+    <section id="githubConnectionArea" class="connection-area">
       <article class="connection-card">
         <div class="connection-icon">GH</div>
         <div class="connection-info">
           <div class="connection-title">GitHub 连接</div>
           <div class="connection-desc">仓库、分支与访问令牌</div>
         </div>
-        <button type="button" class="icon-btn" data-toggle="configSection" aria-expanded="false" aria-controls="configSection" aria-label="配置 GitHub" title="配置 GitHub">⚙</button>
       </article>
-      <article class="connection-card">
-        <div class="connection-icon">ST</div>
-        <div class="connection-info">
-          <div class="connection-title">Stitch 连接</div>
-          <div class="connection-desc">Project ID 与 API Key</div>
-        </div>
-        <button type="button" class="icon-btn" data-toggle="apiSection" aria-expanded="false" aria-controls="apiSection" aria-label="配置 Stitch" title="配置 Stitch">⚙</button>
-      </article>
-    </section>
-
     <details id="configSection" class="config-details">
       <summary>GitHub 连接配置</summary>
       <div class="form-group">
@@ -146,6 +146,15 @@
       <button id="saveConfigBtn" class="btn-primary full" type="button">保存 GitHub 配置</button>
     </details>
 
+    </section>
+    <section id="stitchConnectionArea" class="connection-area">
+      <article class="connection-card">
+        <div class="connection-icon">ST</div>
+        <div class="connection-info">
+          <div class="connection-title">Stitch 连接</div>
+          <div class="connection-desc">Project ID 与 API Key</div>
+        </div>
+      </article>
     <details id="apiSection" class="config-details">
       <summary>Stitch 连接配置</summary>
       <div id="authStatus" class="hint">正在读取 API 配置…</div>
@@ -155,6 +164,7 @@
       <input type="password" id="apiKeyInput" autocomplete="off" placeholder="输入 Google Stitch API Key" />
       <button id="saveApiBtn" class="btn-primary full" type="button">保存 Stitch 配置</button>
     </details>
+    </section>
 
     <nav class="tabbar" role="tablist" aria-label="同步方向">
       <button type="button" id="tabA" class="tab-btn" role="tab" aria-selected="true" aria-controls="viewA" tabindex="0">GitHub → Stitch</button>
