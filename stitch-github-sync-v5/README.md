@@ -37,3 +37,36 @@ Firefox 扩展：整合原 `stitch-github-sync-v4` 与 `stitch-api-uploader`。
 
 ## 已知限制
 Stitch 页面 DOM、文件注入方式和私有 API 可能变化；注入事件发送成功不代表页面一定接受文件。API 上传接口仍需依据真实请求验证。
+
+## 代码格式化（Prettier）
+
+本项目使用 Prettier 统一 JavaScript、JSON、HTML、CSS 和 Markdown 的排版。
+
+### 环境要求
+
+先安装 Node.js（建议使用当前长期支持版 LTS），在本目录执行：
+
+```bash
+npm install
+```
+
+### 格式化全部代码
+
+```bash
+npm run format
+```
+
+### 只检查格式，不修改文件
+
+```bash
+npm run format:check
+```
+
+### VS Code 自动格式化
+
+1. 安装 VS Code 扩展 **Prettier - Code formatter**。
+2. 打开本项目目录。
+3. 在设置中将 Prettier 设为默认格式化程序。
+4. 开启保存时格式化（Format On Save）。
+
+项目根目录的 `.prettierrc.json` 是统一规则来源；`.prettierignore` 用于排除不需要格式化的文件。
