@@ -651,6 +651,31 @@ async function uploadDesignContextFiles(files, sourceLabel) {
 }
 
 
+async function uploadPreparedFiles(files, sourceLabel) {
+  if (!files.length) return false;
+  if (!apiState.hasApiKey) { apiLog("请先填写并保存 Stitch API Key"); return false; }
+  const projectId = $("projectIdInput").value.trim() || apiState.projectId;
+  if (!projectId) { apiLog("请先填写 Stitch Project ID"); return false; }
+  apiLog("开始上传 " + files.length + " 个文件到「随手记 App」…");
+  const result = await browser.runtime.sendMessage({
+    action: "API_UPLOAD_FILES",
+    payload: { projectId, files },
+  });
+  for (const item of result.results || []) {
+    apiLog(
+      (item.status === "success" ? "成功 " : "失败 ") +
+      item.fileName +
+      (item.screenId ? " · Screen ID: " + item.screenId : "") +
+      (item.error ? " · " + item.error : "")
+    );
+  }
+  if (!result.success) apiLog(sourceLabel + "上传未全部成功");
+  else apiLog(sourceLabel + "上传完成");
+  await refreshApiState();
+  if (result.success) await refreshProjectScreens();
+  return Boolean(result && result.success);
+}
+
 function getDefaultUploadType(fileName) {
   const name = String(fileName || "").toLowerCase();
   if (/\.(md|markdown|txt|json)$/.test(name)) return "context";
@@ -717,19 +742,21 @@ async function uploadPendingFiles() {
   if (unsupported.length) apiLog("跳过不支持的文件：" + unsupported.map((x) => x.fileName).join("、"));
   if (!contextItems.length && !screenItems.length) return apiLog("没有可上传的受支持文件");
   try {
+    const completedKeys = [];
     if (contextItems.length) {
-      await uploadDesignContextFiles(contextItems.map((item) => ({
+      const ok = await uploadDesignContextFiles(contextItems.map((item) => ({
         fileName: item.fileName,
         base64Content: arrayBufferToBase64(item.arrayBuffer),
       })), "待上传列表");
+      if (ok) completedKeys.push(...contextItems.map((item) => item.key));
     }
     if (screenItems.length) {
       const prepared = screenItems.map((item) =>
         normalizeUploadFile(item.fileName, item.mimeType || "", item.arrayBuffer, item.title || item.fileName)
       );
-      await uploadPreparedFiles(prepared, "待上传列表");
+      const ok = await uploadPreparedFiles(prepared, "待上传列表");
+      if (ok) completedKeys.push(...screenItems.map((item) => item.key));
     }
-    const completedKeys = [...contextItems, ...screenItems].map((item) => item.key);
     pendingUploads = pendingUploads.filter((item) => !completedKeys.includes(item.key));
     renderPendingUploads();
   } catch (error) {
