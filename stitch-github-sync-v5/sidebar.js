@@ -177,6 +177,14 @@ function translateUiText(value) {
   if (currentUiLanguage !== "en" || !value) return value;
   if (Object.prototype.hasOwnProperty.call(I18N, value)) return I18N[value];
   const patterns = [
+    [/^✓ Owner 有效：(.*)$/, "✓ Valid Owner: $1"],
+    [/^✓ 已选择：(.*)$/, "✓ Selected: $1"],
+    [/^导出成功：(.*)$/, "Exported successfully: $1"],
+    [/^设计上下文已导入 (.*)$/, "Design context imported: $1"],
+    [/^设计上下文导入失败 (.*)$/, "Failed to import design context: $1"],
+    [/^成功 (.*)$/, "Success: $1"],
+    [/^失败 (.*)$/, "Failed: $1"],
+    [/^跳过不支持的文件：(.*)$/, "Skipped unsupported files: $1"],
     [/^不支持的文件类型：(.*)。请使用 HTML、PNG、JPG 或 WEBP；Markdown 请先转换为 HTML。$/, "Unsupported file type: $1. Use HTML, PNG, JPG, or WEBP; convert Markdown to HTML first."],
     [/^文件数据格式无效：(.*)$/, "Invalid file data format: $1"],
     [/^未找到文件: (.*)$/, "File not found: $1"],
