@@ -1,8 +1,8 @@
 {
-  "name": "stitch-github-sync-v5",
+  "name": "github-stitch-sync",
   "private": true,
   "version": "1.0.0",
-  "description": "Prettier formatting tools for Stitch GitHub Sync v5",
+  "description": "Prettier formatting tools for GitHub Stitch Sync",
   "scripts": {
     "format": "prettier --write \"**/*.{js,json,html,css,md}\"",
     "format:check": "prettier --check \"**/*.{js,json,html,css,md}\""
