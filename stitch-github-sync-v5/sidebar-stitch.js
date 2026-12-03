@@ -614,7 +614,7 @@ async function uploadPendingFiles() {
   queueUploadInProgress = true;
   queueUploadBaseCompleted = 0;
   queueUploadTotal = uploadableItems.length;
-  updateUploadProgress(0, uploadableItems.length, "Uploading…");
+  updateUploadProgress(0, uploadableItems.length);
   try {
     const completedKeys = new Set();
     const batchSize = 2;
