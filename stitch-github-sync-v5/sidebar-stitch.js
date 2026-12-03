@@ -1,6 +1,27 @@
 /* Stitch API settings, project assets, upload queue, and sidebar controls. */
 let apiState = {};
 const SAVED_API_KEY_MASK = "••••••••••••";
+const MAX_UPLOAD_FILE_BYTES = 25 * 1024 * 1024;
+let queueUploadInProgress = false;
+
+function updateUploadProgress(completed, total, label = "") {
+  const progress = $("uploadProgress");
+  const text = $("uploadProgressText");
+  if (!progress || !text) return;
+  progress.max = Math.max(1, total || 1);
+  progress.value = Math.min(completed || 0, progress.max);
+  const percent = total ? Math.round((completed / total) * 100) : 0;
+  text.textContent = (label ? label + " · " : "") + percent + "% (" + (completed || 0) + "/" + (total || 0) + ")";
+  progress.hidden = !total;
+  text.hidden = !total;
+}
+
+browser.runtime.onMessage.addListener((message) => {
+  if (!message || message.action !== "API_UPLOAD_PROGRESS" || queueUploadInProgress) return undefined;
+  const payload = message.payload || {};
+  updateUploadProgress(payload.completed || 0, payload.total || 0, payload.fileName || "Uploading…");
+  return undefined;
+});
 
 $("apiKeyInput").addEventListener("focus", () => {
   if ($("apiKeyInput").value === SAVED_API_KEY_MASK) {
@@ -475,6 +496,11 @@ function renderPendingUploads() {
     name.className = "pending-upload-name";
     name.textContent = item.fileName;
     name.title = item.fileName;
+    const size = document.createElement("span");
+    size.className = "pending-upload-size";
+    size.textContent = item.size ? formatBytes(item.size) : "";
+    size.title = item.size > MAX_UPLOAD_FILE_BYTES ? "File exceeds the 25 MB upload limit" : "";
+    if (item.size > MAX_UPLOAD_FILE_BYTES) size.classList.add("is-too-large");
     const select = document.createElement("select");
     select.className = "pending-upload-type";
     for (const [value, label] of Object.entries(uploadTypeLabels)) {
@@ -491,7 +517,7 @@ function renderPendingUploads() {
     remove.className = "btn-small";
     remove.textContent = "Remove";
     remove.addEventListener("click", () => { pendingUploads.splice(index, 1); renderPendingUploads(); });
-    row.append(name, select, remove);
+    row.append(name, size, select, remove);
     root.append(row);
   });
 }
@@ -528,6 +554,9 @@ async function downloadPendingGithubFiles(items) {
   apiLog("Reading files from GitHub: " + githubItems.length + " files (2 at a time)…");
   const outcomes = await mapWithConcurrency(githubItems, 2, async (item) => {
     try {
+      if (item.size > MAX_UPLOAD_FILE_BYTES) {
+        throw new Error("File exceeds the extension's 25 MB per-file upload limit");
+      }
       const result = await browser.runtime.sendMessage({
         action: "GITHUB_GET_FILE",
         payload: { ...config, path: item.githubPath, sha: item.githubSha || "" },
@@ -565,18 +594,24 @@ async function uploadPendingFiles() {
 
   const supportedItems = pendingUploads.filter((item) => item.uploadType === "context" || item.uploadType === "screen");
   const unsupported = pendingUploads.filter((item) => item.uploadType === "unsupported");
+  const oversized = supportedItems.filter((item) => item.size > MAX_UPLOAD_FILE_BYTES);
+  oversized.forEach((item) => apiLog("Skipped oversized file (25 MB limit): " + item.fileName));
   if (unsupported.length) apiLog("Skipped unsupported files: " + unsupported.map((x) => x.fileName).join("、"));
   if (!supportedItems.length) return apiLog("No supported files to upload");
 
+  const uploadableItems = supportedItems.filter((item) => item.size <= MAX_UPLOAD_FILE_BYTES);
+  if (!uploadableItems.length) return apiLog("No supported files within the 25 MB upload limit");
   const button = $("uploadPendingBtn");
   button.disabled = true;
   const originalText = button.textContent;
   button.textContent = "Downloading and uploading…";
+  queueUploadInProgress = true;
+  updateUploadProgress(0, uploadableItems.length, "Uploading…");
   try {
     const completedKeys = new Set();
     const batchSize = 2;
-    for (let offset = 0; offset < supportedItems.length; offset += batchSize) {
-      const batch = supportedItems.slice(offset, offset + batchSize);
+    for (let offset = 0; offset < uploadableItems.length; offset += batchSize) {
+      const batch = uploadableItems.slice(offset, offset + batchSize);
       apiLog("Processing upload batch " + (Math.floor(offset / batchSize) + 1) + "…");
       const downloadResult = await downloadPendingGithubFiles(batch);
       const readyItems = downloadResult.items.filter((item) => item.arrayBuffer || item.source !== "github");
@@ -604,6 +639,7 @@ async function uploadPendingFiles() {
           if (item.status === "success" && item.clientId) completedKeys.add(item.clientId);
         }
       }
+      updateUploadProgress(Math.min(offset + batch.length, uploadableItems.length), uploadableItems.length, "Uploading…");
       // Each batch is released before downloading the next one to limit peak memory use.
     }
 
@@ -620,8 +656,10 @@ async function uploadPendingFiles() {
   } catch (error) {
     apiLog("Failed to process upload queue. Files not confirmed successful remain queued: " + (error.message || String(error)));
   } finally {
+    queueUploadInProgress = false;
     button.disabled = false;
     button.textContent = originalText;
+    updateUploadProgress(0, 0);
   }
 }
 
