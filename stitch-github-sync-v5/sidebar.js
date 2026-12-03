@@ -768,7 +768,7 @@ function renderPendingUploads() {
   if (!pendingUploads.length) {
     const empty = document.createElement("p");
     empty.className = "hint";
-    empty.textContent = "请从 GitHub 勾选文件后加入，或选择本地文件";
+    empty.textContent = "请从 GitHub 勾选文件后加入，或从 GitHub 勾选文件";
     root.append(empty);
     return;
   }
@@ -841,19 +841,6 @@ async function uploadPendingFiles() {
   }
 }
 
-$("apiFileInput").addEventListener("change", async () => {
-  try {
-    const selected = Array.from($("apiFileInput").files);
-    if (!selected.length) return;
-    const files = await Promise.all(selected.map(async (file) => ({
-      fileName: file.name, title: file.name, mimeType: file.type, arrayBuffer: await file.arrayBuffer(),
-    })));
-    addPendingFiles(files, "local");
-    $("apiFileInput").value = "";
-  } catch (error) {
-    apiLog("读取本地文件失败：" + (error.message || String(error)));
-  }
-});
 $("uploadPendingBtn").addEventListener("click", uploadPendingFiles);
 
 $("refreshScreensBtn").addEventListener("click", refreshProjectScreens);
