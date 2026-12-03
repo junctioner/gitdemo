@@ -1,4 +1,4 @@
-# Stitch GitHub Sync v5
+# GitHub Stitch Sync
 
 Firefox 扩展：整合原 `stitch-github-sync-v4` 与 `stitch-api-uploader`。
 
@@ -13,7 +13,7 @@ Firefox 扩展：整合原 `stitch-github-sync-v4` 与 `stitch-api-uploader`。
 
 1. 打开 `about:debugging#/runtime/this-firefox`。
 2. 选择“临时载入附加组件”，选择本目录的 `manifest.json`。
-3. 从 Firefox 侧边栏菜单选择 “Stitch GitHub Sync v5” 打开工作台。也可从工具栏扩展菜单中进入侧边栏。
+3. 从 Firefox 侧边栏菜单选择 “GitHub Stitch Sync” 打开工作台。也可从工具栏扩展菜单中进入侧边栏。
 4. 侧边栏可与 Stitch 标签页并排使用；左侧或右侧位置由 Firefox 浏览器的侧边栏位置设置决定。
 
 ## 侧边栏实现
