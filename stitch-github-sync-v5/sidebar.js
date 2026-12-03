@@ -1427,35 +1427,38 @@ async function uploadPendingFiles() {
   const originalText = button.textContent;
   button.textContent = "Downloading and uploading…";
   try {
-    // Fetch selected GitHub files only after the upload button is pressed.
-    const downloadResult = await downloadPendingGithubFiles(supportedItems);
-    const readyItems = downloadResult.items.filter((item) => item.arrayBuffer || item.source !== "github");
-    const downloadFailedKeys = new Set(downloadResult.failures.map((item) => item.key));
-    if (readyItems.length) apiLog("Downloaded " + readyItems.length + " file(s). Starting Stitch upload…");
-
     const completedKeys = new Set();
-    const contextItems = readyItems.filter((item) => item.uploadType === "context");
-    const screenItems = readyItems.filter((item) => item.uploadType === "screen");
+    const batchSize = 2;
+    for (let offset = 0; offset < supportedItems.length; offset += batchSize) {
+      const batch = supportedItems.slice(offset, offset + batchSize);
+      apiLog("Processing upload batch " + (Math.floor(offset / batchSize) + 1) + "…");
+      const downloadResult = await downloadPendingGithubFiles(batch);
+      const readyItems = downloadResult.items.filter((item) => item.arrayBuffer || item.source !== "github");
 
-    if (contextItems.length) {
-      const result = await uploadDesignContextFiles(contextItems.map((item) => ({
-        clientId: item.key,
-        fileName: item.fileName,
-        textContent: new TextDecoder("utf-8", { fatal: true }).decode(item.arrayBuffer),
-      })), "Upload queue");
-      for (const item of (result && result.results) || []) {
-        if (item.status === "success" && item.clientId) completedKeys.add(item.clientId);
-      }
-    }
+      const contextItems = readyItems.filter((item) => item.uploadType === "context");
+      const screenItems = readyItems.filter((item) => item.uploadType === "screen");
 
-    if (screenItems.length) {
-      const prepared = screenItems.map((item) =>
-        normalizeUploadFile(item.fileName, item.mimeType || "", item.arrayBuffer, item.title || item.fileName, item.key)
-      );
-      const result = await uploadPreparedFiles(prepared, "Upload queue");
-      for (const item of (result && result.results) || []) {
-        if (item.status === "success" && item.clientId) completedKeys.add(item.clientId);
+      if (contextItems.length) {
+        const result = await uploadDesignContextFiles(contextItems.map((item) => ({
+          clientId: item.key,
+          fileName: item.fileName,
+          textContent: new TextDecoder("utf-8", { fatal: true }).decode(item.arrayBuffer),
+        })), "Upload queue");
+        for (const item of (result && result.results) || []) {
+          if (item.status === "success" && item.clientId) completedKeys.add(item.clientId);
+        }
       }
+
+      if (screenItems.length) {
+        const prepared = screenItems.map((item) =>
+          normalizeUploadFile(item.fileName, item.mimeType || "", item.arrayBuffer, item.title || item.fileName, item.key)
+        );
+        const result = await uploadPreparedFiles(prepared, "Upload queue");
+        for (const item of (result && result.results) || []) {
+          if (item.status === "success" && item.clientId) completedKeys.add(item.clientId);
+        }
+      }
+      // Each batch is released before downloading the next one to limit peak memory use.
     }
 
     if (completedKeys.size) {
@@ -1464,12 +1467,12 @@ async function uploadPendingFiles() {
     }
     renderPendingUploads();
     if (pendingUploads.length) {
-      apiLog("Upload finished. " + pendingUploads.length + " file(s) remain in the queue. Failed downloads will be retried on the next upload");
+      apiLog("Upload finished. " + pendingUploads.length + " file(s) remain in the queue. Failed downloads or uploads can be retried");
     } else {
       apiLog("Upload queue is empty");
     }
   } catch (error) {
-    apiLog("Failed to download or upload queued files. Files remain in the queue: " + (error.message || String(error)));
+    apiLog("Failed to process upload queue. Files not confirmed successful remain queued: " + (error.message || String(error)));
   } finally {
     button.disabled = false;
     button.textContent = originalText;
