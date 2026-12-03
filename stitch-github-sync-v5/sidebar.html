@@ -125,147 +125,147 @@
       </div>
       <div>
         <h1>GitHub Stitch Sync</h1>
-        <p>项目资料与界面设计双向同步工作台</p>
+        <p>Two-way workspace for project files and UI designs</p>
       </div>
       
       <div class="header-config-menu">
-        <button type="button" id="headerConfigBtn" class="header-config-btn" aria-haspopup="true" aria-expanded="false" aria-controls="headerConfigDropdown">⚙ 配置</button>
+        <button type="button" id="headerConfigBtn" class="header-config-btn" aria-haspopup="true" aria-expanded="false" aria-controls="headerConfigDropdown">⚙ Settings</button>
         <div id="headerConfigDropdown" class="header-config-dropdown" role="menu" hidden>
           <div class="config-language-setting">
-            <label for="languageSelect" data-i18n="界面语言">界面语言</label>
-            <select id="languageSelect" aria-label="界面语言">
-              <option value="auto">跟随浏览器</option>
-              <option value="zh">简体中文</option>
+            <label for="languageSelect" data-i18n="Interface language">Interface language</label>
+            <select id="languageSelect" aria-label="Interface language">
+              <option value="auto">Follow browser</option>
+              <option value="zh">Simplified Chinese</option>
               <option value="en">English</option>
             </select>
           </div>
           <div class="config-menu-divider"></div>
-          <button type="button" class="header-config-item" data-config-target="githubConnectionArea" role="menuitem">GitHub 连接配置</button>
-          <button type="button" class="header-config-item" data-config-target="stitchConnectionArea" role="menuitem">Stitch 连接配置</button>
-          <button type="button" id="toggleExecutionLogItem" class="header-config-item" data-config-action="toggle-execution-log" role="menuitem">隐藏执行日志</button>
+          <button type="button" class="header-config-item" data-config-target="githubConnectionArea" role="menuitem">GitHub connection</button>
+          <button type="button" class="header-config-item" data-config-target="stitchConnectionArea" role="menuitem">Stitch connection</button>
+          <button type="button" id="toggleExecutionLogItem" class="header-config-item" data-config-action="toggle-execution-log" role="menuitem">Hide activity log</button>
         </div>
       </div>
     </header>
 
-    <div id="statusBar" class="status" role="status" aria-live="polite">等待操作…</div>
+    <div id="statusBar" class="status" role="status" aria-live="polite">Waiting for an action…</div>
 
     <div class="connection-panels">
-      <section id="githubConnectionArea" class="connection-area config-details" aria-label="GitHub 连接配置">
-        <div class="connection-panel-heading"><strong class="connection-panel-title">GitHub 连接配置</strong><button type="button" class="config-close-btn" data-close-config="githubConnectionArea" aria-label="关闭 GitHub 连接配置" title="关闭">×</button></div>
+      <section id="githubConnectionArea" class="connection-area config-details" aria-label="GitHub connection">
+        <div class="connection-panel-heading"><strong class="connection-panel-title">GitHub connection</strong><button type="button" class="config-close-btn" data-close-config="githubConnectionArea" aria-label="Close GitHub connection settings" title="Close">×</button></div>
         <div class="form-group">
-          <label for="ghOwner">Owner / 组织（输入后自动加载仓库）</label>
-          <input type="text" id="ghOwner" placeholder="GitHub 用户名或组织名" />
-          <small id="ownerStatus" class="field-status">Owner 变化时自动加载仓库列表</small>
+          <label for="ghOwner">Owner / Organization (loads repositories automatically)</label>
+          <input type="text" id="ghOwner" placeholder="GitHub username or organization" />
+          <small id="ownerStatus" class="field-status">Repository list loads when Owner changes</small>
         </div>
         <div class="form-group">
-          <label for="ghToken">Personal Access Token（可选；为空时只加载公开仓库）</label>
+          <label for="ghToken">Personal Access Token (optional; public repositories only if empty)</label>
           <input type="password" id="ghToken" autocomplete="off" placeholder="GitHub PAT" />
-          <small class="field-status">填写后可加载有权限访问的仓库</small>
+          <small class="field-status">Load repositories you have permission to access</small>
         </div>
         <div class="form-group">
-          <label for="ghRepo">仓库（Owner 加载后启用）</label>
+          <label for="ghRepo">Repository (available after loading Owner)</label>
           <div class="repo-picker">
-            <input type="text" id="ghRepo" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="repoOptions" placeholder="输入仓库名或关键字" disabled />
-            <button type="button" id="loadReposBtn" class="btn-small" disabled>加载仓库</button>
+            <input type="text" id="ghRepo" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="repoOptions" placeholder="Enter repository name or keyword" disabled />
+            <button type="button" id="loadReposBtn" class="btn-small" disabled>Load repositories</button>
             <div id="repoOptions" class="repo-options" role="listbox" hidden></div>
           </div>
-          <small id="repoStatus" class="field-status">请先验证 Owner</small>
+          <small id="repoStatus" class="field-status">Validate the Owner first</small>
         </div>
         <div class="form-group">
-          <label for="ghBranch">分支（选择仓库后自动加载）</label>
-          <input type="text" id="ghBranch" list="branchOptions" value="main" placeholder="选择或输入分支" disabled />
+          <label for="ghBranch">Branch (loads automatically after selecting a repository)</label>
+          <input type="text" id="ghBranch" list="branchOptions" value="main" placeholder="Select or enter a branch" disabled />
           <datalist id="branchOptions"></datalist>
-          <small id="branchStatus" class="field-status">请先验证仓库</small>
+          <small id="branchStatus" class="field-status">Validate the repository first</small>
         </div>
-        <button id="saveConfigBtn" class="btn-primary full" type="button">保存 GitHub 配置</button>
+        <button id="saveConfigBtn" class="btn-primary full" type="button">Save GitHub settings</button>
       </section>
 
-      <section id="stitchConnectionArea" class="connection-area config-details" aria-label="Stitch 连接配置">
-        <div class="connection-panel-heading"><strong class="connection-panel-title">Stitch 连接配置</strong><button type="button" class="config-close-btn" data-close-config="stitchConnectionArea" aria-label="关闭 Stitch 连接配置" title="关闭">×</button></div>
-        <div id="authStatus" class="hint">正在读取 API 配置…</div>
+      <section id="stitchConnectionArea" class="connection-area config-details" aria-label="Stitch connection">
+        <div class="connection-panel-heading"><strong class="connection-panel-title">Stitch connection</strong><button type="button" class="config-close-btn" data-close-config="stitchConnectionArea" aria-label="Close Stitch connection settings" title="Close">×</button></div>
+        <div id="authStatus" class="hint">Reading API settings…</div>
         <div class="form-group">
           <label for="apiKeyInput">Stitch API Key</label>
-          <input type="password" id="apiKeyInput" autocomplete="off" placeholder="输入 Google Stitch API Key" />
+          <input type="password" id="apiKeyInput" autocomplete="off" placeholder="Enter Google Stitch API Key" />
         </div>
         <div class="form-group">
           <label for="projectIdInput">Stitch Project ID</label>
-          <input type="text" id="projectIdInput" autocomplete="off" placeholder="可从 Stitch 项目页自动获取，也可手动输入" />
+          <input type="text" id="projectIdInput" autocomplete="off" placeholder="Auto-detect from a Stitch project page or enter manually" />
         </div>
-        <button id="saveApiBtn" class="btn-primary full" type="button">保存 Stitch 配置</button>
+        <button id="saveApiBtn" class="btn-primary full" type="button">Save Stitch settings</button>
       </section>
     </div>
 
-    <nav class="tabbar" role="tablist" aria-label="同步方向">
+    <nav class="tabbar" role="tablist" aria-label="Sync direction">
       <button type="button" id="tabA" class="tab-btn" role="tab" aria-selected="true" aria-controls="viewA" tabindex="0">GitHub → Stitch</button>
       <button type="button" id="tabB" class="tab-btn" role="tab" aria-selected="false" aria-controls="viewB" tabindex="-1">Stitch → GitHub</button>
     </nav>
 
     <section id="viewA" class="tab-panel" role="tabpanel" aria-labelledby="tabA">
       <div class="panel-heading">
-        <h2>GitHub 文件导入 Stitch</h2>
-        <button id="loadFilesBtn" class="btn-small" type="button">刷新文件</button>
+        <h2>Import GitHub files to Stitch</h2>
+        <button id="loadFilesBtn" class="btn-small" type="button">Refresh files</button>
       </div>
       <div class="section-card">
-        <div class="section-title">1. GitHub 仓库文件</div>
-        <p class="hint">选择仓库中的资料，加入待上传清单；支持 Markdown、文本、JSON、HTML 和图片。</p>
-        <div id="fileList" class="file-list"><p class="hint">请先配置 GitHub 并刷新文件列表</p></div>
+        <div class="section-title">1. GitHub repository files</div>
+        <p class="hint">Select repository files to add to the upload queue. Markdown, text, JSON, HTML, and images are supported.</p>
+        <div id="fileList" class="file-list"><p class="hint">Configure GitHub and refresh the file list first</p></div>
 
       </div>
 <div class="section-card">
         <div class="section-header">
-          <div class="section-title">2. 待上传文件</div>
-          <span id="pendingUploadCount" class="hint">0 个文件</span>
+          <div class="section-title">2. Files queued for upload</div>
+          <span id="pendingUploadCount" class="hint">0 files</span>
         </div>
-        <div id="pendingUploadList" class="pending-upload-list"><p class="hint">勾选 GitHub 文件后，会自动加入列表</p></div>
-        <button id="uploadPendingBtn" class="btn-primary full" type="button">上传所选文件到 Stitch</button>
+        <div id="pendingUploadList" class="pending-upload-list"><p class="hint">Selected GitHub files are added to this list</p></div>
+        <button id="uploadPendingBtn" class="btn-primary full" type="button">Upload selected files to Stitch</button>
       </div>
       <div class="section-card">
         <div class="screens-toolbar">
-          <strong>设计参考资料（画布文本节点）</strong>
-          <span id="referenceDocsCount" class="hint">尚未加载</span>
+          <strong>Design reference materials (canvas text nodes)</strong>
+          <span id="referenceDocsCount" class="hint">Not loaded</span>
         </div>
-        <div id="referenceDocsList" class="reference-docs-list"><p class="hint">导入后会显示在这里</p></div>
+        <div id="referenceDocsList" class="reference-docs-list"><p class="hint">Imported materials will appear here</p></div>
       </div>
-      <p class="footer-note">Markdown、TXT、JSON 等资料作为设计上下文导入；HTML 与图片作为 Screen 上传。文件类型会按扩展名自动识别，也可以在待上传列表中逐项调整。</p>
+      <p class="footer-note">Markdown, TXT, and JSON files are imported as design context; HTML and images are uploaded as Screens. File types are detected by extension and can be changed individually in the upload queue.</p>
     </section>
 
     <section id="viewB" class="tab-panel" role="tabpanel" aria-labelledby="tabB" hidden>
       <div class="panel-heading">
-        <h2>Stitch 产物导出 GitHub</h2>
+        <h2>Export Stitch assets to GitHub</h2>
       </div>
       <div class="section-card">
         <div class="section-header">
-          <div class="section-title">1. Stitch 项目可导出产物</div>
-          <button id="refreshProjectExportBtn" class="btn-small" type="button">加载列表</button>
+          <div class="section-title">1. Exportable Stitch project assets</div>
+          <button id="refreshProjectExportBtn" class="btn-small" type="button">Load list</button>
         </div>
-        <div id="exportItemsStatus" class="hint">尚未加载项目产物，点击“加载列表”读取</div>
+        <div id="exportItemsStatus" class="hint">Project assets have not been loaded. Click “Load list” to retrieve them</div>
         <div class="form-row export-selection-toolbar">
-          <label class="export-select-all-label" for="selectAllExportCheckbox"><input id="selectAllExportCheckbox" type="checkbox" /> 全选</label>
-          <span id="exportItemsCount" class="hint">0 项</span>
+          <label class="export-select-all-label" for="selectAllExportCheckbox"><input id="selectAllExportCheckbox" type="checkbox" /> Select all</label>
+          <span id="exportItemsCount" class="hint">0 items</span>
         </div>
-        <div id="exportItemsList" class="file-list"><p class="hint">请刷新 Stitch 项目产物列表</p></div>
-        <small class="hint">Screens 可分别导出 HTML 和截图；设计参考资料按文本文件导出。</small>
+        <div id="exportItemsList" class="file-list"><p class="hint">Refresh the Stitch project asset list</p></div>
+        <small class="hint">Screen HTML and screenshots can be exported separately; design references are exported as text files.</small>
       </div>
       <div class="section-card">
-        <div class="section-title">2. GitHub 保存位置</div>
-        <label for="exportPath">目标目录</label>
-        <input type="text" id="exportPath" placeholder="例如 designs/stitch-export" />
-        <small class="hint">所选产物会按类型生成文件名并保存到此目录；留空时使用 stitch-exports。</small>
+        <div class="section-title">2. GitHub destination</div>
+        <label for="exportPath">Destination folder</label>
+        <input type="text" id="exportPath" placeholder="e.g. designs/stitch-export" />
+        <small class="hint">Selected assets are named by type and saved here. Defaults to stitch-exports if left empty.</small>
       </div>
-      <button id="exportToGithubBtn" class="btn-primary full" type="button">导出所选产物到 GitHub</button>
+      <button id="exportToGithubBtn" class="btn-primary full" type="button">Export selected assets to GitHub</button>
     </section>
 
-    <section id="executionLogSection" class="section-card" aria-label="执行日志">
+    <section id="executionLogSection" class="section-card" aria-label="Activity log">
       <div class="section-header">
-        <strong>执行日志</strong>
-        <span class="hint">同步操作记录</span>
+        <strong>Activity log</strong>
+        <span class="hint">Sync activity</span>
       </div>
-      <div id="apiLog" class="log">等待操作…</div>
+      <div id="apiLog" class="log">Waiting for an action…</div>
     </section>
 
     <!-- Screens 列表按当前界面要求不展示；保留隐藏节点以兼容现有脚本。 -->
     <div hidden>
-      <button id="refreshScreensBtn" type="button">刷新列表</button>
+      <button id="refreshScreensBtn" type="button">Refresh list</button>
       <div id="screensStatus"></div>
       <div id="screensList"></div>
     </div>
