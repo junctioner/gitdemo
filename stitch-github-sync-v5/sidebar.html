@@ -24,6 +24,12 @@
     .header-config-dropdown[hidden]{display:none}
     .header-config-item{display:block;width:100%;padding:9px 10px;border:0;border-radius:6px;background:#fff;color:var(--ink);text-align:left;font-size:11px;cursor:pointer}
     .header-config-item:hover{background:var(--blue-soft);color:var(--blue)}
+    .header-config-dropdown{width:210px}
+    .config-language-setting{padding:8px 9px 7px}
+    .config-language-setting label{display:block;margin:0 0 5px;font-size:10px;color:var(--muted)}
+    .config-language-setting select{height:30px;font-size:11px}
+    .config-menu-divider{height:1px;background:var(--line);margin:4px 3px}
+
     .connection-configs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch;margin:0 0 10px}
     .connection-config-block{min-width:0}
     .connection-entry-card{user-select:none;-webkit-user-select:none;cursor:pointer;min-width:0;min-height:76px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:#fff;border:1px solid #e4e9f0;border-radius:13px;box-shadow:0 7px 24px #243b5b0a}
@@ -126,6 +132,15 @@
       <div class="header-config-menu">
         <button type="button" id="headerConfigBtn" class="header-config-btn" aria-haspopup="true" aria-expanded="false" aria-controls="headerConfigDropdown">⚙ 配置</button>
         <div id="headerConfigDropdown" class="header-config-dropdown" role="menu" hidden>
+          <div class="config-language-setting">
+            <label for="languageSelect" data-i18n="界面语言">界面语言</label>
+            <select id="languageSelect" aria-label="界面语言">
+              <option value="auto">跟随浏览器</option>
+              <option value="zh">简体中文</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div class="config-menu-divider"></div>
           <button type="button" class="header-config-item" data-config-target="githubConnectionArea" role="menuitem">GitHub 连接配置</button>
           <button type="button" class="header-config-item" data-config-target="stitchConnectionArea" role="menuitem">Stitch 连接配置</button>
           <button type="button" id="toggleExecutionLogItem" class="header-config-item" data-config-action="toggle-execution-log" role="menuitem">隐藏执行日志</button>
