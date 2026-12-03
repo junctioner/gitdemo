@@ -468,7 +468,12 @@ async function exportSelectedProjectItems() {
 }
 
 $("exportToGithubBtn").addEventListener("click", exportSelectedProjectItems);
-$("refreshProjectExportBtn").addEventListener("click", refreshProjectScreens);
+let exportListRequested = false;
+$("refreshProjectExportBtn").addEventListener("click", () => {
+  exportListRequested = true;
+  $("refreshProjectExportBtn").textContent = "刷新列表";
+  refreshProjectScreens();
+});
 $("selectAllExportBtn").addEventListener("click", () => {
   projectExportItems.forEach((item) => { item.selected = true; });
   renderExportItems();
@@ -754,7 +759,7 @@ async function refreshProjectScreens() {
     apiLog("读取 Stitch 项目产物失败：" + (error.message || String(error)));
   } finally {
     button.disabled = false;
-    button.textContent = "刷新列表";
+    button.textContent = exportListRequested ? "刷新列表" : "加载列表";
   }
 }
 
@@ -1036,9 +1041,6 @@ $("uploadPendingBtn").addEventListener("click", uploadPendingFiles);
 $("refreshScreensBtn").addEventListener("click", refreshProjectScreens);
 document.addEventListener("DOMContentLoaded", async () => {
   await refreshApiState();
-  if (apiState.hasApiKey && apiState.projectId) {
-    await refreshProjectScreens();
-  }
 });
 
 /* Sidebar tab and connection-settings interactions. */
