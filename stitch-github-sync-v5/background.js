@@ -1,4 +1,4 @@
-/* Stitch GitHub Sync v5 background service
+/* GitHub Stitch Sync background service
  * Uses Stitch MCP tools for design-context imports and project queries, plus BatchCreateScreens for direct screen uploads.
  * No session-cookie scraping or guessed GraphQL mutations are used.
  */
@@ -424,7 +424,7 @@ async function callStitchMcpTool(apiKey, toolName, args) {
     params: {
       protocolVersion: "2025-03-26",
       capabilities: {},
-      clientInfo: { name: "stitch-github-sync-v5", version: "2.3.0" },
+      clientInfo: { name: "github-stitch-sync", version: "2.3.0" },
     },
   });
   const sessionId = initialized._sessionId || "";
@@ -502,7 +502,7 @@ async function listProjectScreens({ projectId }) {
       params: {
         protocolVersion: "2025-03-26",
         capabilities: {},
-        clientInfo: { name: "stitch-github-sync-v5", version: "2.3.0" },
+        clientInfo: { name: "github-stitch-sync", version: "2.3.0" },
       },
     });
     const sessionId = initialized._sessionId || "";
