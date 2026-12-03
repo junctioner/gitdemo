@@ -219,7 +219,7 @@ async function getFileContent({ token, owner, repo, path, sha, branch = "main" }
   }
 }
 
-async function pushFileToRepo({ token, owner, repo, path, content, message, branch = "main" }) {
+async function pushFileToRepo({ token, owner, repo, path, content, base64Content, message, branch = "main" }) {
   try {
     const encodedPath = path.split("/").map(encodeURIComponent).join("/");
     const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
@@ -229,11 +229,15 @@ async function pushFileToRepo({ token, owner, repo, path, content, message, bran
     });
     if (check.ok) sha = (await check.json()).sha;
     else if (check.status !== 404) throw new Error(`检查目标文件失败: HTTP ${check.status}`);
-    const bytes = new TextEncoder().encode(content);
-    let binary = "";
-    for (let i = 0; i < bytes.length; i += 0x8000)
-      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    const body = { message: message || `Sync from Stitch: ${path}`, content: btoa(binary), branch };
+    let encodedContent = base64Content;
+    if (!encodedContent) {
+      const bytes = new TextEncoder().encode(content || "");
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 0x8000)
+        binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      encodedContent = btoa(binary);
+    }
+    const body = { message: message || `Sync from Stitch: ${path}`, content: encodedContent, branch };
     if (sha) body.sha = sha;
     await githubRequest(url, token, {
       method: "PUT",
