@@ -118,7 +118,11 @@ async function exportSelectedProjectItems() {
       try {
         let base64Content;
         if (item.kind === "text") {
-          base64Content = bytesToBase64(new TextEncoder().encode(item.content || "").buffer);
+          const textBytes = new TextEncoder().encode(item.content || "");
+          if (textBytes.byteLength > 25 * 1024 * 1024) {
+            throw new Error("File exceeds the extension's 25 MB per-file export limit");
+          }
+          base64Content = bytesToBase64(textBytes.buffer);
         } else {
           const buffer = await fetchExportAsset(item.url);
           base64Content = bytesToBase64(buffer);
