@@ -8,9 +8,13 @@ async function getAuthConfig() {
 
 function safeError(err) {
   return String(err && err.message ? err.message : err)
-    .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_API_KEY]")
-    .replace(/(Bearer|SAPISIDHASH)\\s+[^\\s"'<>]+/gi, "$1 [REDACTED]")
-    .replace(/([?&](?:key|api_key|token)=)[^&\\s]+/gi, "$1[REDACTED]")
+    // Authorization headers and common Google/GitHub credential formats.
+    .replace(/(Bearer|SAPISIDHASH)\s+[^\s"'<>]+/gi, "$1 [REDACTED]")
+    .replace(/((?:X-Goog-Api-Key|api[_-]?key|access[_-]?token|authorization)\s*[:=]\s*)[^\s"'&,<>]+/gi, "$1[REDACTED]")
+    .replace(/\bgithub_pat_[A-Za-z0-9_]{20,}\b/g, "[REDACTED_GITHUB_TOKEN]")
+    .replace(/\bgh[pousr]_[A-Za-z0-9]{20,}\b/gi, "[REDACTED_GITHUB_TOKEN]")
+    .replace(/\bAIza[0-9A-Za-z_-]{20,}\b/g, "[REDACTED_GOOGLE_API_KEY]")
+    .replace(/([?&](?:key|api_key|token|access_token)=)[^&\s"'<>]+/gi, "$1[REDACTED]")
     .slice(0, 300);
 }
 
@@ -411,18 +415,22 @@ async function uploadOneStitchFile(file, projectId, apiKey) {
     throw new Error("Invalid file data format: " + file.fileName);
   }
 
+  const maxFileBytes = 25 * 1024 * 1024;
+  if (file.arrayBuffer.byteLength > maxFileBytes) {
+    throw new Error("File exceeds the extension's 25 MB per-file upload limit: " + file.fileName);
+  }
+
+  // Validate size before Base64 conversion to avoid unnecessary large memory allocations.
+  const fileContentBase64 = bytesToBase64(file.arrayBuffer);
   const screen = {
     screenType: type.screenType,
     isCreatedByClient: true,
     title: file.title || file.fileName,
     [type.field]: {
-      fileContentBase64: bytesToBase64(file.arrayBuffer),
+      fileContentBase64,
       mimeType: type.mimeType,
     },
   };
-  if (file.arrayBuffer.byteLength > 25 * 1024 * 1024) {
-    throw new Error("File exceeds the extension's 25 MB per-file upload limit: " + file.fileName);
-  }
   const response = await fetchWithTimeout(
     "https://stitch.googleapis.com/v1/projects/" +
       encodeURIComponent(projectId) +
@@ -640,7 +648,7 @@ async function listProjectScreens({ projectId }) {
         .filter((item) => item && (item.type === "TEXT_INSTANCE" || item.textContent))
         .map((item) => {
           const content = item.textContent || "";
-          const heading = content.match(/^#\\s+(.+)$/m);
+          const heading = content.match(/^#\s+(.+)$/m);
           return {
             id: item.id || "",
             title: item.label || (heading && heading[1]) || "Design reference materials",
