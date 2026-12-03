@@ -36,7 +36,7 @@
     .connection-area{display:none;min-width:0;margin:0 0 10px}
     .connection-area.open{display:block}
     .config-details{background:#fff;border:1px solid #e4e9f0;border-radius:13px;padding:16px;margin:0 0 10px;box-shadow:0 7px 24px #243b5b0a}
-    .connection-panel-title{display:block;margin:0 0 10px;font-size:13px;font-weight:750}
+    .connection-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}\n    .connection-panel-title{display:block;margin:0;font-size:13px;font-weight:750}\n    .config-close-btn{width:26px;height:26px;flex:none;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:6px;background:#fff;color:#64748b;font-size:18px;line-height:1;cursor:pointer}\n    .config-close-btn:hover{background:#f1f5f9;color:#1e293b;border-color:#cbd5e1}
     @media(max-width:700px){.connection-configs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.connection-entry-card{gap:5px;padding:9px 7px;min-height:64px}.connection-entry-info{gap:5px}.connection-entry-icon{width:28px;height:28px;font-size:15px}.connection-entry-copy strong{font-size:10px}.connection-entry-status{font-size:9px}.connection-open-btn{padding:6px 5px;font-size:9px}}
     .form-group{margin:8px 0}
     label{display:block;font-size:11px;color:#536176;margin:7px 0 4px}
@@ -156,7 +156,7 @@
 
     <div class="connection-panels">
       <section id="githubConnectionArea" class="connection-area config-details" aria-label="GitHub 连接配置">
-        <strong class="connection-panel-title">GitHub 连接配置</strong>
+        <div class="connection-panel-heading"><strong class="connection-panel-title">GitHub 连接配置</strong><button type="button" class="config-close-btn" data-close-config="githubConnectionArea" aria-label="关闭 GitHub 连接配置" title="关闭">×</button></div>
         <div class="form-group">
           <label for="ghOwner">Owner / 组织（输入后自动加载仓库）</label>
           <input type="text" id="ghOwner" placeholder="GitHub 用户名或组织名" />
@@ -186,7 +186,7 @@
       </section>
 
       <section id="stitchConnectionArea" class="connection-area config-details" aria-label="Stitch 连接配置">
-        <strong class="connection-panel-title">Stitch 连接配置</strong>
+        <div class="connection-panel-heading"><strong class="connection-panel-title">Stitch 连接配置</strong><button type="button" class="config-close-btn" data-close-config="stitchConnectionArea" aria-label="关闭 Stitch 连接配置" title="关闭">×</button></div>
         <div id="authStatus" class="hint">正在读取 API 配置…</div>
         <div class="form-group">
           <label for="apiKeyInput">Stitch API Key</label>
