@@ -190,67 +190,79 @@ function translateUiText(value) {
   for (const [pattern, replacement] of patterns) if (pattern.test(value)) return value.replace(pattern, replacement);
   return value;
 }
+const originalTextNodes = new WeakMap();
+const originalAttributes = new WeakMap();
+Object.assign(I18N, {
+  "✓ Owner 有效：":"✓ Valid Owner: ",
+  "✓ 已选择：":"✓ Selected: ",
+  "已加载 ":"Loaded ",
+  " 个 Screens":" Screens",
+  "Screen 截图":"Screen screenshot",
+  "项目中暂未查询到设计参考文本节点":"No design reference text nodes found in the project",
+  "未找到文件: ":"File not found: ",
+  "文件为空或超过 GitHub Blob API 限制: ":"File is empty or exceeds the GitHub Blob API limit: ",
+  "检查目标文件失败: HTTP ":"Failed to check target file: HTTP ",
+  "文件数据格式无效：":"Invalid file data format: ",
+  "不支持的文件类型：":"Unsupported file type: ",
+  "Stitch MCP 返回了无法识别的数据：":"Unrecognized data returned by Stitch MCP: ",
+  "调用失败":"call failed",
+  "请先填写 Owner":"Enter an Owner first",
+  "请填写 Owner 和仓库名称":"Enter Owner and repository name",
+  "仓库不属于当前 Owner":"Repository does not belong to this Owner",
+  "请先填写并保存 Stitch API Key":"Enter and save the Stitch API Key first",
+  "请先填写 Stitch Project ID":"Enter the Stitch Project ID first",
+  "没有可导入的资料":"No materials to import",
+  "设计上下文仅支持 Markdown、TXT、JSON 资料":"Design context supports Markdown, TXT, and JSON only",
+  "文件内容为空":"File content is empty",
+  "没有可上传的文件":"No files to upload"
+});
+function translateTextNode(node) {
+  if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+  const original = originalTextNodes.get(node);
+  const translated = translateUiText(original);
+  if (node.nodeValue !== translated) node.nodeValue = translated;
+}
+function translateAttribute(el, attr) {
+  let values = originalAttributes.get(el);
+  if (!values) { values = {}; originalAttributes.set(el, values); }
+  if (!(attr in values)) values[attr] = el.getAttribute(attr);
+  const translated = translateUiText(values[attr]);
+  if (el.getAttribute(attr) !== translated) el.setAttribute(attr, translated);
+}
+function translateNodeTree(root) {
+  if (root.nodeType === Node.TEXT_NODE) {
+    translateTextNode(root);
+    return;
+  }
+  if (root.nodeType !== Node.ELEMENT_NODE) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) translateTextNode(walker.currentNode);
+  ["placeholder","title","aria-label"].forEach(attr => {
+    if (root.hasAttribute(attr)) translateAttribute(root, attr);
+  });
+}
 function applyUiLanguage() {
   document.documentElement.lang = currentUiLanguage === "zh" ? "zh-CN" : "en";
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode()) {
-    const node = walker.currentNode;
-    const translated = translateUiText(node.nodeValue);
-    if (translated !== node.nodeValue) node.nodeValue = translated;
-  }
-  document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el => {
-    ["placeholder","title","aria-label"].forEach(attr => {
-      const value = el.getAttribute(attr);
-      if (value) {
-        const translated = translateUiText(value);
-        if (translated !== value) el.setAttribute(attr, translated);
-      }
-    });
-  });
+  translateNodeTree(document.body);
   const select = document.getElementById("languageSelect");
   if (select) select.value = selectedUiLanguage;
 }
 function initializeUiLanguage() {
   try { selectedUiLanguage = localStorage.getItem("uiLanguage") || "auto"; } catch (_) {}
-  currentUiLanguage = selectedUiLanguage === "auto"
-    ? ((navigator.languages?.[0] || navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en")
-    : selectedUiLanguage;
+  const getBrowserLanguage = () =>
+    ((navigator.languages?.[0] || navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en");
+  currentUiLanguage = selectedUiLanguage === "auto" ? getBrowserLanguage() : selectedUiLanguage;
   applyUiLanguage();
   const select = document.getElementById("languageSelect");
   if (select) select.addEventListener("change", () => {
     selectedUiLanguage = select.value;
-    currentUiLanguage = selectedUiLanguage === "auto"
-      ? ((navigator.languages?.[0] || navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en")
-      : selectedUiLanguage;
+    currentUiLanguage = selectedUiLanguage === "auto" ? getBrowserLanguage() : selectedUiLanguage;
     try { localStorage.setItem("uiLanguage", selectedUiLanguage); } catch (_) {}
     applyUiLanguage();
   });
   const observer = new MutationObserver(records => records.forEach(record => {
-    if (record.type === "characterData") {
-      const translated = translateUiText(record.target.nodeValue);
-      if (translated !== record.target.nodeValue) record.target.nodeValue = translated;
-    } else record.addedNodes.forEach(node => {
-      if (node.nodeType === Node.TEXT_NODE) {
-        const translated = translateUiText(node.nodeValue);
-        if (translated !== node.nodeValue) node.nodeValue = translated;
-      } else if (node.nodeType === Node.ELEMENT_NODE) {
-        const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-        while (walker.nextNode()) {
-          const textNode = walker.currentNode;
-          const translated = translateUiText(textNode.nodeValue);
-          if (translated !== textNode.nodeValue) textNode.nodeValue = translated;
-        }
-        if (node.matches?.("[placeholder],[title],[aria-label]")) {
-          ["placeholder","title","aria-label"].forEach(attr => {
-            const value = node.getAttribute(attr);
-            if (value) {
-              const translated = translateUiText(value);
-              if (translated !== value) node.setAttribute(attr, translated);
-            }
-          });
-        }
-      }
-    });
+    if (record.type === "characterData") translateTextNode(record.target);
+    else record.addedNodes.forEach(translateNodeTree);
   }));
   observer.observe(document.body, {subtree:true,childList:true,characterData:true});
 }
