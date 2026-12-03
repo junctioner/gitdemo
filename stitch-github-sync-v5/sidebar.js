@@ -177,6 +177,23 @@ function translateUiText(value) {
   if (currentUiLanguage !== "en" || !value) return value;
   if (Object.prototype.hasOwnProperty.call(I18N, value)) return I18N[value];
   const patterns = [
+    [/^不支持的文件类型：(.*)。请使用 HTML、PNG、JPG 或 WEBP；Markdown 请先转换为 HTML。$/, "Unsupported file type: $1. Use HTML, PNG, JPG, or WEBP; convert Markdown to HTML first."],
+    [/^文件数据格式无效：(.*)$/, "Invalid file data format: $1"],
+    [/^未找到文件: (.*)$/, "File not found: $1"],
+    [/^文件为空或超过 GitHub Blob API 限制: (.*)$/, "File is empty or exceeds the GitHub Blob API limit: $1"],
+    [/^检查目标文件失败: HTTP (\d+)$/, "Failed to check target file: HTTP $1"],
+    [/^Stitch MCP 返回了无法识别的数据：(.*)$/, "Unrecognized data returned by Stitch MCP: $1"],
+    [/^Stitch (.+) 调用失败$/, "Stitch $1 call failed"],
+    [/^读取失败：(.*)$/, "Read failed: $1"],
+    [/^读取 Stitch 项目产物失败：(.*)$/, "Failed to read Stitch project assets: $1"],
+    [/^导出失败：(.*)$/, "Export failed: $1"],
+    [/^下载产物失败：HTTP (\d+)$/, "Failed to download asset: HTTP $1"],
+    [/^下载或上传待处理文件失败，文件仍保留在列表中：(.*)$/, "Failed to download or upload queued files. Files remain in the queue: $1"],
+    [/^已从待上传列表移除：(.*)$/, "Removed from upload queue: $1"],
+    [/^已加入待上传列表（尚未下载）：(.*)$/, "Added to upload queue (not downloaded yet): $1"],
+    [/^开始上传 (\d+) 个文件到「随手记 App」…$/, "Starting upload of $1 files to Stitch…"],
+    [/^开始将 (\d+) 份资料作为设计上下文导入项目…$/, "Starting import of $1 files as design context…"],
+    [/^开始从 GitHub 批量读取 (\d+) 个文件…$/, "Reading $1 files from GitHub…"],
     [/^已加载 (\d+) 个文件$/, "$1 files loaded"],
     [/^(\d+) 个文件$/, "$1 files"],
     [/^(\d+) 项$/, "$1 items"],
