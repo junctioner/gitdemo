@@ -515,10 +515,21 @@ async function exportSelectedProjectItems() {
 
 $("exportToGithubBtn").addEventListener("click", exportSelectedProjectItems);
 let exportListRequested = false;
-$("refreshProjectExportBtn").addEventListener("click", () => {
+$("refreshProjectExportBtn").addEventListener("click", async () => {
+  // 点击刷新时再检查当前活动标签页；仅当输入框和已保存配置均为空时才自动提取。
+  const projectId = await resolveProjectId();
+  if (!projectId) {
+    const message =
+      "当前页面不是 Stitch 项目页面，请打开 Stitch 项目页面，或手动输入 Project ID";
+    if ($("authStatus")) $("authStatus").textContent = message;
+    $("screensStatus").textContent = message;
+    $("exportItemsStatus").textContent = message;
+    return;
+  }
+
   exportListRequested = true;
   $("refreshProjectExportBtn").textContent = "刷新列表";
-  refreshProjectScreens();
+  await refreshProjectScreens();
 });
 $("selectAllExportCheckbox").addEventListener("change", () => {
   const shouldSelectAll = $("selectAllExportCheckbox").checked;
