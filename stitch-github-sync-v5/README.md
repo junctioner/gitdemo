@@ -49,7 +49,7 @@ Firefox 扩展：在 GitHub 与 Google Stitch 之间同步项目资料和设计�
 ## 权限说明
 
 - `storage`：保存 GitHub 与 Stitch 配置。
-- `activeTab`、`scripting`、`tabs)：与当前 Stitch 标签页交互。
+- `activeTab`、`scripting`、`tabs`：与当前 Stitch 标签页交互。
 - `downloads`：将内容保存到本地。
 - `host_permissions`：访问 GitHub API、Stitch 与 Google API 域名。
 
