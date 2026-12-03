@@ -2,7 +2,6 @@
 let selectedUiLanguage = "auto";
 let currentUiLanguage = (navigator.languages?.[0] || navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
 const I18N = {
-  " ": " 下的全部产物",
   " · Project ID detected from the current Stitch page": " · 已从当前 Stitch 页面获取 Project ID",
   " · Project ID not configured": " · 尚未配置 Project ID",
   " · Project ID saved": " · Project ID 已保存",
@@ -199,7 +198,6 @@ const I18N = {
   "View preview image": "查看预览图",
   "Waiting for an action…": "等待操作…",
   "Waiting to load repository list": "等待加载仓库列表",
-  "简体中文": "简体中文"
 };
 function translateUiText(value) {
   if (currentUiLanguage !== "zh" || !value) return value;
@@ -213,32 +211,35 @@ function translateUiText(value) {
     [/^Success: (.*)$/, "成功 $1"],
     [/^Failed: (.*)$/, "失败 $1"],
     [/^Skipped unsupported files: (.*)$/, "跳过不支持的文件：$1"],
-    [/^Unsupported file type: (.*)\\. Use HTML, PNG, JPG, or WEBP; convert Markdown to HTML first\\.$/, "不支持的文件类型：$1。请使用 HTML、PNG、JPG 或 WEBP；Markdown 请先转换为 HTML。"],
+    [/^Unsupported file type: (.*)\. Use HTML, PNG, JPG, or WEBP; convert Markdown to HTML first\.$/, "不支持的文件类型：$1。请使用 HTML、PNG、JPG 或 WEBP；Markdown 请先转换为 HTML。"],
     [/^Invalid file data format: (.*)$/, "文件数据格式无效：$1"],
     [/^File not found: (.*)$/, "未找到文件: $1"],
     [/^File is empty or exceeds the GitHub Blob API limit: (.*)$/, "文件为空或超过 GitHub Blob API 限制: $1"],
-    [/^Failed to check target file: HTTP (\\d+)$/, "检查目标文件失败: HTTP $1"],
+    [/^Failed to check target file: HTTP (\d+)$/, "检查目标文件失败: HTTP $1"],
     [/^Unrecognized data returned by Stitch MCP: (.*)$/, "Stitch MCP 返回了无法识别的数据：$1"],
     [/^Stitch (.+) call failed$/, "Stitch $1 调用失败"],
     [/^Read failed: (.*)$/, "读取失败：$1"],
     [/^Failed to read Stitch project assets: (.*)$/, "读取 Stitch 项目产物失败：$1"],
     [/^Export failed: (.*)$/, "导出失败：$1"],
-    [/^Failed to download asset: HTTP (\\d+)$/, "下载产物失败：HTTP $1"],
-    [/^Failed to download or upload queued files\\. Files remain in the queue: (.*)$/, "下载或上传待处理文件失败，文件仍保留在列表中：$1"],
+    [/^Failed to download asset: HTTP (\d+)$/, "下载产物失败：HTTP $1"],
+    [/^Failed to download or upload queued files\. Files remain in the queue: (.*)$/, "下载或上传待处理文件失败，文件仍保留在列表中：$1"],
     [/^Removed from upload queue: (.*)$/, "已从待上传列表移除：$1"],
-    [/^Added to upload queue \\(not downloaded yet\\): (.*)$/, "已加入待上传列表（尚未下载）：$1"],
-    [/^Starting upload of (\\d+) files to Stitch…$/, "开始上传 $1 个文件到 Stitch…"],
-    [/^Starting import of (\\d+) files as design context…$/, "开始将 $1 份资料作为设计上下文导入项目…"],
-    [/^Reading (\\d+) files from GitHub…$/, "开始从 GitHub 批量读取 $1 个文件…"],
-    [/^(\\d+) files loaded$/, "已加载 $1 个文件"],
-    [/^(\\d+) files$/, "$1 个文件"],
-    [/^(\\d+) items$/, "$1 项"],
-    [/^(\\d+) \/ (\\d+) items selected$/, "$1 / $2 项已选"],
-    [/^(\\d+) items selected$/, "$1 项已选"],
-    [/^(\\d+) branches loaded; enter a keyword to filter$/, "已加载 $1 个分支；输入关键字可筛选"],
-    [/^Project (.+) · (\\d+) exportable files \\((\\d+) Screens, (\\d+) text materials\\)$/, "项目 $1 · $2 个可导出文件（$3 个 Screens，$4 份文本资料）"],
-    [/^Project (.+) · (\\d+) design reference materials · (\\d+) Screens$/, "项目 $1 · $2 份设计参考资料 · $3 个 Screens"],
-    [/^Export complete: (\\d+) \/ (\\d+) items successful$/, "导出完成：成功 $1 / $2 项"]
+    [/^Added to upload queue \(not downloaded yet\): (.*)$/, "已加入待上传列表（尚未下载）：$1"],
+    [/^Starting upload of (\d+) files to Stitch…$/, "开始上传 $1 个文件到 Stitch…"],
+    [/^Starting import of (\d+) files as design context…$/, "开始将 $1 份资料作为设计上下文导入项目…"],
+    [/^Reading files from GitHub: (\d+) files…$/, "开始从 GitHub 批量读取 $1 个文件…"],
+    [/^Reading (\d+) files from GitHub…$/, "开始从 GitHub 批量读取 $1 个文件…"],
+    [/^Loaded (\d+) files$/, "已加载 $1 个文件"],
+    [/^(\d+) files$/, "$1 个文件"],
+    [/^(\d+) items$/, "$1 项"],
+    [/^(\d+) \/ (\d+) items selected$/, "$1 / $2 项已选"],
+    [/^(\d+) items selected$/, "$1 项已选"],
+    [/^(\d+) branches loaded; enter a keyword to filter$/, "已加载 $1 个分支；输入关键字可筛选"],
+    [/^Project (.+) · (\d+) exportable files \((\d+) Screens, (\d+) text materials\)$/, "项目 $1 · $2 个可导出文件（$3 个 Screens，$4 份文本资料）"],
+    [/^Project (.+) · (\d+) design reference materials · (\d+) Screens$/, "项目 $1 · $2 份设计参考资料 · $3 个 Screens"],
+    [/^Export complete: (\d+) \/ (\d+) items successful$/, "导出完成：成功 $1 / $2 项"],
+    [/^Added to upload queue; total: (\d+) files$/, "已加入待上传列表；当前共 $1 个文件"],
+    [/^Refreshed project Screens: (\d+)$/, "已刷新项目屏幕列表，共 $1 个"]
   ];
   for (const [pattern, replacement] of patterns) {
     if (pattern.test(value)) return value.replace(pattern, replacement);
@@ -247,23 +248,29 @@ function translateUiText(value) {
 }
 const originalTextNodes = new WeakMap();
 const originalAttributes = new WeakMap();
+const renderedTextNodes = new WeakMap();
+const renderedAttributes = new WeakMap();
 
 function translateTextNode(node) {
   const current = node.nodeValue;
-  const previous = originalTextNodes.get(node);
-  if (previous === undefined || current !== translateUiText(previous)) {
+  const lastRendered = renderedTextNodes.get(node);
+  if (!originalTextNodes.has(node) || (lastRendered !== undefined && current !== lastRendered)) {
     originalTextNodes.set(node, current);
   }
   const translated = translateUiText(originalTextNodes.get(node));
-  if (node.nodeValue !== translated) node.nodeValue = translated;
+  if (current !== translated) node.nodeValue = translated;
+  renderedTextNodes.set(node, translated);
 }
 function translateAttribute(el, attr) {
   let values = originalAttributes.get(el);
+  let rendered = renderedAttributes.get(el);
   if (!values) { values = {}; originalAttributes.set(el, values); }
+  if (!rendered) { rendered = {}; renderedAttributes.set(el, rendered); }
   const current = el.getAttribute(attr) || "";
-  if (!(attr in values) || current !== translateUiText(values[attr])) values[attr] = current;
+  if (!(attr in values) || (attr in rendered && current !== rendered[attr])) values[attr] = current;
   const translated = translateUiText(values[attr]);
   if (current !== translated) el.setAttribute(attr, translated);
+  rendered[attr] = translated;
 }
 function translateNodeTree(root) {
   if (root.nodeType === Node.TEXT_NODE) {
@@ -743,7 +750,7 @@ $("loadFilesBtn").addEventListener("click", async () => {
   const selected = checkedItems().map((x) => x.path);
   renderFiles(r.files, selected);
   await browser.storage.local.set({ cachedFiles: r.files, selectedFiles: selected });
-  setStatus("Loaded " + r.files.length + " 个文件");
+  setStatus("Loaded " + r.files.length + " files");
 });
 async function fetchStitchData() {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
@@ -969,7 +976,7 @@ function renderExportItems() {
     screenGroups.get(screenId).push(item);
   });
   screenGroups.forEach((items) => {
-    const title = items[0].title.replace(/ · (HTML|截图)$/, "") || "Untitled Screen";
+    const title = items[0].title.replace(/ · (HTML|Screenshot)$/, "") || "Untitled Screen";
     const screenFolder = createFolder(title, items, { open: true });
     items.forEach((item) => appendLeaf(screenFolder.children, item));
     screensFolder.children.append(screenFolder.folder);
@@ -1121,8 +1128,8 @@ async function refreshProjectScreens() {
       "Project " + projectId + " · " + projectExportItems.length + " exportable files (" +
       (result.screens || []).length + " Screens, " + (result.referenceDocs || []).length + " text materials)";
     $("screensStatus").textContent =
-      "Project " + projectId + " · " + (result.referenceDocs || []).length + " 份Design reference materials · " + (result.screens || []).length + " Screens";
-    apiLog("已刷新项目屏幕列表，共 " + (result.screens || []).length + " 个");
+      "Project " + projectId + " · " + (result.referenceDocs || []).length + " design reference materials · " + (result.screens || []).length + " Screens";
+    apiLog("Refreshed project Screens: " + (result.screens || []).length);
   } catch (error) {
     $("screensStatus").textContent = "Read failed: " + (error.message || String(error));
     $("exportItemsStatus").textContent = "Read failed: " + (error.message || String(error));
@@ -1284,7 +1291,7 @@ let pendingUploads = [];
 function renderPendingUploads() {
   const root = $("pendingUploadList");
   root.replaceChildren();
-  $("pendingUploadCount").textContent = pendingUploads.length + " 个文件";
+  $("pendingUploadCount").textContent = pendingUploads.length + " files";
   if (!pendingUploads.length) {
     const empty = document.createElement("p");
     empty.className = "hint";
@@ -1326,7 +1333,7 @@ function addPendingFiles(files, source) {
     pendingUploads.push({ ...file, key, source, uploadType: getDefaultUploadType(file.fileName) });
   }
   renderPendingUploads();
-  apiLog("Added to upload queue; total: " + pendingUploads.length + " 个文件");
+  apiLog("Added to upload queue; total: " + pendingUploads.length + " files");
 }
 async function downloadPendingGithubFiles(items) {
   const githubItems = items.filter((item) => item.source === "github" && !item.arrayBuffer);
@@ -1335,7 +1342,7 @@ async function downloadPendingGithubFiles(items) {
   const config = await getConfig();
   if (!config) throw new Error("Invalid GitHub settings. Cannot download queued files");
 
-  apiLog("Reading files from GitHub: " + githubItems.length + " 个文件…");
+  apiLog("Reading files from GitHub: " + githubItems.length + " files…");
   const results = await Promise.all(githubItems.map(async (item) => {
     const result = await browser.runtime.sendMessage({
       action: "GITHUB_GET_FILE",
