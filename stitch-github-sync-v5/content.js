@@ -19,7 +19,7 @@ if (!window.__stitchGitHubSyncLoaded) {
 }
 
 async function injectFilesToStitch(files) {
-  if (!files.length) throw new Error("没有可注入的文件");
+  if (!files.length) throw new Error("No files to inject");
   const transfer = new DataTransfer();
   for (const file of files) {
     const binary = atob(file.base64Content);
@@ -32,7 +32,7 @@ async function injectFilesToStitch(files) {
     input.files = transfer.files;
     input.dispatchEvent(new Event("input", { bubbles: true }));
     input.dispatchEvent(new Event("change", { bubbles: true }));
-    return "已通过文件选择器注入";
+    return "Injected through the file picker";
   }
   const target = document.querySelector("textarea, [contenteditable=true]") || document.body;
   target.focus();
@@ -44,7 +44,7 @@ async function injectFilesToStitch(files) {
   target.dispatchEvent(
     new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: transfer })
   );
-  return "已派发拖拽与粘贴事件；页面是否接受取决于 Stitch 当前界面实现";
+  return "Drag-and-drop and paste events dispatched; acceptance depends on the current Stitch UI";
 }
 
 function extractGeneratedContent() {
@@ -62,7 +62,7 @@ function extractGeneratedContent() {
   const frame = document.querySelector("iframe");
   if (frame && frame.srcdoc)
     return { success: true, suggestedFilename: "stitch-preview.html", content: frame.srcdoc };
-  return { success: false, error: "未检测到代码。请先在 Stitch 中生成并打开 Code View。" };
+  return { success: false, error: "No code detected. Generate content in Stitch and open Code View first." };
 }
 
 function guessMimeType(filename) {
