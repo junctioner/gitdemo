@@ -47,20 +47,49 @@ function isAllowedStitchAssetUrl(value) {
 }
 
 async function fetchExportAsset(url) {
+  const maxFileBytes = 25 * 1024 * 1024;
   if (!isAllowedStitchAssetUrl(url)) {
     throw new Error("The asset URL is not from an approved Google download host");
   }
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 30000);
+  let reader;
   try {
     const response = await fetch(url, { signal: controller.signal });
     if (!response.ok) throw new Error("Failed to download asset: HTTP " + response.status);
     const declaredSize = Number(response.headers.get("content-length") || 0);
-    if (declaredSize > 25 * 1024 * 1024) {
+    if (Number.isFinite(declaredSize) && declaredSize > maxFileBytes) {
+      await response.body?.cancel?.();
       throw new Error("File exceeds the extension's 25 MB per-file export limit");
     }
+
+    // Enforce the limit while receiving bytes, including chunked responses without Content-Length.
+    if (response.body && typeof response.body.getReader === "function") {
+      reader = response.body.getReader();
+      const chunks = [];
+      let totalBytes = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        totalBytes += value.byteLength;
+        if (totalBytes > maxFileBytes) {
+          await reader.cancel("Export file exceeds 25 MB");
+          throw new Error("File exceeds the extension's 25 MB per-file export limit");
+        }
+        chunks.push(value);
+      }
+      const result = new Uint8Array(totalBytes);
+      let offset = 0;
+      for (const chunk of chunks) {
+        result.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      return result.buffer;
+    }
+
+    // Compatibility fallback for browsers without a readable response stream.
     const buffer = await response.arrayBuffer();
-    if (buffer.byteLength > 25 * 1024 * 1024) {
+    if (buffer.byteLength > maxFileBytes) {
       throw new Error("File exceeds the extension's 25 MB per-file export limit");
     }
     return buffer;
@@ -68,6 +97,9 @@ async function fetchExportAsset(url) {
     if (error && error.name === "AbortError") throw new Error("Asset download timed out after 30 seconds");
     throw error;
   } finally {
+    if (reader) {
+      try { reader.releaseLock(); } catch (_) {}
+    }
     clearTimeout(timeoutId);
   }
 }
