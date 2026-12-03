@@ -358,7 +358,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     "ghRepo",
     "ghBranch",
     "cachedFiles",
-    "selectedFiles",
     "exportPath",
   ]);
   for (const k of ["ghToken", "ghOwner", "ghRepo", "ghBranch", "exportPath"])
@@ -369,7 +368,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     loadRepositories({ restoreSelection: true });
   }
   updateConnectionStatus();
-  if (d.cachedFiles) renderFiles(d.cachedFiles, d.selectedFiles || []);
+  if (d.cachedFiles) renderFiles(d.cachedFiles, []);
   $("exportPath").addEventListener("input", (e) =>
     browser.storage.local.set({ exportPath: e.target.value })
   );
