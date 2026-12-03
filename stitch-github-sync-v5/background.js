@@ -9,57 +9,59 @@ async function getAuthConfig() {
 function safeError(err) {
   return String(err && err.message ? err.message : err)
     .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_API_KEY]")
-    .replace(/(Bearer|SAPISIDHASH)\s+[^\s"'<>]+/gi, "$1 [REDACTED]")
+    .replace(/(Bearer|SAPISIDHASH)\\s+[^\\s"'<>]+/gi, "$1 [REDACTED]")
+    .replace(/([?&](?:key|api_key|token)=)[^&\\s]+/gi, "$1[REDACTED]")
     .slice(0, 300);
 }
 
+const MESSAGE_HANDLERS = {
+  GITHUB_VALIDATE_OWNER: validateOwner,
+  GITHUB_VALIDATE_REPO: validateRepo,
+  GITHUB_LIST_REPOS: listUserRepos,
+  GITHUB_LIST_BRANCHES: listBranches,
+  GITHUB_GET_TREE: getRepoTree,
+  GITHUB_GET_FILE: getFileContent,
+  GITHUB_PUSH_FILE: pushFileToRepo,
+  SAVE_TO_LOCAL: saveToLocalDisk,
+  API_GET_STATE: getPublicAuthState,
+  API_SAVE_CONFIG: saveApiConfig,
+  API_UPLOAD_FILES: uploadFiles,
+  API_LIST_SCREENS: listProjectScreens,
+  API_UPLOAD_DESIGN_CONTEXT: uploadDesignContextFiles,
+};
+
 browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  const payload = message.payload || {};
-  switch (message.action) {
-    case "GITHUB_VALIDATE_OWNER":
-      validateOwner(payload).then(sendResponse);
-      return true;
-    case "GITHUB_VALIDATE_REPO":
-      validateRepo(payload).then(sendResponse);
-      return true;
-    case "GITHUB_LIST_REPOS":
-      listUserRepos(payload).then(sendResponse);
-      return true;
-    case "GITHUB_LIST_BRANCHES":
-      listBranches(payload).then(sendResponse);
-      return true;
-    case "GITHUB_GET_TREE":
-      getRepoTree(payload).then(sendResponse);
-      return true;
-    case "GITHUB_GET_FILE":
-      getFileContent(payload).then(sendResponse);
-      return true;
-    case "GITHUB_PUSH_FILE":
-      pushFileToRepo(payload).then(sendResponse);
-      return true;
-    case "SAVE_TO_LOCAL":
-      saveToLocalDisk(payload).then(sendResponse);
-      return true;
-    case "API_GET_STATE":
-      getPublicAuthState().then(sendResponse);
-      return true;
-    case "API_SAVE_CONFIG":
-      saveApiConfig(payload).then(sendResponse);
-      return true;
-    case "API_UPLOAD_FILES":
-      uploadFiles(payload).then(sendResponse);
-      return true;
-    case "API_LIST_SCREENS":
-      listProjectScreens(payload).then(sendResponse);
-      return true;
-    case "API_UPLOAD_DESIGN_CONTEXT":
-      uploadDesignContextFiles(payload).then(sendResponse);
-      return true;
-  }
+  if (!message || !MESSAGE_HANDLERS[message.action]) return undefined;
+  const payload = message.payload && typeof message.payload === "object" ? message.payload : {};
+  Promise.resolve()
+    .then(() => MESSAGE_HANDLERS[message.action](payload))
+    .then((result) => sendResponse(result))
+    .catch((error) => sendResponse({ success: false, error: safeError(error) }));
+  return true;
 });
 
+function reportUploadProgress(action, payload) {
+  try {
+    browser.runtime.sendMessage({ action, payload }).catch(() => {});
+  } catch (_) {}
+}
+
+function fetchWithTimeout(url, options = {}, timeoutMs = 30000) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { ...options, signal: controller.signal })
+    .catch((error) => {
+      if (error && error.name === "AbortError") {
+        throw new Error("Request timed out after " + Math.round(timeoutMs / 1000) + " seconds");
+      }
+      throw error;
+    })
+    .finally(() => clearTimeout(timeoutId));
+}
+
+
 async function githubRequest(url, token, options = {}) {
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     ...options,
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -131,13 +133,18 @@ async function validateRepo({ token, owner, repo }) {
 
 async function listBranches({ token, owner, repo }) {
   try {
-    const data = await (
-      await githubRequest(
-        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/branches?per_page=100`,
+    const branches = [];
+    const pageSize = 100;
+    const maxPages = 20;
+    for (let page = 1; page <= maxPages; page++) {
+      const data = await (await githubRequest(
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/branches?per_page=${pageSize}&page=${page}`,
         token || null
-      )
-    ).json();
-    return { success: true, branches: data.map((b) => b.name) };
+      )).json();
+      branches.push(...data.map((branch) => branch.name));
+      if (data.length < pageSize) return { success: true, branches, truncated: false };
+    }
+    return { success: true, branches, truncated: true, warning: "Branch list reached the 2,000-branch safety limit" };
   } catch (err) {
     return { success: false, error: safeError(err) };
   }
@@ -146,32 +153,50 @@ async function listBranches({ token, owner, repo }) {
 async function listUserRepos({ token, owner }) {
   try {
     if (!owner) throw new Error("Enter an Owner first");
+    const encodedOwner = encodeURIComponent(owner);
+    const userEndpoint = `https://api.github.com/users/${encodedOwner}/repos`;
+    const headers = {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      Accept: "application/vnd.github+json",
+    };
+    let endpoint = userEndpoint;
+    const probe = await fetchWithTimeout(
+      userEndpoint + `?type=${token ? "all" : "public"}&per_page=1`,
+      { headers }
+    );
+    if (probe.status === 404) {
+      endpoint = `https://api.github.com/orgs/${encodedOwner}/repos`;
+    } else if (!probe.ok) {
+      throw new Error(`GitHub API ${probe.status}: ${probe.statusText}`);
+    } else {
+      await probe.body?.cancel?.();
+    }
+
     const repos = [];
-    let endpoint = `https://api.github.com/users/${encodeURIComponent(owner)}/repos`;
-    try {
-      await githubRequest(endpoint + `?type=${token ? "all" : "public"}&per_page=1`, token || null);
-    } catch (userError) {
-      endpoint = `https://api.github.com/orgs/${encodeURIComponent(owner)}/repos`;
-      await githubRequest(endpoint + `?type=${token ? "all" : "public"}&per_page=1`, token || null);
-    }
-    for (let page = 1; page <= 10; page++) {
-      const url =
-        endpoint + `?type=${token ? "all" : "public"}&per_page=100&page=${page}&sort=updated`;
+    const pageSize = 100;
+    const maxPages = 20;
+    let truncated = false;
+    for (let page = 1; page <= maxPages; page++) {
+      const url = endpoint + `?type=${token ? "all" : "public"}&per_page=${pageSize}&page=${page}&sort=updated`;
       const data = await (await githubRequest(url, token || null)).json();
-      repos.push(
-        ...data.map((r) => ({
-          id: r.id,
-          name: r.name,
-          full_name: r.full_name,
-          owner: { login: r.owner.login },
-          private: r.private,
-          default_branch: r.default_branch,
-          description: r.description || "",
-        }))
-      );
-      if (data.length < 100) break;
+      repos.push(...data.map((repo) => ({
+        id: repo.id,
+        name: repo.name,
+        full_name: repo.full_name,
+        owner: { login: repo.owner.login },
+        private: repo.private,
+        default_branch: repo.default_branch,
+        description: repo.description || "",
+      })));
+      if (data.length < pageSize) break;
+      if (page === maxPages) truncated = true;
     }
-    return { success: true, repos };
+    return {
+      success: true,
+      repos,
+      truncated,
+      warning: truncated ? "Repository list reached the 2,000-repository safety limit" : "",
+    };
   } catch (err) {
     return { success: false, error: safeError(err) };
   }
@@ -185,7 +210,15 @@ async function getRepoTree({ token, owner, repo, branch = "main" }) {
         token
       )
     ).json();
-    return { success: true, files: (data.tree || []).filter((x) => x.type === "blob") };
+    const files = (data.tree || []).filter((item) => item.type === "blob");
+    return {
+      success: true,
+      files,
+      truncated: Boolean(data.truncated),
+      warning: data.truncated
+        ? "GitHub truncated this repository tree; the displayed file list may be incomplete. Load a smaller directory or use the GitHub web interface for the full tree."
+        : "",
+    };
   } catch (err) {
     return { success: false, error: safeError(err) };
   }
@@ -224,7 +257,7 @@ async function pushFileToRepo({ token, owner, repo, path, content, base64Content
     const encodedPath = path.split("/").map(encodeURIComponent).join("/");
     const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
     let sha = null;
-    const check = await fetch(`${url}?ref=${encodeURIComponent(branch)}`, {
+    const check = await fetchWithTimeout(`${url}?ref=${encodeURIComponent(branch)}`, {
       headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" },
     });
     if (check.ok) sha = (await check.json()).sha;
@@ -250,16 +283,42 @@ async function pushFileToRepo({ token, owner, repo, path, content, base64Content
   }
 }
 
+const pendingDownloadUrls = new Map();
+if (browser.downloads && browser.downloads.onChanged) {
+  browser.downloads.onChanged.addListener((delta) => {
+    if (!delta.state || !["complete", "interrupted"].includes(delta.state.current)) return;
+    const url = pendingDownloadUrls.get(delta.id);
+    if (url) {
+      URL.revokeObjectURL(url);
+      pendingDownloadUrls.delete(delta.id);
+    }
+  });
+}
+
 async function saveToLocalDisk({ filename, content }) {
+  let objectUrl = "";
   try {
+    if (typeof filename !== "string" || !filename.trim()) throw new Error("A file name is required");
+    if (typeof content !== "string") throw new Error("File content must be text");
     const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    await browser.downloads.download({ url, filename, saveAs: true });
-    return { success: true };
+    objectUrl = URL.createObjectURL(blob);
+    const downloadId = await browser.downloads.download({ url: objectUrl, filename, saveAs: true });
+    pendingDownloadUrls.set(downloadId, objectUrl);
+    const urlToRelease = objectUrl;
+    setTimeout(() => {
+      if (pendingDownloadUrls.get(downloadId) === urlToRelease) {
+        URL.revokeObjectURL(urlToRelease);
+        pendingDownloadUrls.delete(downloadId);
+      }
+    }, 120000);
+    objectUrl = "";
+    return { success: true, downloadId };
   } catch (err) {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
     return { success: false, error: safeError(err) };
   }
 }
+
 async function getPublicAuthState() {
   const cfg = await getAuthConfig();
   return {
@@ -329,7 +388,10 @@ async function uploadOneStitchFile(file, projectId, apiKey) {
       mimeType: type.mimeType,
     },
   };
-  const response = await fetch(
+  if (file.arrayBuffer.byteLength > 25 * 1024 * 1024) {
+    throw new Error("File exceeds the extension's 25 MB per-file upload limit: " + file.fileName);
+  }
+  const response = await fetchWithTimeout(
     "https://stitch.googleapis.com/v1/projects/" +
       encodeURIComponent(projectId) +
       "/screens:batchCreate",
@@ -370,7 +432,7 @@ async function mcpPost(apiKey, body, sessionId = "") {
     headers["Mcp-Session-Id"] = sessionId;
     headers["MCP-Protocol-Version"] = "2025-03-26";
   }
-  const response = await fetch("https://stitch.googleapis.com/mcp", {
+  const response = await fetchWithTimeout("https://stitch.googleapis.com/mcp", {
     method: "POST",
     headers,
     body: JSON.stringify(body),
@@ -594,13 +656,24 @@ async function uploadFiles({ projectId, files = [] }) {
     return { success: false, error: "No files to upload", results: [] };
   }
 
+  let completed = 0;
   const results = await mapWithConcurrency(files, 2, async (file) => {
+    let outcome;
     try {
       const result = await uploadOneStitchFile(file, targetProject, apiKey);
-      return { clientId: file.clientId || "", fileName: file.fileName, status: "success", screenId: result.screenId };
+      outcome = { clientId: file.clientId || "", fileName: file.fileName, status: "success", screenId: result.screenId };
     } catch (err) {
-      return { clientId: file.clientId || "", fileName: file.fileName, status: "error", error: safeError(err) };
+      outcome = { clientId: file.clientId || "", fileName: file.fileName, status: "error", error: safeError(err) };
+    } finally {
+      completed++;
+      reportUploadProgress("API_UPLOAD_PROGRESS", {
+        operation: "screens",
+        completed,
+        total: files.length,
+        fileName: file.fileName,
+      });
     }
+    return outcome;
   });
   return { success: results.every((item) => item.status === "success"), results };
 }
