@@ -204,6 +204,7 @@ function translateUiText(value) {
   if (Object.prototype.hasOwnProperty.call(I18N, value)) return I18N[value];
   const patterns = [
     [/^✓ Valid Owner: (.*)$/, "✓ Owner 有效：$1"],
+    [/^Select all assets under (.*) $/, "选择 $1 下的全部产物"],
     [/^✓ Selected: (.*)$/, "✓ 已选择：$1"],
     [/^Exported successfully: (.*)$/, "导出成功：$1"],
     [/^Design context imported: (.*)$/, "设计上下文已导入 $1"],
@@ -1111,7 +1112,7 @@ async function refreshProjectScreens() {
       });
       if (screen.screenshotUrl) projectExportItems.push({
         id: "screen-image:" + screen.screenId, kind: "url", kindLabel: "Screen screenshot",
-        title: (screen.title || "Untitled Screen") + " · 截图",
+        title: (screen.title || "Untitled Screen") + " · Screenshot",
         fileName: base + ".png", url: screen.screenshotUrl, selected: false,
       });
     });
