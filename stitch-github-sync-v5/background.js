@@ -10,7 +10,7 @@ function safeError(err) {
   return String(err && err.message ? err.message : err)
     // Authorization headers and common Google/GitHub credential formats.
     .replace(/(Bearer|SAPISIDHASH)\s+[^\s"'<>]+/gi, "$1 [REDACTED]")
-    .replace(/((?:X-Goog-Api-Key|api[_-]?key|access[_-]?token|authorization)\s*[:=]\s*)[^\s"'&,<>]+/gi, "$1[REDACTED]")
+    .replace(/(["']?(?:X-Goog-Api-Key|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|authorization)["']?\s*[:=]\s*["']?)[^"'&,\s}]+/gi, "$1[REDACTED]")
     .replace(/\bgithub_pat_[A-Za-z0-9_]{20,}\b/g, "[REDACTED_GITHUB_TOKEN]")
     .replace(/\bgh[pousr]_[A-Za-z0-9]{20,}\b/gi, "[REDACTED_GITHUB_TOKEN]")
     .replace(/\bAIza[0-9A-Za-z_-]{20,}\b/g, "[REDACTED_GOOGLE_API_KEY]")
