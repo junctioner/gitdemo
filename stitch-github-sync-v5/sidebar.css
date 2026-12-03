@@ -364,11 +364,19 @@ body {
 .tab-btn {
   min-height: 36px;
   padding: 7px 5px;
+  appearance: none;
+  border: 1px solid transparent;
   background: transparent;
   color: #526078;
   border-radius: 6px;
   font-size: 12px;
   font-weight: 700;
+  cursor: pointer;
+}
+
+.tab-btn:focus-visible {
+  outline: 2px solid #9bb8f5;
+  outline-offset: 1px;
 }
 
 .tab-btn[aria-selected=true] {
