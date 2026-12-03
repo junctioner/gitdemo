@@ -104,7 +104,12 @@ async function exportSelectedProjectItems() {
   const config = await getConfig();
   if (!config) return;
   if (!config.token) return setStatus("A Personal Access Token is required to export to GitHub", true);
-  const directory = ($("exportPath").value.trim() || "stitch-exports").replace(/^\/+|\/+$/g, "");
+  const rawDirectory = ($("exportPath").value.trim() || "stitch-exports").replace(/^\/+|\/+$/g, "");
+  const directoryParts = rawDirectory.split("/").filter(Boolean);
+  if (directoryParts.some((part) => part === "." || part === ".." || part.includes("\\") || /[\x00-\x1f]/.test(part))) {
+    return setStatus("Destination folder contains an invalid path segment", true);
+  }
+  const directory = directoryParts.join("/");
   const button = $("exportToGithubBtn");
   button.disabled = true;
   const originalText = button.textContent;
