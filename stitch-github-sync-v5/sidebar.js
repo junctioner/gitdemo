@@ -1,3 +1,260 @@
+/* UI localization: browser language by default, with a persistent manual override. */
+let selectedUiLanguage = "auto";
+let currentUiLanguage = (navigator.languages?.[0] || navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
+const I18N = {
+  "项目资料与界面设计双向同步工作台": "Two-way workspace for project files and UI designs",
+  "⚙ 配置": "⚙ Settings",
+  "界面语言": "Interface language",
+  "跟随浏览器": "Follow browser",
+  "简体中文": "简体中文",
+  "GitHub 连接配置": "GitHub connection",
+  "Stitch 连接配置": "Stitch connection",
+  "隐藏执行日志": "Hide activity log",
+  "显示执行日志": "Show activity log",
+  "等待操作…": "Waiting for an action…",
+  "Owner / 组织（输入后自动加载仓库）": "Owner / Organization (loads repositories automatically)",
+  "Owner 变化时自动加载仓库列表": "Repository list loads when Owner changes",
+  "Personal Access Token（可选；为空时只加载公开仓库）": "Personal Access Token (optional; public repositories only if empty)",
+  "填写后可加载有权限访问的仓库": "Load repositories you have permission to access",
+  "仓库（Owner 加载后启用）": "Repository (available after loading Owner)",
+  "加载仓库": "Load repositories",
+  "请先验证 Owner": "Validate the Owner first",
+  "分支（选择仓库后自动加载）": "Branch (loads automatically after selecting a repository)",
+  "请先验证仓库": "Validate the repository first",
+  "保存 GitHub 配置": "Save GitHub settings",
+  "正在读取 API 配置…": "Reading API settings…",
+  "输入 Google Stitch API Key": "Enter Google Stitch API Key",
+  "Stitch Project ID": "Stitch Project ID",
+  "可从 Stitch 项目页自动获取，也可手动输入": "Auto-detect from a Stitch project page or enter manually",
+  "保存 Stitch 配置": "Save Stitch settings",
+  "GitHub 文件导入 Stitch": "Import GitHub files to Stitch",
+  "刷新文件": "Refresh files",
+  "1. GitHub 仓库文件": "1. GitHub repository files",
+  "选择仓库中的资料，加入待上传清单；支持 Markdown、文本、JSON、HTML 和图片。": "Select repository files to add to the upload queue. Markdown, text, JSON, HTML, and images are supported.",
+  "请先配置 GitHub 并刷新文件列表": "Configure GitHub and refresh the file list first",
+  "2. 待上传文件": "2. Files queued for upload",
+  "0 个文件": "0 files",
+  "勾选 GitHub 文件后，会自动加入列表": "Selected GitHub files are added to this list",
+  "上传所选文件到 Stitch": "Upload selected files to Stitch",
+  "设计参考资料（画布文本节点）": "Design reference materials (canvas text nodes)",
+  "尚未加载": "Not loaded",
+  "导入后会显示在这里": "Imported materials will appear here",
+  "Markdown、TXT、JSON 等资料作为设计上下文导入；HTML 与图片作为 Screen 上传。文件类型会按扩展名自动识别，也可以在待上传列表中逐项调整。": "Markdown, TXT, and JSON files are imported as design context; HTML and images are uploaded as Screens. File types are detected by extension and can be changed individually in the upload queue.",
+  "Stitch 产物导出 GitHub": "Export Stitch assets to GitHub",
+  "1. Stitch 项目可导出产物": "1. Exportable Stitch project assets",
+  "加载列表": "Load list",
+  "刷新列表": "Refresh list",
+  "尚未加载项目产物，点击“加载列表”读取": "Project assets have not been loaded. Click “Load list” to retrieve them",
+  "全选 / 反选": "Select all / invert",
+  "0 项": "0 items",
+  "请刷新 Stitch 项目产物列表": "Refresh the Stitch project asset list",
+  "Screens 可分别导出 HTML 和截图；设计参考资料按文本文件导出。": "Screen HTML and screenshots can be exported separately; design references are exported as text files.",
+  "2. GitHub 保存位置": "2. GitHub destination",
+  "目标目录": "Destination folder",
+  "所选产物会按类型生成文件名并保存到此目录；留空时使用 stitch-exports。": "Selected assets are named by type and saved here. Defaults to stitch-exports if left empty.",
+  "导出所选产物到 GitHub": "Export selected assets to GitHub",
+  "执行日志": "Activity log",
+  "同步操作记录": "Sync activity",
+  "关闭": "Close",
+  "关闭 GitHub 连接配置": "Close GitHub connection settings",
+  "关闭 Stitch 连接配置": "Close Stitch connection settings",
+  "GitHub 用户名或组织名": "GitHub username or organization",
+  "输入仓库名或关键字": "Enter repository name or keyword",
+  "选择或输入分支": "Select or enter a branch",
+  "同步方向": "Sync direction",
+  "当前页面不是 Stitch 项目页面，请打开 Stitch 项目页面，或手动输入 Project ID": "This tab is not a Stitch project page. Open a Stitch project page or enter the Project ID manually",
+  "未检测到 Stitch 项目 ID，请打开具体项目页面，或手动输入 Project ID": "Stitch Project ID not detected. Open a specific project page or enter the Project ID manually",
+  "API Key 已保存": "API Key saved",
+  "尚未配置 API Key": "API Key not configured",
+  " · 已从当前 Stitch 页面获取 Project ID": " · Project ID detected from the current Stitch page",
+  "等待加载仓库列表": "Waiting to load repository list",
+  "选择仓库后自动加载分支": "Branches load automatically after selecting a repository",
+  "没有匹配的仓库": "No matching repositories",
+  "私有": "Private",
+  "公开": "Public",
+  "加载中…": "Loading…",
+  "正在加载 Owner 可访问的仓库…": "Loading repositories accessible to this Owner…",
+  "正在加载公开仓库…": "Loading public repositories…",
+  "仓库列表读取失败": "Failed to load repository list",
+  " 个可访问仓库": " accessible repositories",
+  " 个公开仓库": " public repositories",
+  "；可输入关键字过滤": "; enter a keyword to filter",
+  "已保存的仓库不在当前可访问列表中，请重新选择": "The saved repository is not in the accessible list. Please select it again",
+  "Owner 无效或仓库列表无法访问": "Invalid Owner or repository list is inaccessible",
+  "重新加载": "Reload",
+  "请输入 Owner": "Enter an Owner",
+  "Owner 已变化，正在准备加载仓库…": "Owner changed. Preparing to load repositories…",
+  "正在验证仓库…": "Validating repository…",
+  "仓库验证失败": "Repository validation failed",
+  "正在加载分支…": "Loading branches…",
+  "分支加载失败": "Failed to load branches",
+  " 个分支；输入关键字可筛选": " branches loaded; enter a keyword to filter",
+  "选择列表中的仓库，自动加载分支": "Select a repository from the list to load its branches",
+  "已从待上传列表移除：": "Removed from upload queue: ",
+  "已加入待上传列表（尚未下载）：": "Added to upload queue (not downloaded yet): ",
+  "仓库中没有文件": "No files in this repository",
+  "请填写 Owner 和 Repo": "Enter Owner and Repo",
+  "请先选择有效 Owner 和仓库": "Select a valid Owner and repository first",
+  "显示 GitHub 连接配置": "Show GitHub connection settings",
+  "GitHub 配置已保存": "GitHub settings saved",
+  "正在读取仓库文件…": "Reading repository files…",
+  "当前标签页不是 Stitch": "The current tab is not Stitch",
+  "提取失败": "Extraction failed",
+  "请先勾选要导出的 Stitch 产物": "Select Stitch assets to export first",
+  "导出到 GitHub 需要填写 Personal Access Token": "A Personal Access Token is required to export to GitHub",
+  "正在导出…": "Exporting…",
+  "下载产物失败：HTTP ": "Failed to download asset: HTTP ",
+  "GitHub 写入失败": "Failed to write to GitHub",
+  "导出成功：": "Exported successfully: ",
+  "导出失败：": "Export failed: ",
+  "导出完成：成功 ": "Export complete: ",
+  " 项": " items",
+  "输入新 Key 可替换已保存的 Key": "Enter a new key to replace the saved key",
+  " · Project ID 已保存": " · Project ID saved",
+  " · 尚未配置 Project ID": " · Project ID not configured",
+  " 项已选": " selected",
+  "没有可导出的产物；请检查项目是否包含可下载的 Screens 或文本资料": "No exportable assets. Check whether the project contains downloadable Screens or text materials",
+  "选择 ": "Select all assets under ",
+  " 下的全部产物": " ",
+  "未命名 Screen": "Untitled Screen",
+  "设计参考资料": "Design reference materials",
+  "项目中暂未查询到设计参考文本节点": "No design reference text nodes found in the project",
+  "当前项目暂未查询到 Screens。若刚上传成功，可稍后刷新；Stitch 后端列表可能存在同步延迟。": "No Screens found in this project. If an upload just succeeded, refresh later; the Stitch backend list may be delayed.",
+  "未知": "Unknown",
+  "打开 Stitch": "Open Stitch",
+  "查看预览图": "View preview image",
+  "查看 HTML": "View HTML",
+  "请先填写并保存 Stitch Project ID": "Enter and save the Stitch Project ID first",
+  "读取中…": "Reading…",
+  "正在读取 Stitch 项目屏幕列表…": "Reading Stitch project Screens…",
+  "读取 Screens 失败": "Failed to read Screens",
+  " 个 Screens，": " Screens, ",
+  " 份文本资料）": " text materials)",
+  "项目 ": "Project ",
+  " 个可导出文件（": " exportable files (",
+  "读取失败：": "Read failed: ",
+  "读取 Stitch 项目产物失败：": "Failed to read Stitch project assets: ",
+  "API 配置保存失败": "Failed to save API settings",
+  "API 配置已保存；Key 以掩码显示": "API settings saved; key is masked",
+  "显示 Stitch 连接配置": "Show Stitch connection settings",
+  "不支持的文件类型：": "Unsupported file type: ",
+  "没有可导入的设计参考资料": "No design reference materials to import",
+  "请先填写并保存 Stitch API Key": "Enter and save the Stitch API Key first",
+  "未获取到 Project ID，请打开 Stitch 项目页面，或手动输入 Project ID": "Project ID not found. Open a Stitch project page or enter the Project ID manually",
+  "开始将 ": "Starting import of ",
+  " 份资料作为设计上下文导入项目…": " files as design context…",
+  "设计上下文已导入 ": "Design context imported: ",
+  "设计上下文导入失败 ": "Failed to import design context: ",
+  " · 文本节点 ID: ": " · Text node ID: ",
+  "设计上下文未全部导入": "Not all design context files were imported",
+  "设计上下文导入完成；资料作为画布文本节点保存，不会创建 HTML Screen": "Design context import complete. Materials are saved as canvas text nodes; no HTML Screen is created",
+  "开始上传 ": "Starting upload of ",
+  " 个文件到「随手记 App」…": " files to Stitch…",
+  "成功 ": "Success: ",
+  "失败 ": "Failed: ",
+  "上传未全部成功": "Not all files were uploaded",
+  "上传完成": "Upload complete",
+  "设计上下文": "Design context",
+  "不支持": "Unsupported",
+  "请从 GitHub 勾选文件后加入，或从 GitHub 勾选文件": "Select GitHub files to add them here",
+  "移除": "Remove",
+  "已加入待上传列表；当前共 ": "Added to upload queue; total: ",
+  "GitHub 配置无效，无法下载待上传文件": "Invalid GitHub settings. Cannot download queued files",
+  "开始从 GitHub 批量读取 ": "Reading files from GitHub: ",
+  "下载失败": "Download failed",
+  "待上传列表为空": "Upload queue is empty",
+  "跳过不支持的文件：": "Skipped unsupported files: ",
+  "没有可上传的受支持文件": "No supported files to upload",
+  "正在下载并上传…": "Downloading and uploading…",
+  "GitHub 文件读取完成，开始上传 Stitch…": "GitHub files retrieved. Starting upload to Stitch…",
+  "待上传列表": "Upload queue",
+  "下载或上传待处理文件失败，文件仍保留在列表中：": "Failed to download or upload queued files. Files remain in the queue: ",
+  "隐藏 ": "Hide ",
+  "显示 ": "Show ",
+  " 连接配置": " connection settings"
+};
+function translateUiText(value) {
+  if (currentUiLanguage !== "en" || !value) return value;
+  if (Object.prototype.hasOwnProperty.call(I18N, value)) return I18N[value];
+  const patterns = [
+    [/^已加载 (\d+) 个文件$/, "$1 files loaded"],
+    [/^(\d+) 个文件$/, "$1 files"],
+    [/^(\d+) 项$/, "$1 items"],
+    [/^(\d+) \/ (\d+) 项已选$/, "$1 / $2 items selected"],
+    [/^(\d+) 项已选$/, "$1 items selected"],
+    [/^已加载 (\d+) 个分支；输入关键字可筛选$/, "$1 branches loaded; enter a keyword to filter"],
+    [/^项目 (.+) · (\d+) 个可导出文件（(\d+) 个 Screens，(\d+) 份文本资料）$/, "Project $1 · $2 exportable files ($3 Screens, $4 text materials)"],
+    [/^项目 (.+) · (\d+) 份设计参考资料 · (\d+) 个 Screens$/, "Project $1 · $2 design reference materials · $3 Screens"],
+    [/^导出完成：成功 (\d+) \/ (\d+) 项$/, "Export complete: $1 / $2 items successful"]
+  ];
+  for (const [pattern, replacement] of patterns) if (pattern.test(value)) return value.replace(pattern, replacement);
+  return value;
+}
+function applyUiLanguage() {
+  document.documentElement.lang = currentUiLanguage === "zh" ? "zh-CN" : "en";
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const translated = translateUiText(node.nodeValue);
+    if (translated !== node.nodeValue) node.nodeValue = translated;
+  }
+  document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el => {
+    ["placeholder","title","aria-label"].forEach(attr => {
+      const value = el.getAttribute(attr);
+      if (value) {
+        const translated = translateUiText(value);
+        if (translated !== value) el.setAttribute(attr, translated);
+      }
+    });
+  });
+  const select = document.getElementById("languageSelect");
+  if (select) select.value = selectedUiLanguage;
+}
+function initializeUiLanguage() {
+  try { selectedUiLanguage = localStorage.getItem("uiLanguage") || "auto"; } catch (_) {}
+  currentUiLanguage = selectedUiLanguage === "auto"
+    ? ((navigator.languages?.[0] || navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en")
+    : selectedUiLanguage;
+  applyUiLanguage();
+  const select = document.getElementById("languageSelect");
+  if (select) select.addEventListener("change", () => {
+    selectedUiLanguage = select.value;
+    currentUiLanguage = selectedUiLanguage === "auto"
+      ? ((navigator.languages?.[0] || navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en")
+      : selectedUiLanguage;
+    try { localStorage.setItem("uiLanguage", selectedUiLanguage); } catch (_) {}
+    applyUiLanguage();
+  });
+  const observer = new MutationObserver(records => records.forEach(record => {
+    if (record.type === "characterData") {
+      const translated = translateUiText(record.target.nodeValue);
+      if (translated !== record.target.nodeValue) record.target.nodeValue = translated;
+    } else record.addedNodes.forEach(node => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const translated = translateUiText(node.nodeValue);
+        if (translated !== node.nodeValue) node.nodeValue = translated;
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const textNode = walker.currentNode;
+          const translated = translateUiText(textNode.nodeValue);
+          if (translated !== textNode.nodeValue) textNode.nodeValue = translated;
+        }
+        if (node.matches?.("[placeholder],[title],[aria-label]")) {
+          ["placeholder","title","aria-label"].forEach(attr => {
+            const value = node.getAttribute(attr);
+            if (value) {
+              const translated = translateUiText(value);
+              if (translated !== value) node.setAttribute(attr, translated);
+            }
+          });
+        }
+      }
+    });
+  }));
+  observer.observe(document.body, {subtree:true,childList:true,characterData:true});
+}
+
 const $ = (id) => document.getElementById(id);
 const statusEl = $("statusBar");
 function setStatus(msg, error = false) {
@@ -1103,6 +1360,7 @@ $("uploadPendingBtn").addEventListener("click", uploadPendingFiles);
 
 $("refreshScreensBtn").addEventListener("click", refreshProjectScreens);
 document.addEventListener("DOMContentLoaded", async () => {
+  initializeUiLanguage();
   await refreshApiState();
 });
 
