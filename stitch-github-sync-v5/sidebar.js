@@ -193,6 +193,14 @@ function translateUiText(value) {
 const originalTextNodes = new WeakMap();
 const originalAttributes = new WeakMap();
 Object.assign(I18N, {
+  "。请使用 HTML、PNG、JPG 或 WEBP；Markdown 请先转换为 HTML。":". Use HTML, PNG, JPG, or WEBP; convert Markdown to HTML first.",
+  "没有可上传的文件":"No files to upload",
+  "没有可注入的文件":"No files to inject",
+  "已通过文件选择器注入":"Injected through the file picker",
+  "已派发拖拽与粘贴事件；页面是否接受取决于 Stitch 当前界面实现":"Drag-and-drop and paste events dispatched; acceptance depends on the current Stitch UI",
+  "未检测到代码。请先在 Stitch 中生成并打开 Code View。":"No code detected. Generate content in Stitch and open Code View first."
+});
+Object.assign(I18N, {
   "✓ Owner 有效：":"✓ Valid Owner: ", 
   "从当前 Stitch 页面获取 Project ID 失败：":"Failed to get Project ID from the current Stitch page: ",
   "✓ 已选择：":"✓ Selected: ",
