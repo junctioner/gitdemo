@@ -24,12 +24,15 @@ Firefox 扩展：在 GitHub 与 Google Stitch 之间同步项目资料和设计�
 | `manifest.json` | 扩展元数据、权限、后台脚本、内容脚本和侧边栏入口配置 |
 | `sidebar.html` | 侧边栏页面结构与语义标记，不内嵌样式或脚本 |
 | `sidebar.css` | 侧边栏全部样式、布局和响应式规则 |
-| `sidebar.js` | 侧边栏交互、界面状态、语言切换及后台消息调用 |
+| `sidebar-i18n.js` | 界面语言检测、中英文翻译字典与动态 DOM 翻译 |
+| `sidebar-github.js` | GitHub 配置、Owner/仓库/分支选择、仓库文件列表 |
+| `sidebar-export.js` | Stitch 项目产物选择、下载与导出到 GitHub |
+| `sidebar-stitch.js` | Stitch API 配置、Screens/设计资料列表、上传队列与侧边栏交互 |
 | `background.js` | GitHub / Stitch API 请求、扩展配置存取和后台消息分发 |
 | `content.js` | Stitch 页面中的文件注入与生成代码提取 |
 | `icons/` | 扩展图标资源 |
 
-侧边栏通过 `sidebar.css` 和 `sidebar.js` 外部文件加载样式与脚本。页面交互由 `sidebar.js` 管理，涉及 GitHub 和 Stitch 后台 API 的操作通过消息交给 `background.js`；需要访问 Stitch 页面 DOM 的操作由 `content.js` 执行。
+侧边栏通过 `sidebar.css` 加载样式，并按依赖顺序加载四个经典脚本：语言翻译、GitHub 操作、Stitch 产物导出、Stitch 配置与上传队列。脚本共享侧边栏页面的全局作用域，避免引入打包工具；涉及 GitHub 和 Stitch 后台 API 的操作通过消息交给 `background.js`，需要访问 Stitch 页面 DOM 的操作由 `content.js` 执行。
 
 ## GitHub 配置
 
