@@ -15,7 +15,7 @@
     .app-header h1{font-size:16px;line-height:1.2;margin:0;font-weight:760}
     .app-header p{font-size:11px;color:var(--muted);margin:4px 0 0}
     .version{margin-left:auto;white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 8px;font-size:10px;color:var(--muted)}
-    .header-config-menu{position:relative;flex:none}
+    .header-config-menu{margin-left:auto;position:relative;flex:none}
     .header-config-btn{padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:#334155;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
     .header-config-btn:hover,.header-config-btn[aria-expanded=true]{background:var(--blue-soft);border-color:#c8d8fb;color:var(--blue)}
     .header-config-dropdown{position:absolute;z-index:50;right:0;top:calc(100% + 6px);width:172px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 28px #172b4d24}
@@ -110,12 +110,12 @@
 <body>
   <main class="container">
     <header class="app-header">
-      <div class="brand" aria-hidden="true">S↔G</div>
+      <div class="brand" aria-hidden="true">G↔S</div>
       <div>
-        <h1>Stitch GitHub Sync</h1>
+        <h1>GitHub Stitch Sync</h1>
         <p>项目资料与界面设计双向同步工作台</p>
       </div>
-      <span class="version">v5 · 双向同步</span>
+      
       <div class="header-config-menu">
         <button type="button" id="headerConfigBtn" class="header-config-btn" aria-haspopup="true" aria-expanded="false" aria-controls="headerConfigDropdown">⚙ 配置</button>
         <div id="headerConfigDropdown" class="header-config-dropdown" role="menu" hidden>
@@ -126,33 +126,6 @@
     </header>
 
     <div id="statusBar" class="status" role="status" aria-live="polite">等待操作…</div>
-
-    <div class="connection-configs">
-      <div class="connection-config-block">
-        <div class="connection-entry-card" data-open="githubConnectionArea" aria-expanded="false" aria-controls="githubConnectionArea">
-          <div class="connection-entry-info">
-            <div class="connection-entry-icon" aria-hidden="true">⌘</div>
-            <div class="connection-entry-copy">
-              <strong>GitHub 连接</strong>
-              <small id="githubConnectionState" class="connection-entry-status">尚未配置</small>
-            </div>
-          </div>
-          <button type="button" class="connection-open-btn">⚙ 配置</button>
-        </div>
-      </div>
-      <div class="connection-config-block">
-        <div class="connection-entry-card" data-open="stitchConnectionArea" aria-expanded="false" aria-controls="stitchConnectionArea">
-          <div class="connection-entry-info">
-            <div class="connection-entry-icon" aria-hidden="true">◇</div>
-            <div class="connection-entry-copy">
-              <strong>Stitch 连接</strong>
-              <small id="stitchConnectionState" class="connection-entry-status">尚未配置</small>
-            </div>
-          </div>
-          <button type="button" class="connection-open-btn">⚙ 配置</button>
-        </div>
-      </div>
-    </div>
 
     <div class="connection-panels">
       <section id="githubConnectionArea" class="connection-area config-details" aria-label="GitHub 连接配置">
@@ -222,7 +195,7 @@
           <span id="pendingUploadCount" class="hint">0 个文件</span>
         </div>
         <div id="pendingUploadList" class="pending-upload-list"><p class="hint">勾选 GitHub 文件后，会自动加入列表</p></div>
-        <button id="uploadPendingBtn" class="btn-primary full" type="button">上传待上传文件到 Stitch</button>
+        <button id="uploadPendingBtn" class="btn-primary full" type="button">上传所选文件到 Stitch</button>
       </div>
       <div class="section-card">
         <div class="screens-toolbar">

@@ -493,15 +493,6 @@ $("apiKeyInput").addEventListener("blur", () => {
 });
 
 function updateConnectionStatus() {
-  const githubConfigured = Boolean(
-    $("ghOwner").value.trim() &&
-    $("ghRepo").value.trim() &&
-    $("ghBranch").value.trim()
-  );
-  const stitchHasKey = Boolean(apiState.hasApiKey || $("apiKeyInput").value.trim());
-  const stitchHasProject = Boolean($("projectIdInput").value.trim() || apiState.projectId);
-  $("githubConnectionState").textContent = githubConfigured ? "已配置" : "尚未配置";
-  $("stitchConnectionState").textContent = stitchHasKey && stitchHasProject ? "已配置" : "尚未配置";
 }
 
 async function refreshApiState() {
