@@ -193,7 +193,8 @@ function translateUiText(value) {
 const originalTextNodes = new WeakMap();
 const originalAttributes = new WeakMap();
 Object.assign(I18N, {
-  "✓ Owner 有效：":"✓ Valid Owner: ",\n  "从当前 Stitch 页面获取 Project ID 失败：":"Failed to get Project ID from the current Stitch page: ",
+  "✓ Owner 有效：":"✓ Valid Owner: ", 
+  "从当前 Stitch 页面获取 Project ID 失败：":"Failed to get Project ID from the current Stitch page: ",
   "✓ 已选择：":"✓ Selected: ",
   "已加载 ":"Loaded ",
   " 个 Screens":" Screens",
@@ -265,7 +266,7 @@ function initializeUiLanguage() {
     if (record.type === "characterData") translateTextNode(record.target);
     else if (record.type === "attributes") {
       const value = record.target.getAttribute(record.attributeName) || "";
-      if (/[\\u4e00-\\u9fff]/.test(value)) {
+      if (/[\u4e00-\u9fff]/.test(value)) {
         let values = originalAttributes.get(record.target);
         if (!values) { values = {}; originalAttributes.set(record.target, values); }
         values[record.attributeName] = value;
