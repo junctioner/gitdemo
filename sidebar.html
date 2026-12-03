@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stitch GitHub Sync v5</title>
+  <link rel="stylesheet" href="sidebar.css" />
+  <style>
+    :root{color-scheme:light;--ink:#202938;--muted:#687589;--line:#dce3ed;--soft:#f4f7fb;--blue:#2459c5;--blue-dark:#17459f;--blue-soft:#eaf1ff;--green:#16834a}
+    *{box-sizing:border-box}
+    body{margin:0;padding:12px;background:#f5f7fb;color:var(--ink);font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-width:280px}
+    .container{width:100%;max-width:720px;margin:0 auto}
+    .app-header{display:flex;align-items:center;gap:10px;padding:4px 2px 12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+    .brand{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--blue);color:#fff;font-size:17px;font-weight:800}
+    .brand-extension{background:transparent;border-radius:0}
+    .brand-extension-icon{display:block;width:38px;height:38px;object-fit:contain;border-radius:9px}
+    .app-header h1{font-size:16px;line-height:1.2;margin:0;font-weight:760}
+    .app-header p{font-size:11px;color:var(--muted);margin:4px 0 0}
+    .version{margin-left:auto;white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 8px;font-size:10px;color:var(--muted)}
+    .header-config-menu{margin-left:auto;position:relative;flex:none}
+    .header-config-btn{padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:#334155;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
+    .header-config-btn:hover,.header-config-btn[aria-expanded=true]{background:var(--blue-soft);border-color:#c8d8fb;color:var(--blue)}
+    .header-config-dropdown{position:absolute;z-index:50;right:0;top:calc(100% + 6px);width:172px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 28px #172b4d24}
+    .header-config-dropdown[hidden]{display:none}
+    .header-config-item{display:block;width:100%;padding:9px 10px;border:0;border-radius:6px;background:#fff;color:var(--ink);text-align:left;font-size:11px;cursor:pointer}
+    .header-config-item:hover{background:var(--blue-soft);color:var(--blue)}
+    .connection-configs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch;margin:0 0 10px}
+    .connection-config-block{min-width:0}
+    .connection-entry-card{user-select:none;-webkit-user-select:none;cursor:pointer;min-width:0;min-height:76px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:#fff;border:1px solid #e4e9f0;border-radius:13px;box-shadow:0 7px 24px #243b5b0a}
+    .connection-entry-info{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;min-width:0;white-space:nowrap}
+    .connection-entry-icon{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:10px;background:#edf2ff;color:#4168cf;font-size:20px}
+    .connection-entry-copy{min-width:0;white-space:nowrap}
+    .connection-entry-copy strong{font-size:12px;white-space:nowrap}
+    .connection-entry-status{display:block;margin-top:3px;color:var(--muted);font-size:10px;white-space:nowrap}
+    .connection-open-btn{flex:none;padding:7px 10px;border:1px solid #dce3ed;border-radius:7px;background:#fff;color:#334155;font-size:11px;font-weight:650;white-space:nowrap}
+    .connection-open-btn:hover{background:#f4f7fb}
+    .connection-panels{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0 0 10px}
+    .connection-area{display:none;min-width:0;margin:0 0 10px}
+    .connection-area.open{display:block}
+    .config-details{background:#fff;border:1px solid #e4e9f0;border-radius:13px;padding:16px;margin:0 0 10px;box-shadow:0 7px 24px #243b5b0a}
+    .connection-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}\n    .connection-panel-title{display:block;margin:0;font-size:13px;font-weight:750}\n    .config-close-btn{width:26px;height:26px;flex:none;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:6px;background:#fff;color:#64748b;font-size:18px;line-height:1;cursor:pointer}\n    .config-close-btn:hover{background:#f1f5f9;color:#1e293b;border-color:#cbd5e1}
+    @media(max-width:700px){.connection-configs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.connection-entry-card{gap:5px;padding:9px 7px;min-height:64px}.connection-entry-info{gap:5px}.connection-entry-icon{width:28px;height:28px;font-size:15px}.connection-entry-copy strong{font-size:10px}.connection-entry-status{font-size:9px}.connection-open-btn{padding:6px 5px;font-size:9px}}
+    .form-group{margin:8px 0}
+    label{display:block;font-size:11px;color:#536176;margin:7px 0 4px}
+    input[type=text],input[type=password],input[type=search],select{width:100%;min-width:0;height:34px;padding:7px 9px;border:1px solid #cfd8e5;border-radius:6px;background:#fff;color:var(--ink);font-size:12px}
+    input:focus,select:focus{outline:2px solid #b9ceff;outline-offset:0;border-color:var(--blue)}
+    input:disabled,button:disabled{opacity:.5;cursor:not-allowed}
+    .repo-picker{position:relative;display:flex;gap:6px}
+    .repo-picker input{flex:1}
+    .repo-options{position:absolute;z-index:20;top:calc(100% + 3px);left:0;right:0;max-height:210px;overflow:auto;background:#fff;border:1px solid #cfd8e5;border-radius:7px;box-shadow:0 8px 22px #172b4d24;padding:4px}
+    .repo-options[hidden]{display:none}
+    .repo-option{display:flex;width:100%;flex-direction:column;align-items:flex-start;background:#fff;color:var(--ink);text-align:left;padding:7px;border-radius:5px}
+    .repo-option:hover,.repo-option.active{background:var(--blue-soft)}
+    .repo-option-name{font-size:12px;font-weight:650;overflow-wrap:anywhere}
+    .repo-option small{font-size:10px;color:var(--muted)}
+    .repo-empty{padding:8px;color:var(--muted);font-size:11px}
+    .field-status,.hint{display:block;font-size:10px;line-height:1.45;color:var(--muted);margin-top:4px}
+    .field-status.error{color:#c23535}
+    .status{padding:7px 9px;border:1px solid #d7e4fa;background:#edf4ff;border-radius:7px;color:#244f9c;font-size:11px;overflow-wrap:anywhere;margin:0 0 10px}
+    .status.error{border-color:#f2cccc;background:#fff1f1;color:#b42318}
+    .tabbar{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#e9eef6;border:1px solid var(--line);border-radius:9px;margin:8px 0 10px}
+    .tab-btn{min-height:36px;padding:7px 5px;background:transparent;color:#526078;border-radius:6px;font-size:12px;font-weight:700}
+    .tab-btn[aria-selected=true]{background:#fff;color:var(--blue);box-shadow:0 1px 3px #1d35551c}
+    .tab-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px;min-width:0}
+    .tab-panel[hidden]{display:none!important}
+    .tab-panel:not([hidden]){display:block!important}
+    .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+    .panel-heading h2{font-size:13px;margin:0;font-weight:750}
+    .section-card{border:1px solid var(--line);border-radius:8px;padding:9px;background:#fbfcfe;margin:9px 0}
+    .section-title{font-size:12px;font-weight:700;margin:0 0 7px}
+    .section-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 6px}
+    .btn-primary,.btn-secondary,.btn-small{border:0;border-radius:6px;font-size:11px;font-weight:700;padding:8px 10px}
+    .btn-primary{background:var(--blue);color:#fff}
+    .btn-primary:hover{background:var(--blue-dark)}
+    .btn-secondary{background:#e9eef6;color:#334155}
+    .btn-small{background:var(--blue-soft);color:var(--blue);padding:6px 8px;white-space:nowrap}
+    .full{width:100%;margin-top:8px}
+    .form-row{display:flex;gap:7px;margin-top:8px}
+    .form-row>*{flex:1;min-width:0}
+    .file-list{max-height:190px;overflow:auto;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px;margin:7px 0}
+    .file-item{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid #eef1f5}
+    .file-item:last-child{border-bottom:0}
+    .file-item label{margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;color:var(--ink)}
+    .file-size{font-size:10px;color:#8792a3;white-space:nowrap}
+    .pending-upload-list{display:grid;gap:6px;max-height:220px;overflow:auto;margin:7px 0}
+    .pending-upload-item{display:grid;grid-template-columns:minmax(0,1fr) 104px auto;align-items:center;gap:6px;padding:7px;border:1px solid var(--line);border-radius:6px;background:#fff}
+    .pending-upload-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+    .pending-upload-type{height:30px!important;padding:4px!important;font-size:10px!important}
+    .screens-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 5px}
+    .reference-docs-list{display:grid;gap:6px;margin:6px 0}
+    .reference-doc-card{padding:8px;border:1px solid #d8e4fa;border-radius:7px;background:#f2f6ff}
+    .reference-doc-title{font-size:11px;font-weight:700;color:#244f9c;overflow-wrap:anywhere}
+    .reference-doc-meta{font-size:10px;color:var(--muted);margin-top:3px}
+    .reference-doc-preview{font-size:10px;color:#536176;white-space:pre-wrap;overflow:hidden;max-height:65px;margin-top:5px}\n    .export-item{display:flex;align-items:flex-start;gap:8px;padding:7px 2px;border-bottom:1px solid #eef1f5}\n    .export-item:last-child{border-bottom:0}\n    .export-item label{flex:1;min-width:0;margin:0;cursor:pointer;color:var(--ink);overflow-wrap:anywhere}\n    .export-item-meta{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+    .export-selection-toolbar{align-items:center;justify-content:flex-start}
+    .export-select-all-label{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-size:11px;font-weight:650;cursor:pointer;white-space:nowrap}
+    .export-select-all-label input{margin:0}
+    .export-tree-folder{border-bottom:1px solid #eef1f5}
+    .export-tree-folder:last-child{border-bottom:0}
+    .export-tree-summary{display:flex;align-items:center;gap:8px;min-height:36px;padding:5px 3px;cursor:pointer;list-style:none}
+    .export-tree-summary::-webkit-details-marker{display:none}
+    .export-tree-summary::before{content:"▸";width:10px;color:#718096;font-size:12px}
+    .export-tree-folder[open]>.export-tree-summary::before{content:"▾"}
+    .export-tree-summary input{margin:0;flex:none}
+    .export-tree-folder-name{font-size:11px;font-weight:700;color:#334155;flex:1;min-width:0}
+    .export-tree-count{font-size:10px;color:var(--muted);white-space:nowrap}
+    .export-tree-children{margin-left:13px;padding-left:10px;border-left:1px solid #dce3ed}
+    .export-tree-children>.export-tree-folder>.export-tree-summary{min-height:32px}
+    .export-tree-leaf{padding-left:4px}
+    .log{margin-top:8px;padding:9px;background:#172235;color:#c7d7f4;border-radius:7px;font:10px/1.5 ui-monospace,monospace;max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+    .footer-note{font-size:10px;line-height:1.5;color:var(--muted);margin:9px 1px 0}
+    @media(max-width:360px){body{padding:8px}.connection-card{padding:8px}.connection-desc{max-width:105px}.tab-btn{font-size:11px}.pending-upload-item{grid-template-columns:minmax(0,1fr) 90px auto}}
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="app-header">
+      <div class="brand brand-extension" aria-hidden="true">
+        <img src="icons/icon-48.png" alt="" class="brand-extension-icon">
+      </div>
+      <div>
+        <h1>GitHub Stitch Sync</h1>
+        <p>项目资料与界面设计双向同步工作台</p>
+      </div>
+      
+      <div class="header-config-menu">
+        <button type="button" id="headerConfigBtn" class="header-config-btn" aria-haspopup="true" aria-expanded="false" aria-controls="headerConfigDropdown">⚙ 配置</button>
+        <div id="headerConfigDropdown" class="header-config-dropdown" role="menu" hidden>
+          <button type="button" class="header-config-item" data-config-target="githubConnectionArea" role="menuitem">GitHub 连接配置</button>
+          <button type="button" class="header-config-item" data-config-target="stitchConnectionArea" role="menuitem">Stitch 连接配置</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="statusBar" class="status" role="status" aria-live="polite">等待操作…</div>
+
+    <div class="connection-panels">
+      <section id="githubConnectionArea" class="connection-area config-details" aria-label="GitHub 连接配置">
+        <div class="connection-panel-heading"><strong class="connection-panel-title">GitHub 连接配置</strong><button type="button" class="config-close-btn" data-close-config="githubConnectionArea" aria-label="关闭 GitHub 连接配置" title="关闭">×</button></div>
+        <div class="form-group">
+          <label for="ghOwner">Owner / 组织（输入后自动加载仓库）</label>
+          <input type="text" id="ghOwner" placeholder="GitHub 用户名或组织名" />
+          <small id="ownerStatus" class="field-status">Owner 变化时自动加载仓库列表</small>
+        </div>
+        <div class="form-group">
+          <label for="ghToken">Personal Access Token（可选；为空时只加载公开仓库）</label>
+          <input type="password" id="ghToken" autocomplete="off" placeholder="GitHub PAT" />
+          <small class="field-status">填写后可加载有权限访问的仓库</small>
+        </div>
+        <div class="form-group">
+          <label for="ghRepo">仓库（Owner 加载后启用）</label>
+          <div class="repo-picker">
+            <input type="text" id="ghRepo" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="repoOptions" placeholder="输入仓库名或关键字" disabled />
+            <button type="button" id="loadReposBtn" class="btn-small" disabled>加载仓库</button>
+            <div id="repoOptions" class="repo-options" role="listbox" hidden></div>
+          </div>
+          <small id="repoStatus" class="field-status">请先验证 Owner</small>
+        </div>
+        <div class="form-group">
+          <label for="ghBranch">分支（选择仓库后自动加载）</label>
+          <input type="text" id="ghBranch" list="branchOptions" value="main" placeholder="选择或输入分支" disabled />
+          <datalist id="branchOptions"></datalist>
+          <small id="branchStatus" class="field-status">请先验证仓库</small>
+        </div>
+        <button id="saveConfigBtn" class="btn-primary full" type="button">保存 GitHub 配置</button>
+      </section>
+
+      <section id="stitchConnectionArea" class="connection-area config-details" aria-label="Stitch 连接配置">
+        <div class="connection-panel-heading"><strong class="connection-panel-title">Stitch 连接配置</strong><button type="button" class="config-close-btn" data-close-config="stitchConnectionArea" aria-label="关闭 Stitch 连接配置" title="关闭">×</button></div>
+        <div id="authStatus" class="hint">正在读取 API 配置…</div>
+        <div class="form-group">
+          <label for="apiKeyInput">Stitch API Key</label>
+          <input type="password" id="apiKeyInput" autocomplete="off" placeholder="输入 Google Stitch API Key" />
+        </div>
+        <div class="form-group">
+          <label for="projectIdInput">Stitch Project ID（随手记 App）</label>
+          <input type="text" id="projectIdInput" autocomplete="off" placeholder="可从 Stitch 项目页自动获取，也可手动输入" />
+        </div>
+        <button id="saveApiBtn" class="btn-primary full" type="button">保存 Stitch 配置</button>
+      </section>
+    </div>
+
+    <nav class="tabbar" role="tablist" aria-label="同步方向">
+      <button type="button" id="tabA" class="tab-btn" role="tab" aria-selected="true" aria-controls="viewA" tabindex="0">GitHub → Stitch</button>
+      <button type="button" id="tabB" class="tab-btn" role="tab" aria-selected="false" aria-controls="viewB" tabindex="-1">Stitch → GitHub</button>
+    </nav>
+
+    <section id="viewA" class="tab-panel" role="tabpanel" aria-labelledby="tabA">
+      <div class="panel-heading">
+        <h2>GitHub 文件导入 Stitch</h2>
+        <button id="loadFilesBtn" class="btn-small" type="button">刷新文件</button>
+      </div>
+      <div class="section-card">
+        <div class="section-title">1. GitHub 仓库文件</div>
+        <p class="hint">选择仓库中的资料，加入待上传清单；支持 Markdown、文本、JSON、HTML 和图片。</p>
+        <div id="fileList" class="file-list"><p class="hint">请先配置 GitHub 并刷新文件列表</p></div>
+
+      </div>
+<div class="section-card">
+        <div class="section-header">
+          <div class="section-title">2. 待上传文件</div>
+          <span id="pendingUploadCount" class="hint">0 个文件</span>
+        </div>
+        <div id="pendingUploadList" class="pending-upload-list"><p class="hint">勾选 GitHub 文件后，会自动加入列表</p></div>
+        <button id="uploadPendingBtn" class="btn-primary full" type="button">上传所选文件到 Stitch</button>
+      </div>
+      <div class="section-card">
+        <div class="screens-toolbar">
+          <strong>设计参考资料（画布文本节点）</strong>
+          <span id="referenceDocsCount" class="hint">尚未加载</span>
+        </div>
+        <div id="referenceDocsList" class="reference-docs-list"><p class="hint">导入后会显示在这里</p></div>
+      </div>
+      <p class="footer-note">Markdown、TXT、JSON 等资料作为设计上下文导入；HTML 与图片作为 Screen 上传。文件类型会按扩展名自动识别，也可以在待上传列表中逐项调整。</p>
+    </section>
+
+    <section id="viewB" class="tab-panel" role="tabpanel" aria-labelledby="tabB" hidden>
+      <div class="panel-heading">
+        <h2>Stitch 产物导出 GitHub</h2>
+      </div>
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">1. Stitch 项目可导出产物</div>
+          <button id="refreshProjectExportBtn" class="btn-small" type="button">加载列表</button>
+        </div>
+        <div id="exportItemsStatus" class="hint">尚未加载项目产物，点击“加载列表”读取</div>
+        <div class="form-row export-selection-toolbar">
+          <label class="export-select-all-label" for="selectAllExportCheckbox"><input id="selectAllExportCheckbox" type="checkbox" /> 全选 / 反选</label>
+          <span id="exportItemsCount" class="hint">0 项</span>
+        </div>
+        <div id="exportItemsList" class="file-list"><p class="hint">请刷新 Stitch 项目产物列表</p></div>
+        <small class="hint">Screens 可分别导出 HTML 和截图；设计参考资料按文本文件导出。</small>
+      </div>
+      <div class="section-card">
+        <div class="section-title">2. GitHub 保存位置</div>
+        <label for="exportPath">目标目录</label>
+        <input type="text" id="exportPath" placeholder="例如 designs/stitch-export" />
+        <small class="hint">所选产物会按类型生成文件名并保存到此目录；留空时使用 stitch-exports。</small>
+      </div>
+      <button id="exportToGithubBtn" class="btn-primary full" type="button">导出所选产物到 GitHub</button>
+    </section>
+
+    <section class="section-card" aria-label="执行日志">
+      <div class="section-header">
+        <strong>执行日志</strong>
+        <span class="hint">同步操作记录</span>
+      </div>
+      <div id="apiLog" class="log">等待操作…</div>
+    </section>
+
+    <!-- Screens 列表按当前界面要求不展示；保留隐藏节点以兼容现有脚本。 -->
+    <div hidden>
+      <button id="refreshScreensBtn" type="button">刷新列表</button>
+      <div id="screensStatus"></div>
+      <div id="screensList"></div>
+    </div>
+  </main>
+
+  <script src="sidebar.js"></script>
+</body>
+</html>
