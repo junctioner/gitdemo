@@ -1087,22 +1087,62 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
+  const connectionTargets = ["githubConnectionArea", "stitchConnectionArea"];
+  function showConnectionConfig(targetId, visible = true) {
+    connectionTargets.forEach(id => {
+      const target = document.getElementById(id);
+      const isVisible = id === targetId && visible;
+      target?.classList.toggle("open", isVisible);
+      const trigger = document.querySelector('[data-open="' + id + '"]');
+      if (trigger) {
+        trigger.setAttribute("aria-expanded", String(isVisible));
+        const service = id === "githubConnectionArea" ? "GitHub" : "Stitch";
+        trigger.title = (isVisible ? "隐藏 " : "显示 ") + service + " 连接配置";
+      }
+    });
+  }
+
   document.querySelectorAll("[data-open]").forEach(button => {
-    const target = document.getElementById(button.dataset.open);
-    if (!target) return;
-    target.classList.remove("open");
-    button.setAttribute("aria-expanded", "false");
-    const service = button.dataset.open === "githubConnectionArea" ? "GitHub" : "Stitch";
-    button.title = `显示 ${service} 连接配置`;
+    const targetId = button.dataset.open;
+    showConnectionConfig("", false);
     button.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
-      const expanded = target.classList.toggle("open");
-      button.setAttribute("aria-expanded", String(expanded));
-      const service = button.dataset.open === "githubConnectionArea" ? "GitHub" : "Stitch";
-      button.title = `${expanded ? "隐藏" : "显示"} ${service} 连接配置`;
+      const target = document.getElementById(targetId);
+      showConnectionConfig(targetId, !target?.classList.contains("open"));
     });
   });
+
+  const configMenuButton = $("headerConfigBtn");
+  const configDropdown = $("headerConfigDropdown");
+  if (configMenuButton && configDropdown) {
+    configMenuButton.addEventListener("click", event => {
+      event.stopPropagation();
+      const willOpen = configDropdown.hidden;
+      configDropdown.hidden = !willOpen;
+      configMenuButton.setAttribute("aria-expanded", String(willOpen));
+    });
+    configDropdown.querySelectorAll("[data-config-target]").forEach(item => {
+      item.addEventListener("click", event => {
+        event.stopPropagation();
+        showConnectionConfig(item.dataset.configTarget, true);
+        configDropdown.hidden = true;
+        configMenuButton.setAttribute("aria-expanded", "false");
+      });
+    });
+    document.addEventListener("click", event => {
+      if (!event.target.closest(".header-config-menu")) {
+        configDropdown.hidden = true;
+        configMenuButton.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        configDropdown.hidden = true;
+        configMenuButton.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
 
   ["ghOwner", "ghRepo", "ghBranch", "apiKeyInput", "projectIdInput"].forEach(id => {
     $(id).addEventListener("input", updateConnectionStatus);
