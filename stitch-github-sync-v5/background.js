@@ -79,7 +79,7 @@ async function githubRequest(url, token, options = {}) {
 
 async function validateOwner({ token, owner }) {
   try {
-    if (!owner) throw new Error("请先填写 Owner");
+    if (!owner) throw new Error("Enter an Owner first");
     let data,
       type = "User";
     try {
@@ -106,7 +106,7 @@ async function validateOwner({ token, owner }) {
 
 async function validateRepo({ token, owner, repo }) {
   try {
-    if (!owner || !repo) throw new Error("请填写 Owner 和仓库名称");
+    if (!owner || !repo) throw new Error("Enter Owner and repository name");
     const data = await (
       await githubRequest(
         `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
@@ -114,7 +114,7 @@ async function validateRepo({ token, owner, repo }) {
       )
     ).json();
     if (data.owner.login.toLowerCase() !== owner.toLowerCase())
-      throw new Error("仓库不属于当前 Owner");
+      throw new Error("Repository does not belong to this Owner");
     return {
       success: true,
       repo: {
@@ -145,7 +145,7 @@ async function listBranches({ token, owner, repo }) {
 
 async function listUserRepos({ token, owner }) {
   try {
-    if (!owner) throw new Error("请先填写 Owner");
+    if (!owner) throw new Error("Enter an Owner first");
     const repos = [];
     let endpoint = `https://api.github.com/users/${encodeURIComponent(owner)}/repos`;
     try {
@@ -198,7 +198,7 @@ async function getFileContent({ token, owner, repo, path, sha, branch = "main" }
       const tree = await getRepoTree({ token, owner, repo, branch });
       if (!tree.success) throw new Error(tree.error);
       const match = tree.files.find((f) => f.path === path);
-      if (!match) throw new Error(`未找到文件: ${path}`);
+      if (!match) throw new Error(`File not found: ${path}`);
       fileSha = match.sha;
     }
     const data = await (
@@ -207,7 +207,7 @@ async function getFileContent({ token, owner, repo, path, sha, branch = "main" }
         token
       )
     ).json();
-    if (!data.content) throw new Error(`文件为空或超过 GitHub Blob API 限制: ${path}`);
+    if (!data.content) throw new Error(`File is empty or exceeds the GitHub Blob API limit: ${path}`);
     return {
       success: true,
       name: path.split("/").pop(),
@@ -228,7 +228,7 @@ async function pushFileToRepo({ token, owner, repo, path, content, base64Content
       headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" },
     });
     if (check.ok) sha = (await check.json()).sha;
-    else if (check.status !== 404) throw new Error(`检查目标文件失败: HTTP ${check.status}`);
+    else if (check.status !== 404) throw new Error(`Failed to check target file: HTTP ${check.status}`);
     let encodedContent = base64Content;
     if (!encodedContent) {
       const bytes = new TextEncoder().encode(content || "");
@@ -314,10 +314,10 @@ function getUploadType(fileName) {
 async function uploadOneStitchFile(file, projectId, apiKey) {
   const type = getUploadType(file.fileName);
   if (!type) {
-    throw new Error("不支持的文件类型：" + file.fileName + "。请使用 HTML、PNG、JPG 或 WEBP；Markdown 请先转换为 HTML。");
+    throw new Error("Unsupported file type: " + file.fileName + ". Use HTML, PNG, JPG, or WEBP; convert Markdown to HTML first.");
   }
   if (!(file.arrayBuffer instanceof ArrayBuffer)) {
-    throw new Error("文件数据格式无效：" + file.fileName);
+    throw new Error("Invalid file data format: " + file.fileName);
   }
 
   const screen = {
@@ -394,7 +394,7 @@ async function mcpPost(apiKey, body, sessionId = "") {
   for (let i = dataLines.length - 1; i >= 0; i--) {
     try { const parsed = JSON.parse(dataLines[i]); parsed._sessionId = responseSessionId; return parsed; } catch (_) {}
   }
-  throw new Error("Stitch MCP 返回了无法识别的数据：" + responseText.slice(0, 180));
+  throw new Error("Unrecognized data returned by Stitch MCP: " + responseText.slice(0, 180));
 }
 
 function parseMcpToolPayload(envelope, toolName) {
@@ -404,7 +404,7 @@ function parseMcpToolPayload(envelope, toolName) {
   const payload = envelope && envelope.result ? envelope.result : envelope;
   if (payload && payload.isError) {
     const message = (payload.content || []).map((item) => item.text || "").join("\n");
-    throw new Error(message || "Stitch " + toolName + " 调用失败");
+    throw new Error(message || "Stitch " + toolName + " call failed");
   }
   if (payload && payload.structuredContent) return payload.structuredContent;
   if (payload && Array.isArray(payload.content)) {
@@ -447,19 +447,19 @@ async function uploadDesignContextFiles({ projectId, files = [] }) {
     const cfg = await getAuthConfig();
     const apiKey = cfg.stitchApiKey || "";
     const targetProject = String(projectId || cfg.stitchApiProjectId || "").trim();
-    if (!apiKey) throw new Error("请先填写并保存 Stitch API Key");
-    if (!targetProject) throw new Error("请先填写 Stitch Project ID");
-    if (!Array.isArray(files) || files.length === 0) throw new Error("没有可导入的资料");
+    if (!apiKey) throw new Error("Enter and save the Stitch API Key first");
+    if (!targetProject) throw new Error("Enter the Stitch Project ID first");
+    if (!Array.isArray(files) || files.length === 0) throw new Error("No materials to import");
 
     const results = [];
     for (const file of files) {
       try {
         if (!/\.(md|markdown|txt|json)$/i.test(file.fileName || "")) {
-          throw new Error("设计上下文仅支持 Markdown、TXT、JSON 资料");
+          throw new Error("Design context supports Markdown, TXT, and JSON only");
         }
-        if (!file.base64Content) throw new Error("文件内容为空");
+        if (!file.base64Content) throw new Error("File content is empty");
         const binary = atob(String(file.base64Content).replace(/\s/g, ""));
-        if (!binary.length) throw new Error("文件内容为空");
+        if (!binary.length) throw new Error("File content is empty");
         const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
         const sourceText = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
         const referenceText =
@@ -492,8 +492,8 @@ async function listProjectScreens({ projectId }) {
     const cfg = await getAuthConfig();
     const apiKey = cfg.stitchApiKey || "";
     const targetProject = String(projectId || cfg.stitchApiProjectId || "").trim();
-    if (!apiKey) throw new Error("请先填写并保存 Stitch API Key");
-    if (!targetProject) throw new Error("请先填写 Stitch Project ID");
+    if (!apiKey) throw new Error("Enter and save the Stitch API Key first");
+    if (!targetProject) throw new Error("Enter the Stitch Project ID first");
 
     const initialized = await mcpPost(apiKey, {
       jsonrpc: "2.0",
@@ -526,7 +526,7 @@ async function listProjectScreens({ projectId }) {
     const payload = result.result || result;
     if (payload.isError) {
       const message = (payload.content || []).map((item) => item.text || "").join("\n");
-      throw new Error(message || "Stitch list_screens 调用失败");
+      throw new Error(message || "Stitch list_screens call failed");
     }
     let data = payload.structuredContent;
     if (!data && Array.isArray(payload.content)) {
@@ -555,7 +555,7 @@ async function listProjectScreens({ projectId }) {
           const heading = content.match(/^#\\s+(.+)$/m);
           return {
             id: item.id || "",
-            title: item.label || (heading && heading[1]) || "设计参考资料",
+            title: item.label || (heading && heading[1]) || "Design reference materials",
             content,
             type: item.type || "TEXT_INSTANCE",
           };
@@ -570,7 +570,7 @@ async function listProjectScreens({ projectId }) {
       screens: screens.map((screen) => ({
         name: screen.name || "",
         screenId: screen.screenId || (screen.name || "").split("/").pop(),
-        title: screen.title || screen.name || "未命名 Screen",
+        title: screen.title || screen.name || "Untitled Screen",
         deviceType: screen.deviceType || "",
         screenshotUrl: screen.screenshot && screen.screenshot.downloadUrl
           ? screen.screenshot.downloadUrl : "",
@@ -588,13 +588,13 @@ async function uploadFiles({ projectId, files = [] }) {
   const apiKey = cfg.stitchApiKey || "";
   const targetProject = projectId || cfg.stitchApiProjectId || "";
   if (!apiKey) {
-    return { success: false, error: "请先填写并保存 Stitch API Key", results: [] };
+    return { success: false, error: "Enter and save the Stitch API Key first", results: [] };
   }
   if (!targetProject) {
-    return { success: false, error: "请先填写 Stitch Project ID", results: [] };
+    return { success: false, error: "Enter the Stitch Project ID first", results: [] };
   }
   if (!Array.isArray(files) || files.length === 0) {
-    return { success: false, error: "没有可上传的文件", results: [] };
+    return { success: false, error: "No files to upload", results: [] };
   }
 
   const results = [];
