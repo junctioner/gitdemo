@@ -409,8 +409,8 @@ async function fetchStitchData() {
 }
 function safeExportName(value) {
   return String(value || "stitch-export")
-    .replace(/[\\\\/:*?"<>|\\r\\n]+/g, "-")
-    .replace(/\\s+/g, "-")
+    .replace(/[\\\/:*?"<>|\r\n]+/g, "-")
+    .replace(/\s+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^[-.]+|[-.]+$/g, "")
     .slice(0, 100) || "stitch-export";
@@ -431,7 +431,7 @@ async function exportSelectedProjectItems() {
   const config = await getConfig();
   if (!config) return;
   if (!config.token) return setStatus("导出到 GitHub 需要填写 Personal Access Token", true);
-  const directory = ($("exportPath").value.trim() || "stitch-exports").replace(/^\\/+|\\/+$/g, "");
+  const directory = ($("exportPath").value.trim() || "stitch-exports").replace(/^\/+|\/+$/g, "");
   const button = $("exportToGithubBtn");
   button.disabled = true;
   const originalText = button.textContent;
