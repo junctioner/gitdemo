@@ -199,6 +199,14 @@ const I18N = {
   "View preview image": "查看预览图",
   "Waiting for an action…": "等待操作…",
   "Waiting to load repository list": "等待加载仓库列表",
+  "Asset download timed out after 30 seconds": "产物下载在 30 秒后超时",
+  "File exceeds the extension's 25 MB per-file export limit": "文件超过扩展设定的单文件 25 MB 导出上限",
+  "File exceeds the extension's 25 MB per-file upload limit": "文件超过扩展设定的单文件 25 MB 上传上限",
+  "The asset URL is not from an approved Google download host": "产物下载地址不属于允许的 Google 下载域名",
+  "Uploading…": "正在上传…",
+  "Exporting…": "正在导出…",
+  "Skipped oversized file (25 MB limit): ": "跳过超大文件（25 MB 限制）：",
+  "No supported files within the 25 MB upload limit": "没有符合 25 MB 上传限制的受支持文件",
 };
 function translateUiText(value) {
   if (currentUiLanguage !== "zh" || !value) return value;
@@ -241,7 +249,11 @@ function translateUiText(value) {
     [/^Project (.+) · (\d+) design reference materials · (\d+) Screens$/, "项目 $1 · $2 份设计参考资料 · $3 个 Screens"],
     [/^Export complete: (\d+) \/ (\d+) items successful$/, "导出完成：成功 $1 / $2 项"],
     [/^Added to upload queue; total: (\d+) files$/, "已加入待上传列表；当前共 $1 个文件"],
-    [/^Refreshed project Screens: (\d+)$/, "已刷新项目屏幕列表，共 $1 个"]
+    [/^Refreshed project Screens: (\d+)$/, "已刷新项目屏幕列表，共 $1 个"],
+    [/^Request timed out after (\d+) seconds$/, "请求在 $1 秒后超时"],
+    [/^Skipped oversized file \\(25 MB limit\\): (.*)$/, "跳过超大文件（25 MB 限制）：$1"],
+    [/^Uploading… · (.*)$/, "正在上传… · $1"],
+    [/^Exporting… (.*)$/, "正在导出… $1"]
   ];
   for (const [pattern, replacement] of patterns) {
     if (pattern.test(value)) return value.replace(pattern, replacement);
