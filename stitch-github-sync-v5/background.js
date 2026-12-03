@@ -65,7 +65,14 @@ function fetchWithTimeout(url, options = {}, timeoutMs = 30000) {
       for (const methodName of ["json", "text", "arrayBuffer", "blob", "formData"]) {
         if (typeof response[methodName] !== "function") continue;
         const consume = response[methodName].bind(response);
-        response[methodName] = (...args) => consume(...args).finally(clearTimer);
+        response[methodName] = (...args) => consume(...args)
+          .catch((error) => {
+            if (error && error.name === "AbortError") {
+              throw new Error("Request timed out after " + Math.round(timeoutMs / 1000) + " seconds");
+            }
+            throw error;
+          })
+          .finally(clearTimer);
       }
       if (!body) clearTimer();
       return response;
