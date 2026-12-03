@@ -416,7 +416,7 @@ function parseMcpToolPayload(envelope, toolName) {
   return payload || {};
 }
 
-async function callStitchMcpTool(apiKey, toolName, args) {
+async function createStitchMcpSession(apiKey) {
   const initialized = await mcpPost(apiKey, {
     jsonrpc: "2.0",
     id: 1,
@@ -424,22 +424,34 @@ async function callStitchMcpTool(apiKey, toolName, args) {
     params: {
       protocolVersion: "2025-03-26",
       capabilities: {},
-      clientInfo: { name: "github-stitch-sync", version: "2.3.0" },
+      clientInfo: { name: "github-stitch-sync", version: "2.6.0" },
     },
   });
+  if (initialized.error) {
+    throw new Error(initialized.error.message || JSON.stringify(initialized.error));
+  }
+
   const sessionId = initialized._sessionId || "";
   await mcpPost(apiKey, {
     jsonrpc: "2.0",
     method: "notifications/initialized",
     params: {},
   }, sessionId);
-  const response = await mcpPost(apiKey, {
-    jsonrpc: "2.0",
-    id: 2,
-    method: "tools/call",
-    params: { name: toolName, arguments: args },
-  }, sessionId);
-  return parseMcpToolPayload(response, toolName);
+
+  let requestId = 1;
+  return {
+    sessionId,
+    async callTool(toolName, args) {
+      requestId += 1;
+      const response = await mcpPost(apiKey, {
+        jsonrpc: "2.0",
+        id: requestId,
+        method: "tools/call",
+        params: { name: toolName, arguments: args },
+      }, sessionId);
+      return parseMcpToolPayload(response, toolName);
+    },
+  };
 }
 
 async function uploadDesignContextFiles({ projectId, files = [] }) {
@@ -451,6 +463,7 @@ async function uploadDesignContextFiles({ projectId, files = [] }) {
     if (!targetProject) throw new Error("Enter the Stitch Project ID first");
     if (!Array.isArray(files) || files.length === 0) throw new Error("No materials to import");
 
+    const session = await createStitchMcpSession(apiKey);
     const results = [];
     for (const file of files) {
       try {
@@ -466,11 +479,12 @@ async function uploadDesignContextFiles({ projectId, files = [] }) {
           "# 资料来源：" + String(file.fileName).replace(/[\r\n#]/g, " ") +
           "\n\n" + sourceText;
         const referenceBytes = new TextEncoder().encode(referenceText);
-        const result = await callStitchMcpTool(apiKey, "upload_design_md", {
+        const result = await session.callTool("upload_design_md", {
           projectId: targetProject,
           designMdBase64: bytesToBase64(referenceBytes.buffer),
         });
         results.push({
+          clientId: file.clientId || "",
           fileName: file.fileName,
           status: "success",
           instanceId: result.id || "",
@@ -478,10 +492,19 @@ async function uploadDesignContextFiles({ projectId, files = [] }) {
           label: result.label || file.fileName,
         });
       } catch (err) {
-        results.push({ fileName: file.fileName, status: "error", error: safeError(err) });
+        results.push({
+          clientId: file.clientId || "",
+          fileName: file.fileName,
+          status: "error",
+          error: safeError(err),
+        });
       }
     }
-    return { success: results.every((item) => item.status === "success"), projectId: targetProject, results };
+    return {
+      success: results.every((item) => item.status === "success"),
+      projectId: targetProject,
+      results,
+    };
   } catch (err) {
     return { success: false, error: safeError(err), results: [] };
   }
@@ -495,59 +518,15 @@ async function listProjectScreens({ projectId }) {
     if (!apiKey) throw new Error("Enter and save the Stitch API Key first");
     if (!targetProject) throw new Error("Enter the Stitch Project ID first");
 
-    const initialized = await mcpPost(apiKey, {
-      jsonrpc: "2.0",
-      id: 1,
-      method: "initialize",
-      params: {
-        protocolVersion: "2025-03-26",
-        capabilities: {},
-        clientInfo: { name: "github-stitch-sync", version: "2.3.0" },
-      },
-    });
-    const sessionId = initialized._sessionId || "";
-    await mcpPost(apiKey, {
-      jsonrpc: "2.0",
-      method: "notifications/initialized",
-      params: {},
-    }, sessionId);
-    const result = await mcpPost(apiKey, {
-      jsonrpc: "2.0",
-      id: 2,
-      method: "tools/call",
-      params: {
-        name: "list_screens",
-        arguments: { projectId: targetProject },
-      },
-    }, sessionId);
-    if (result.error) {
-      throw new Error(result.error.message || JSON.stringify(result.error));
-    }
-    const payload = result.result || result;
-    if (payload.isError) {
-      const message = (payload.content || []).map((item) => item.text || "").join("\n");
-      throw new Error(message || "Stitch list_screens call failed");
-    }
-    let data = payload.structuredContent;
-    if (!data && Array.isArray(payload.content)) {
-      const item = payload.content.find((part) => part.type === "text" && part.text);
-      if (item) {
-        try { data = JSON.parse(item.text); } catch (_) {}
-      }
-    }
-    const screens = data && Array.isArray(data.screens) ? data.screens : [];
+    const session = await createStitchMcpSession(apiKey);
+    const screenData = await session.callTool("list_screens", { projectId: targetProject });
+    const screens = screenData && Array.isArray(screenData.screens) ? screenData.screens : [];
+
     let referenceDocs = [];
     try {
-      const projectEnvelope = await mcpPost(apiKey, {
-        jsonrpc: "2.0",
-        id: 3,
-        method: "tools/call",
-        params: {
-          name: "get_project",
-          arguments: { name: "projects/" + targetProject },
-        },
-      }, sessionId);
-      const projectData = parseMcpToolPayload(projectEnvelope, "get_project");
+      const projectData = await session.callTool("get_project", {
+        name: "projects/" + targetProject,
+      });
       referenceDocs = (projectData.screenInstances || [])
         .filter((item) => item && (item.type === "TEXT_INSTANCE" || item.textContent))
         .map((item) => {
@@ -563,6 +542,7 @@ async function listProjectScreens({ projectId }) {
     } catch (_) {
       // Screen listing remains useful even if this Stitch account does not expose project instances.
     }
+
     return {
       success: true,
       projectId: targetProject,
@@ -601,9 +581,9 @@ async function uploadFiles({ projectId, files = [] }) {
   for (const file of files) {
     try {
       const result = await uploadOneStitchFile(file, targetProject, apiKey);
-      results.push({ fileName: file.fileName, status: "success", screenId: result.screenId });
+      results.push({ clientId: file.clientId || "", fileName: file.fileName, status: "success", screenId: result.screenId });
     } catch (err) {
-      results.push({ fileName: file.fileName, status: "error", error: safeError(err) });
+      results.push({ clientId: file.clientId || "", fileName: file.fileName, status: "error", error: safeError(err) });
     }
   }
   return { success: results.every((item) => item.status === "success"), results };
