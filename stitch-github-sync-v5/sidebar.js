@@ -265,7 +265,7 @@ function checkedItems() {
 }
 const githubFileLoadTokens = new Map();
 
-async function handleGithubFileSelection(checkbox) {
+function handleGithubFileSelection(checkbox) {
   const path = checkbox.value;
   const key = "github:" + path;
   const token = (githubFileLoadTokens.get(path) || 0) + 1;
@@ -278,32 +278,22 @@ async function handleGithubFileSelection(checkbox) {
     return;
   }
 
-  try {
-    const config = await getConfig();
-    if (!config) {
-      checkbox.checked = false;
-      return;
-    }
-    apiLog("正在读取 GitHub 文件：" + path);
-    const result = await browser.runtime.sendMessage({
-      action: "GITHUB_GET_FILE",
-      payload: { ...config, path, sha: checkbox.dataset.sha || "" },
-    });
-    if (githubFileLoadTokens.get(path) !== token || !checkbox.checked) return;
-    if (!result || !result.success) throw new Error(result?.error || "读取文件失败：" + path);
-
-    addPendingFiles([{
+  // Selection is metadata-only. File content is fetched in one upload phase later.
+  if (!pendingUploads.some((item) => item.key === key)) {
+    pendingUploads.push({
       fileName: path,
       title: path,
       mimeType: "",
-      arrayBuffer: base64ToArrayBuffer(result.base64Content),
-    }], "github");
-  } catch (error) {
-    if (githubFileLoadTokens.get(path) === token) {
-      checkbox.checked = false;
-      apiLog("加入待上传列表失败：" + (error.message || String(error)));
-    }
+      arrayBuffer: null,
+      githubPath: path,
+      githubSha: checkbox.dataset.sha || "",
+      key,
+      source: "github",
+      uploadType: getDefaultUploadType(path),
+    });
   }
+  renderPendingUploads();
+  apiLog("已加入待上传列表（尚未下载）：" + path);
 }
 
 function renderFiles(files, selected = []) {
@@ -808,18 +798,60 @@ function addPendingFiles(files, source) {
   renderPendingUploads();
   apiLog("已加入待上传列表；当前共 " + pendingUploads.length + " 个文件");
 }
+async function downloadPendingGithubFiles(items) {
+  const githubItems = items.filter((item) => item.source === "github" && !item.arrayBuffer);
+  if (!githubItems.length) return items;
+
+  const config = await getConfig();
+  if (!config) throw new Error("GitHub 配置无效，无法下载待上传文件");
+
+  apiLog("开始从 GitHub 批量读取 " + githubItems.length + " 个文件…");
+  const results = await Promise.all(githubItems.map(async (item) => {
+    const result = await browser.runtime.sendMessage({
+      action: "GITHUB_GET_FILE",
+      payload: { ...config, path: item.githubPath, sha: item.githubSha || "" },
+    });
+    if (!result || !result.success) {
+      throw new Error(item.githubPath + "： " + (result?.error || "下载失败"));
+    }
+    return {
+      key: item.key,
+      arrayBuffer: base64ToArrayBuffer(result.base64Content),
+      mimeType: result.mimeType || "",
+    };
+  }));
+
+  const downloadedByKey = new Map(results.map((item) => [item.key, item]));
+  return items.map((item) => {
+    const downloaded = downloadedByKey.get(item.key);
+    return downloaded ? { ...item, arrayBuffer: downloaded.arrayBuffer, mimeType: downloaded.mimeType } : item;
+  });
+}
+
 async function uploadPendingFiles() {
   if (!pendingUploads.length) return apiLog("待上传列表为空");
   if (!apiState.hasApiKey) return apiLog("请先填写并保存 Stitch API Key");
   const projectId = $("projectIdInput").value.trim() || apiState.projectId;
   if (!projectId) return apiLog("请先填写 Stitch Project ID");
-  const contextItems = pendingUploads.filter((item) => item.uploadType === "context");
-  const screenItems = pendingUploads.filter((item) => item.uploadType === "screen");
+
+  const supportedItems = pendingUploads.filter((item) => item.uploadType === "context" || item.uploadType === "screen");
   const unsupported = pendingUploads.filter((item) => item.uploadType === "unsupported");
   if (unsupported.length) apiLog("跳过不支持的文件：" + unsupported.map((x) => x.fileName).join("、"));
-  if (!contextItems.length && !screenItems.length) return apiLog("没有可上传的受支持文件");
+  if (!supportedItems.length) return apiLog("没有可上传的受支持文件");
+
+  const button = $("uploadPendingBtn");
+  button.disabled = true;
+  const originalText = button.textContent;
+  button.textContent = "正在下载并上传…";
   try {
+    // Fetch all selected GitHub files concurrently only after the upload button is pressed.
+    const readyItems = await downloadPendingGithubFiles(supportedItems);
+    apiLog("GitHub 文件读取完成，开始上传 Stitch…");
+
+    const contextItems = readyItems.filter((item) => item.uploadType === "context");
+    const screenItems = readyItems.filter((item) => item.uploadType === "screen");
     const completedKeys = [];
+
     if (contextItems.length) {
       const ok = await uploadDesignContextFiles(contextItems.map((item) => ({
         fileName: item.fileName,
@@ -834,10 +866,14 @@ async function uploadPendingFiles() {
       const ok = await uploadPreparedFiles(prepared, "待上传列表");
       if (ok) completedKeys.push(...screenItems.map((item) => item.key));
     }
+
     pendingUploads = pendingUploads.filter((item) => !completedKeys.includes(item.key));
     renderPendingUploads();
   } catch (error) {
-    apiLog("上传待处理文件失败：" + (error.message || String(error)));
+    apiLog("下载或上传待处理文件失败，文件仍保留在列表中：" + (error.message || String(error)));
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
   }
 }
 
