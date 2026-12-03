@@ -82,7 +82,7 @@
     .reference-doc-card{padding:8px;border:1px solid #d8e4fa;border-radius:7px;background:#f2f6ff}
     .reference-doc-title{font-size:11px;font-weight:700;color:#244f9c;overflow-wrap:anywhere}
     .reference-doc-meta{font-size:10px;color:var(--muted);margin-top:3px}
-    .reference-doc-preview{font-size:10px;color:#536176;white-space:pre-wrap;overflow:hidden;max-height:65px;margin-top:5px}
+    .reference-doc-preview{font-size:10px;color:#536176;white-space:pre-wrap;overflow:hidden;max-height:65px;margin-top:5px}\n    .export-item{display:flex;align-items:flex-start;gap:8px;padding:7px 2px;border-bottom:1px solid #eef1f5}\n    .export-item:last-child{border-bottom:0}\n    .export-item label{flex:1;min-width:0;margin:0;cursor:pointer;color:var(--ink);overflow-wrap:anywhere}\n    .export-item-meta{display:block;color:var(--muted);font-size:10px;margin-top:2px}
     .log{margin-top:8px;padding:9px;background:#172235;color:#c7d7f4;border-radius:7px;font:10px/1.5 ui-monospace,monospace;max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-word}
     .footer-note{font-size:10px;line-height:1.5;color:var(--muted);margin:9px 1px 0}
     @media(max-width:360px){body{padding:8px}.connection-card{padding:8px}.connection-desc{max-width:105px}.tab-btn{font-size:11px}.pending-upload-item{grid-template-columns:minmax(0,1fr) 90px auto}}
@@ -213,20 +213,26 @@
         <h2>Stitch 产物导出 GitHub</h2>
       </div>
       <div class="section-card">
-        <div class="section-title">Stitch 当前页面</div>
-        <p class="hint">请先在 Firefox 当前标签页打开需要导出的 Stitch 项目或设计页面。</p>
-        <div class="hint">导出时会从当前 Stitch 页面提取设计内容。</div>
+        <div class="section-header">
+          <div class="section-title">1. Stitch 项目可导出产物</div>
+          <button id="refreshProjectExportBtn" class="btn-small" type="button">刷新列表</button>
+        </div>
+        <div id="exportItemsStatus" class="hint">正在读取项目产物…</div>
+        <div class="form-row">
+          <button id="selectAllExportBtn" class="btn-secondary" type="button">全选</button>
+          <button id="clearExportSelectionBtn" class="btn-secondary" type="button">取消全选</button>
+          <span id="exportItemsCount" class="hint">0 项</span>
+        </div>
+        <div id="exportItemsList" class="file-list"><p class="hint">请刷新 Stitch 项目产物列表</p></div>
+        <small class="hint">Screens 可分别导出 HTML 和截图；设计参考资料按文本文件导出。</small>
       </div>
       <div class="section-card">
-        <div class="section-title">GitHub 保存位置</div>
-        <label for="exportPath">目标文件路径</label>
-        <input type="text" id="exportPath" placeholder="例如 designs/home.html" />
-        <small class="hint">留空时使用 Stitch 页面提供的建议文件名；填写目录或文件名可指定保存路径。</small>
+        <div class="section-title">2. GitHub 保存位置</div>
+        <label for="exportPath">目标目录</label>
+        <input type="text" id="exportPath" placeholder="例如 designs/stitch-export" />
+        <small class="hint">所选产物会按类型生成文件名并保存到此目录；留空时使用 stitch-exports。</small>
       </div>
-      <div class="form-row">
-        <button id="exportToGithubBtn" class="btn-primary" type="button">推送到 GitHub</button>
-        <button id="exportToLocalBtn" class="btn-secondary" type="button">保存到本地</button>
-      </div>
+      <button id="exportToGithubBtn" class="btn-primary full" type="button">导出所选产物到 GitHub</button>
     </section>
 
     <section class="section-card" aria-label="执行日志">
