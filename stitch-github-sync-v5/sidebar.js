@@ -541,13 +541,47 @@ function renderExportItems() {
     root.append(empty);
     return;
   }
-  projectExportItems.forEach((item) => {
+
+  const createFolder = (title, items, options = {}) => {
+    const folder = document.createElement("details");
+    folder.className = "export-tree-folder";
+    if (options.open) folder.open = true;
+    const summary = document.createElement("summary");
+    summary.className = "export-tree-summary";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = items.length > 0 && items.every((item) => item.selected);
+    checkbox.indeterminate = items.some((item) => item.selected) && !checkbox.checked;
+    checkbox.setAttribute("aria-label", "选择 " + title + " 下的全部产物");
+    checkbox.addEventListener("click", (event) => event.stopPropagation());
+    checkbox.addEventListener("change", () => {
+      items.forEach((item) => { item.selected = checkbox.checked; });
+      renderExportItems();
+    });
+    const label = document.createElement("span");
+    label.className = "export-tree-folder-name";
+    label.textContent = title;
+    const count = document.createElement("small");
+    count.className = "export-tree-count";
+    count.textContent = items.filter((item) => item.selected).length + " / " + items.length;
+    summary.append(checkbox, label, count);
+    folder.append(summary);
+    const children = document.createElement("div");
+    children.className = "export-tree-children";
+    folder.append(children);
+    return { folder, children };
+  };
+
+  const appendLeaf = (container, item) => {
     const row = document.createElement("div");
-    row.className = "export-item";
+    row.className = "export-item export-tree-leaf";
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = Boolean(item.selected);
-    checkbox.addEventListener("change", () => { item.selected = checkbox.checked; renderExportItems(); });
+    checkbox.addEventListener("change", () => {
+      item.selected = checkbox.checked;
+      renderExportItems();
+    });
     const label = document.createElement("label");
     const name = document.createElement("strong");
     name.textContent = item.title;
@@ -556,8 +590,29 @@ function renderExportItems() {
     meta.textContent = item.kindLabel + " · " + item.fileName;
     label.append(name, meta);
     row.append(checkbox, label);
-    root.append(row);
+    container.append(row);
+  };
+
+  const screenItems = projectExportItems.filter((item) => item.id.startsWith("screen-html:") || item.id.startsWith("screen-image:"));
+  const referenceItems = projectExportItems.filter((item) => item.id.startsWith("reference:"));
+  const screensFolder = createFolder("Screens", screenItems, { open: true });
+  const screenGroups = new Map();
+  screenItems.forEach((item) => {
+    const screenId = item.id.slice(item.id.indexOf(":") + 1);
+    if (!screenGroups.has(screenId)) screenGroups.set(screenId, []);
+    screenGroups.get(screenId).push(item);
   });
+  screenGroups.forEach((items) => {
+    const title = items[0].title.replace(/ · (HTML|截图)$/, "") || "未命名 Screen";
+    const screenFolder = createFolder(title, items, { open: true });
+    items.forEach((item) => appendLeaf(screenFolder.children, item));
+    screensFolder.children.append(screenFolder.folder);
+  });
+  root.append(screensFolder.folder);
+
+  const docsFolder = createFolder("设计参考资料", referenceItems, { open: true });
+  referenceItems.forEach((item) => appendLeaf(docsFolder.children, item));
+  root.append(docsFolder.folder);
 }
 
 function renderReferenceDocs(docs) {
