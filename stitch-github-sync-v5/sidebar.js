@@ -407,29 +407,75 @@ async function fetchStitchData() {
   }
   return r;
 }
-$("exportToGithubBtn").addEventListener("click", async () => {
-  const c = await getConfig();
-  if (!c) return;
-  const d = await fetchStitchData();
-  if (!d) return;
-  const path = $("exportPath").value.trim() || "stitch-exports/" + d.suggestedFilename;
-  setStatus("正在推送…");
-  const r = await browser.runtime.sendMessage({
-    action: "GITHUB_PUSH_FILE",
-    payload: { ...c, path, content: d.content, message: "Add Stitch design: " + path },
-  });
-  setStatus(r.success ? "已推送：" + path : r.error, !r.success);
+function safeExportName(value) {
+  return String(value || "stitch-export")
+    .replace(/[\\\\/:*?"<>|\\r\\n]+/g, "-")
+    .replace(/\\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^[-.]+|[-.]+$/g, "")
+    .slice(0, 100) || "stitch-export";
+}
+
+function bytesToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  }
+  return btoa(binary);
+}
+
+async function exportSelectedProjectItems() {
+  const selected = projectExportItems.filter((item) => item.selected);
+  if (!selected.length) return setStatus("请先勾选要导出的 Stitch 产物", true);
+  const config = await getConfig();
+  if (!config) return;
+  if (!config.token) return setStatus("导出到 GitHub 需要填写 Personal Access Token", true);
+  const directory = ($("exportPath").value.trim() || "stitch-exports").replace(/^\\/+|\\/+$/g, "");
+  const button = $("exportToGithubBtn");
+  button.disabled = true;
+  const originalText = button.textContent;
+  button.textContent = "正在导出…";
+  let succeeded = 0;
+  try {
+    for (const item of selected) {
+      const path = (directory ? directory + "/" : "") + item.fileName;
+      try {
+        let base64Content;
+        if (item.kind === "text") {
+          base64Content = bytesToBase64(new TextEncoder().encode(item.content || "").buffer);
+        } else {
+          const response = await fetch(item.url);
+          if (!response.ok) throw new Error("下载产物失败：HTTP " + response.status);
+          base64Content = bytesToBase64(await response.arrayBuffer());
+        }
+        const result = await browser.runtime.sendMessage({
+          action: "GITHUB_PUSH_FILE",
+          payload: { ...config, path, base64Content, message: "Export Stitch artifact: " + path },
+        });
+        if (!result || !result.success) throw new Error(result?.error || "GitHub 写入失败");
+        succeeded++;
+        apiLog("导出成功：" + path);
+      } catch (error) {
+        apiLog("导出失败：" + path + " · " + (error.message || String(error)));
+      }
+    }
+    setStatus("导出完成：成功 " + succeeded + " / " + selected.length + " 项", succeeded === selected.length ? false : true);
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}
+
+$("exportToGithubBtn").addEventListener("click", exportSelectedProjectItems);
+$("refreshProjectExportBtn").addEventListener("click", refreshProjectScreens);
+$("selectAllExportBtn").addEventListener("click", () => {
+  projectExportItems.forEach((item) => { item.selected = true; });
+  renderExportItems();
 });
-$("exportToLocalBtn").addEventListener("click", async () => {
-  const d = await fetchStitchData();
-  if (!d) return;
-  const path = $("exportPath").value.trim();
-  const filename = path ? path.split("/").pop() : d.suggestedFilename;
-  const r = await browser.runtime.sendMessage({
-    action: "SAVE_TO_LOCAL",
-    payload: { filename, content: d.content },
-  });
-  setStatus(r.success ? "已启动下载：" + filename : r.error, !r.success);
+$("clearExportSelectionBtn").addEventListener("click", () => {
+  projectExportItems.forEach((item) => { item.selected = false; });
+  renderExportItems();
 });
 
 let apiState = {};
@@ -478,6 +524,40 @@ async function refreshApiState() {
 
 function isHttpsUrl(value) {
   return typeof value === "string" && value.startsWith("https://");
+}
+
+let projectExportItems = [];
+
+function renderExportItems() {
+  const root = $("exportItemsList");
+  if (!root) return;
+  root.replaceChildren();
+  const selectedCount = projectExportItems.filter((item) => item.selected).length;
+  $("exportItemsCount").textContent = selectedCount + " / " + projectExportItems.length + " 项已选";
+  if (!projectExportItems.length) {
+    const empty = document.createElement("p");
+    empty.className = "hint";
+    empty.textContent = "没有可导出的产物；请检查项目是否包含可下载的 Screens 或文本资料";
+    root.append(empty);
+    return;
+  }
+  projectExportItems.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "export-item";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = Boolean(item.selected);
+    checkbox.addEventListener("change", () => { item.selected = checkbox.checked; renderExportItems(); });
+    const label = document.createElement("label");
+    const name = document.createElement("strong");
+    name.textContent = item.title;
+    const meta = document.createElement("small");
+    meta.className = "export-item-meta";
+    meta.textContent = item.kindLabel + " · " + item.fileName;
+    label.append(name, meta);
+    row.append(checkbox, label);
+    root.append(row);
+  });
 }
 
 function renderReferenceDocs(docs) {
@@ -592,6 +672,32 @@ async function refreshProjectScreens() {
     if (!result || !result.success) throw new Error(result?.error || "读取 Screens 失败");
     renderProjectScreens(result.screens || []);
     renderReferenceDocs(result.referenceDocs || []);
+    projectExportItems = [];
+    (result.screens || []).forEach((screen) => {
+      const base = safeExportName(screen.title || screen.screenId || "screen");
+      if (screen.htmlUrl) projectExportItems.push({
+        id: "screen-html:" + screen.screenId, kind: "url", kindLabel: "Screen HTML",
+        title: (screen.title || "未命名 Screen") + " · HTML",
+        fileName: base + ".html", url: screen.htmlUrl, selected: false,
+      });
+      if (screen.screenshotUrl) projectExportItems.push({
+        id: "screen-image:" + screen.screenId, kind: "url", kindLabel: "Screen 截图",
+        title: (screen.title || "未命名 Screen") + " · 截图",
+        fileName: base + ".png", url: screen.screenshotUrl, selected: false,
+      });
+    });
+    (result.referenceDocs || []).forEach((doc, index) => {
+      const base = safeExportName(doc.title || "设计参考资料");
+      projectExportItems.push({
+        id: "reference:" + (doc.id || index), kind: "text", kindLabel: "设计参考资料",
+        title: doc.title || "设计参考资料", fileName: base + ".md",
+        content: doc.content || "", selected: false,
+      });
+    });
+    renderExportItems();
+    $("exportItemsStatus").textContent =
+      "项目 " + projectId + " · " + projectExportItems.length + " 个可导出文件（" +
+      (result.screens || []).length + " 个 Screens，" + (result.referenceDocs || []).length + " 份文本资料）";
     $("screensStatus").textContent =
       "项目 " + projectId + " · " + (result.referenceDocs || []).length + " 份设计参考资料 · " + (result.screens || []).length + " 个 Screens";
     apiLog("已刷新项目屏幕列表，共 " + (result.screens || []).length + " 个");
