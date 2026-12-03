@@ -1358,34 +1358,57 @@ function addPendingFiles(files, source) {
   renderPendingUploads();
   apiLog("Added to upload queue; total: " + pendingUploads.length + " files");
 }
+async function mapWithConcurrency(items, limit, worker) {
+  const results = new Array(items.length);
+  let nextIndex = 0;
+  const workerCount = Math.min(Math.max(1, limit), items.length);
+  await Promise.all(Array.from({ length: workerCount }, async () => {
+    while (true) {
+      const index = nextIndex++;
+      if (index >= items.length) return;
+      results[index] = await worker(items[index], index);
+    }
+  }));
+  return results;
+}
+
 async function downloadPendingGithubFiles(items) {
   const githubItems = items.filter((item) => item.source === "github" && !item.arrayBuffer);
-  if (!githubItems.length) return items;
+  if (!githubItems.length) return { items, failures: [] };
 
   const config = await getConfig();
   if (!config) throw new Error("Invalid GitHub settings. Cannot download queued files");
 
-  apiLog("Reading files from GitHub: " + githubItems.length + " files…");
-  const results = await Promise.all(githubItems.map(async (item) => {
-    const result = await browser.runtime.sendMessage({
-      action: "GITHUB_GET_FILE",
-      payload: { ...config, path: item.githubPath, sha: item.githubSha || "" },
-    });
-    if (!result || !result.success) {
-      throw new Error(item.githubPath + "： " + (result?.error || "Download failed"));
+  apiLog("Reading files from GitHub: " + githubItems.length + " files (2 at a time)…");
+  const outcomes = await mapWithConcurrency(githubItems, 2, async (item) => {
+    try {
+      const result = await browser.runtime.sendMessage({
+        action: "GITHUB_GET_FILE",
+        payload: { ...config, path: item.githubPath, sha: item.githubSha || "" },
+      });
+      if (!result || !result.success) {
+        throw new Error(result?.error || "Download failed");
+      }
+      return {
+        key: item.key,
+        arrayBuffer: base64ToArrayBuffer(result.base64Content),
+        mimeType: result.mimeType || "",
+      };
+    } catch (error) {
+      return { key: item.key, fileName: item.fileName, error: error.message || String(error) };
     }
-    return {
-      key: item.key,
-      arrayBuffer: base64ToArrayBuffer(result.base64Content),
-      mimeType: result.mimeType || "",
-    };
-  }));
+  });
 
-  const downloadedByKey = new Map(results.map((item) => [item.key, item]));
-  return items.map((item) => {
+  const downloadedByKey = new Map(outcomes.filter((item) => item.arrayBuffer).map((item) => [item.key, item]));
+  const failures = outcomes.filter((item) => item.error);
+  const readyItems = items.map((item) => {
     const downloaded = downloadedByKey.get(item.key);
     return downloaded ? { ...item, arrayBuffer: downloaded.arrayBuffer, mimeType: downloaded.mimeType } : item;
   });
+  for (const failure of failures) {
+    apiLog("GitHub download failed (will retry next time): " + failure.fileName + " · " + failure.error);
+  }
+  return { items: readyItems, failures };
 }
 
 async function uploadPendingFiles() {
@@ -1405,8 +1428,10 @@ async function uploadPendingFiles() {
   button.textContent = "Downloading and uploading…";
   try {
     // Fetch selected GitHub files only after the upload button is pressed.
-    const readyItems = await downloadPendingGithubFiles(supportedItems);
-    apiLog("GitHub files retrieved. Starting upload to Stitch…");
+    const downloadResult = await downloadPendingGithubFiles(supportedItems);
+    const readyItems = downloadResult.items.filter((item) => item.arrayBuffer || item.source !== "github");
+    const downloadFailedKeys = new Set(downloadResult.failures.map((item) => item.key));
+    if (readyItems.length) apiLog("Downloaded " + readyItems.length + " file(s). Starting Stitch upload…");
 
     const completedKeys = new Set();
     const contextItems = readyItems.filter((item) => item.uploadType === "context");
@@ -1416,7 +1441,7 @@ async function uploadPendingFiles() {
       const result = await uploadDesignContextFiles(contextItems.map((item) => ({
         clientId: item.key,
         fileName: item.fileName,
-        base64Content: arrayBufferToBase64(item.arrayBuffer),
+        textContent: new TextDecoder("utf-8", { fatal: true }).decode(item.arrayBuffer),
       })), "Upload queue");
       for (const item of (result && result.results) || []) {
         if (item.status === "success" && item.clientId) completedKeys.add(item.clientId);
@@ -1439,7 +1464,7 @@ async function uploadPendingFiles() {
     }
     renderPendingUploads();
     if (pendingUploads.length) {
-      apiLog("Upload finished. " + pendingUploads.length + " file(s) remain in the queue for retry");
+      apiLog("Upload finished. " + pendingUploads.length + " file(s) remain in the queue. Failed downloads will be retried on the next upload");
     } else {
       apiLog("Upload queue is empty");
     }
