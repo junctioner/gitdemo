@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Stitch GitHub Sync v5",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "GitHub and local file sync for Google Stitch with a unified upload queue and editable upload types.",
   "permissions": [
     "storage",
