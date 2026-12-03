@@ -55,6 +55,10 @@ async function fetchExportAsset(url) {
   try {
     const response = await fetch(url, { signal: controller.signal });
     if (!response.ok) throw new Error("Failed to download asset: HTTP " + response.status);
+    const declaredSize = Number(response.headers.get("content-length") || 0);
+    if (declaredSize > 25 * 1024 * 1024) {
+      throw new Error("File exceeds the extension's 25 MB per-file export limit");
+    }
     const buffer = await response.arrayBuffer();
     if (buffer.byteLength > 25 * 1024 * 1024) {
       throw new Error("File exceeds the extension's 25 MB per-file export limit");
