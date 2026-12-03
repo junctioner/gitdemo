@@ -19,7 +19,13 @@ async function resolveProjectId() {
 
   try {
     const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-    if (!tab || !isStitchUrl(tab.url)) return "";
+    if (!tab || !isStitchUrl(tab.url)) {
+      if ($("authStatus")) {
+        $("authStatus").textContent =
+          "当前页面不是 Stitch 项目页面，请打开 Stitch 项目页面，或手动输入 Project ID";
+      }
+      return "";
+    }
 
     const url = new URL(tab.url);
     const queryId = url.searchParams.get("projectId") || url.searchParams.get("project");
@@ -27,7 +33,13 @@ async function resolveProjectId() {
     const projectsIndex = pathParts.findIndex((part) => part.toLowerCase() === "projects");
     const pathId = projectsIndex >= 0 ? pathParts[projectsIndex + 1] : "";
     const projectId = String(queryId || pathId || "").trim();
-    if (!projectId) return "";
+    if (!projectId) {
+      if ($("authStatus")) {
+        $("authStatus").textContent =
+          "未检测到 Stitch 项目 ID，请打开具体项目页面，或手动输入 Project ID";
+      }
+      return "";
+    }
 
     input.value = projectId;
     if ($("authStatus")) {
@@ -893,7 +905,7 @@ async function uploadDesignContextFiles(files, sourceLabel) {
   if (!files.length) return apiLog("没有可导入的设计参考资料");
   if (!apiState.hasApiKey) return apiLog("请先填写并保存 Stitch API Key");
   const projectId = await resolveProjectId();
-  if (!projectId) return apiLog("请先填写 Stitch Project ID");
+  if (!projectId) return apiLog("未获取到 Project ID，请打开 Stitch 项目页面，或手动输入 Project ID");
   apiLog("开始将 " + files.length + " 份资料作为设计上下文导入项目…");
   const result = await browser.runtime.sendMessage({
     action: "API_UPLOAD_DESIGN_CONTEXT",
@@ -921,7 +933,7 @@ async function uploadPreparedFiles(files, sourceLabel) {
   if (!files.length) return false;
   if (!apiState.hasApiKey) { apiLog("请先填写并保存 Stitch API Key"); return false; }
   const projectId = await resolveProjectId();
-  if (!projectId) { apiLog("请先填写 Stitch Project ID"); return false; }
+  if (!projectId) { apiLog("未获取到 Project ID，请打开 Stitch 项目页面，或手动输入 Project ID"); return false; }
   apiLog("开始上传 " + files.length + " 个文件到「随手记 App」…");
   const result = await browser.runtime.sendMessage({
     action: "API_UPLOAD_FILES",
@@ -1031,7 +1043,7 @@ async function uploadPendingFiles() {
   if (!pendingUploads.length) return apiLog("待上传列表为空");
   if (!apiState.hasApiKey) return apiLog("请先填写并保存 Stitch API Key");
   const projectId = await resolveProjectId();
-  if (!projectId) return apiLog("请先填写 Stitch Project ID");
+  if (!projectId) return apiLog("未获取到 Project ID，请打开 Stitch 项目页面，或手动输入 Project ID");
 
   const supportedItems = pendingUploads.filter((item) => item.uploadType === "context" || item.uploadType === "screen");
   const unsupported = pendingUploads.filter((item) => item.uploadType === "unsupported");
