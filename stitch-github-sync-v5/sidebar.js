@@ -474,12 +474,9 @@ $("refreshProjectExportBtn").addEventListener("click", () => {
   $("refreshProjectExportBtn").textContent = "刷新列表";
   refreshProjectScreens();
 });
-$("selectAllExportBtn").addEventListener("click", () => {
-  projectExportItems.forEach((item) => { item.selected = true; });
-  renderExportItems();
-});
-$("clearExportSelectionBtn").addEventListener("click", () => {
-  projectExportItems.forEach((item) => { item.selected = false; });
+$("selectAllExportCheckbox").addEventListener("change", () => {
+  const shouldSelectAll = $("selectAllExportCheckbox").checked;
+  projectExportItems.forEach((item) => { item.selected = shouldSelectAll; });
   renderExportItems();
 });
 
@@ -529,6 +526,12 @@ function renderExportItems() {
   if (!root) return;
   root.replaceChildren();
   const selectedCount = projectExportItems.filter((item) => item.selected).length;
+  const selectAllCheckbox = $("selectAllExportCheckbox");
+  if (selectAllCheckbox) {
+    selectAllCheckbox.checked = projectExportItems.length > 0 && selectedCount === projectExportItems.length;
+    selectAllCheckbox.indeterminate = selectedCount > 0 && selectedCount < projectExportItems.length;
+    selectAllCheckbox.disabled = projectExportItems.length === 0;
+  }
   $("exportItemsCount").textContent = selectedCount + " / " + projectExportItems.length + " 项已选";
   if (!projectExportItems.length) {
     const empty = document.createElement("p");
