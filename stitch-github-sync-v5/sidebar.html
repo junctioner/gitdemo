@@ -83,6 +83,18 @@
     .reference-doc-title{font-size:11px;font-weight:700;color:#244f9c;overflow-wrap:anywhere}
     .reference-doc-meta{font-size:10px;color:var(--muted);margin-top:3px}
     .reference-doc-preview{font-size:10px;color:#536176;white-space:pre-wrap;overflow:hidden;max-height:65px;margin-top:5px}\n    .export-item{display:flex;align-items:flex-start;gap:8px;padding:7px 2px;border-bottom:1px solid #eef1f5}\n    .export-item:last-child{border-bottom:0}\n    .export-item label{flex:1;min-width:0;margin:0;cursor:pointer;color:var(--ink);overflow-wrap:anywhere}\n    .export-item-meta{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+    .export-tree-folder{border-bottom:1px solid #eef1f5}
+    .export-tree-folder:last-child{border-bottom:0}
+    .export-tree-summary{display:flex;align-items:center;gap:8px;min-height:36px;padding:5px 3px;cursor:pointer;list-style:none}
+    .export-tree-summary::-webkit-details-marker{display:none}
+    .export-tree-summary::before{content:"▸";width:10px;color:#718096;font-size:12px}
+    .export-tree-folder[open]>.export-tree-summary::before{content:"▾"}
+    .export-tree-summary input{margin:0;flex:none}
+    .export-tree-folder-name{font-size:11px;font-weight:700;color:#334155;flex:1;min-width:0}
+    .export-tree-count{font-size:10px;color:var(--muted);white-space:nowrap}
+    .export-tree-children{margin-left:13px;padding-left:10px;border-left:1px solid #dce3ed}
+    .export-tree-children>.export-tree-folder>.export-tree-summary{min-height:32px}
+    .export-tree-leaf{padding-left:4px}
     .log{margin-top:8px;padding:9px;background:#172235;color:#c7d7f4;border-radius:7px;font:10px/1.5 ui-monospace,monospace;max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-word}
     .footer-note{font-size:10px;line-height:1.5;color:var(--muted);margin:9px 1px 0}
     @media(max-width:360px){body{padding:8px}.connection-card{padding:8px}.connection-desc{max-width:105px}.tab-btn{font-size:11px}.pending-upload-item{grid-template-columns:minmax(0,1fr) 90px auto}}
