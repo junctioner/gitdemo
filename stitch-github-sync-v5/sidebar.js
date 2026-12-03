@@ -1188,12 +1188,13 @@ function textDocumentToHtml(text, title) {
   );
 }
 
-function normalizeUploadFile(fileName, mimeType, arrayBuffer, title) {
+function normalizeUploadFile(fileName, mimeType, arrayBuffer, title, clientId = "") {
   const lower = fileName.toLowerCase();
   if (/\.(md|markdown|txt|json)$/i.test(lower)) {
     const text = new TextDecoder("utf-8").decode(arrayBuffer);
     const html = textDocumentToHtml(text, title || fileName);
     return {
+      clientId,
       fileName: fileName.replace(/\.(md|markdown|txt|json)$/i, ".html"),
       title: title || fileName,
       mimeType: "text/html",
@@ -1204,6 +1205,7 @@ function normalizeUploadFile(fileName, mimeType, arrayBuffer, title) {
     throw new Error("Unsupported file type: " + fileName);
   }
   return {
+    clientId,
     fileName,
     title: title || fileName,
     mimeType: mimeType || (/\.(html?)$/i.test(lower) ? "text/html" : "application/octet-stream"),
@@ -1229,16 +1231,26 @@ function arrayBufferToBase64(buffer) {
 }
 
 async function uploadDesignContextFiles(files, sourceLabel) {
-  if (!files.length) return apiLog("No design reference materials to import");
-  if (!apiState.hasApiKey) return apiLog("Enter and save the Stitch API Key first");
+  if (!files.length) {
+    apiLog("No design reference materials to import");
+    return { success: false, results: [] };
+  }
+  if (!apiState.hasApiKey) {
+    apiLog("Enter and save the Stitch API Key first");
+    return { success: false, results: [] };
+  }
   const projectId = await resolveProjectId();
-  if (!projectId) return apiLog("Project ID not found. Open a Stitch project page or enter the Project ID manually");
+  if (!projectId) {
+    apiLog("Project ID not found. Open a Stitch project page or enter the Project ID manually");
+    return { success: false, results: [] };
+  }
+
   apiLog("Starting import of " + files.length + " files as design context…");
   const result = await browser.runtime.sendMessage({
     action: "API_UPLOAD_DESIGN_CONTEXT",
     payload: { projectId, files },
   });
-  for (const item of result.results || []) {
+  for (const item of (result && result.results) || []) {
     apiLog(
       (item.status === "success" ? "Design context imported: " : "Failed to import design context: ") +
       item.fileName +
@@ -1246,27 +1258,35 @@ async function uploadDesignContextFiles(files, sourceLabel) {
       (item.error ? " · " + item.error : "")
     );
   }
-  if (!result.success) {
-    apiLog(sourceLabel + "Not all design context files were imported" + (result.error ? " · " + result.error : ""));
+  const results = (result && result.results) || [];
+  if (!result || !result.success) {
+    apiLog(sourceLabel + "Not all design context files were imported" + (result && result.error ? " · " + result.error : ""));
   } else {
     apiLog(sourceLabel + "Design context import complete. Materials are saved as canvas text nodes; no HTML Screen is created");
   }
-  await refreshProjectScreens();
-  return Boolean(result && result.success);
+  if (results.some((item) => item.status === "success")) await refreshProjectScreens();
+  return result || { success: false, results: [] };
 }
 
 
 async function uploadPreparedFiles(files, sourceLabel) {
-  if (!files.length) return false;
-  if (!apiState.hasApiKey) { apiLog("Enter and save the Stitch API Key first"); return false; }
+  if (!files.length) return { success: false, results: [] };
+  if (!apiState.hasApiKey) {
+    apiLog("Enter and save the Stitch API Key first");
+    return { success: false, results: [] };
+  }
   const projectId = await resolveProjectId();
-  if (!projectId) { apiLog("Project ID not found. Open a Stitch project page or enter the Project ID manually"); return false; }
+  if (!projectId) {
+    apiLog("Project ID not found. Open a Stitch project page or enter the Project ID manually");
+    return { success: false, results: [] };
+  }
+
   apiLog("Starting upload of " + files.length + " files to Stitch…");
   const result = await browser.runtime.sendMessage({
     action: "API_UPLOAD_FILES",
     payload: { projectId, files },
   });
-  for (const item of result.results || []) {
+  for (const item of (result && result.results) || []) {
     apiLog(
       (item.status === "success" ? "Success: " : "Failed: ") +
       item.fileName +
@@ -1274,11 +1294,13 @@ async function uploadPreparedFiles(files, sourceLabel) {
       (item.error ? " · " + item.error : "")
     );
   }
-  if (!result.success) apiLog(sourceLabel + "Not all files were uploaded");
+  if (!result || !result.success) apiLog(sourceLabel + "Not all files were uploaded");
   else apiLog(sourceLabel + "Upload complete");
   await refreshApiState();
-  if (result.success) await refreshProjectScreens();
-  return Boolean(result && result.success);
+  if (((result && result.results) || []).some((item) => item.status === "success")) {
+    await refreshProjectScreens();
+  }
+  return result || { success: false, results: [] };
 }
 
 function getDefaultUploadType(fileName) {
@@ -1382,31 +1404,45 @@ async function uploadPendingFiles() {
   const originalText = button.textContent;
   button.textContent = "Downloading and uploading…";
   try {
-    // Fetch all selected GitHub files concurrently only after the upload button is pressed.
+    // Fetch selected GitHub files only after the upload button is pressed.
     const readyItems = await downloadPendingGithubFiles(supportedItems);
     apiLog("GitHub files retrieved. Starting upload to Stitch…");
 
+    const completedKeys = new Set();
     const contextItems = readyItems.filter((item) => item.uploadType === "context");
     const screenItems = readyItems.filter((item) => item.uploadType === "screen");
-    const completedKeys = [];
 
     if (contextItems.length) {
-      const ok = await uploadDesignContextFiles(contextItems.map((item) => ({
+      const result = await uploadDesignContextFiles(contextItems.map((item) => ({
+        clientId: item.key,
         fileName: item.fileName,
         base64Content: arrayBufferToBase64(item.arrayBuffer),
       })), "Upload queue");
-      if (ok) completedKeys.push(...contextItems.map((item) => item.key));
-    }
-    if (screenItems.length) {
-      const prepared = screenItems.map((item) =>
-        normalizeUploadFile(item.fileName, item.mimeType || "", item.arrayBuffer, item.title || item.fileName)
-      );
-      const ok = await uploadPreparedFiles(prepared, "Upload queue");
-      if (ok) completedKeys.push(...screenItems.map((item) => item.key));
+      for (const item of (result && result.results) || []) {
+        if (item.status === "success" && item.clientId) completedKeys.add(item.clientId);
+      }
     }
 
-    pendingUploads = pendingUploads.filter((item) => !completedKeys.includes(item.key));
+    if (screenItems.length) {
+      const prepared = screenItems.map((item) =>
+        normalizeUploadFile(item.fileName, item.mimeType || "", item.arrayBuffer, item.title || item.fileName, item.key)
+      );
+      const result = await uploadPreparedFiles(prepared, "Upload queue");
+      for (const item of (result && result.results) || []) {
+        if (item.status === "success" && item.clientId) completedKeys.add(item.clientId);
+      }
+    }
+
+    if (completedKeys.size) {
+      pendingUploads = pendingUploads.filter((item) => !completedKeys.has(item.key));
+      apiLog("Removed " + completedKeys.size + " successfully uploaded file(s) from the queue");
+    }
     renderPendingUploads();
+    if (pendingUploads.length) {
+      apiLog("Upload finished. " + pendingUploads.length + " file(s) remain in the queue for retry");
+    } else {
+      apiLog("Upload queue is empty");
+    }
   } catch (error) {
     apiLog("Failed to download or upload queued files. Files remain in the queue: " + (error.message || String(error)));
   } finally {
