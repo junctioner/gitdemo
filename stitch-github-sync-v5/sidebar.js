@@ -1158,6 +1158,27 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
+  const executionLogSection = $("executionLogSection");
+  const toggleExecutionLogItem = $("toggleExecutionLogItem");
+  const executionLogStorageKey = "showExecutionLog";
+  let executionLogVisible = true;
+  try {
+    const savedVisibility = localStorage.getItem(executionLogStorageKey);
+    if (savedVisibility !== null) executionLogVisible = savedVisibility !== "false";
+  } catch (_) {}
+  function setExecutionLogVisible(visible) {
+    executionLogVisible = Boolean(visible);
+    if (executionLogSection) executionLogSection.hidden = !executionLogVisible;
+    if (toggleExecutionLogItem) {
+      toggleExecutionLogItem.textContent = executionLogVisible ? "隐藏执行日志" : "显示执行日志";
+      toggleExecutionLogItem.setAttribute("aria-pressed", String(executionLogVisible));
+    }
+    try {
+      localStorage.setItem(executionLogStorageKey, String(executionLogVisible));
+    } catch (_) {}
+  }
+  setExecutionLogVisible(executionLogVisible);
+
   document.querySelectorAll("[data-close-config]").forEach(button => {
     button.addEventListener("click", event => {
       event.preventDefault();
@@ -1185,6 +1206,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       const willOpen = configDropdown.hidden;
       configDropdown.hidden = !willOpen;
       configMenuButton.setAttribute("aria-expanded", String(willOpen));
+    });
+    toggleExecutionLogItem?.addEventListener("click", event => {
+      event.stopPropagation();
+      setExecutionLogVisible(!executionLogVisible);
+      configDropdown.hidden = true;
+      configMenuButton.setAttribute("aria-expanded", "false");
     });
     configDropdown.querySelectorAll("[data-config-target]").forEach(item => {
       item.addEventListener("click", event => {
