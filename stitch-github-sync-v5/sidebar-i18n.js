@@ -251,7 +251,7 @@ function translateUiText(value) {
     [/^Added to upload queue; total: (\d+) files$/, "已加入待上传列表；当前共 $1 个文件"],
     [/^Refreshed project Screens: (\d+)$/, "已刷新项目屏幕列表，共 $1 个"],
     [/^Request timed out after (\d+) seconds$/, "请求在 $1 秒后超时"],
-    [/^Skipped oversized file \(25 MB limit\\): (.*)$/, "跳过超大文件（25 MB 限制）：$1"],
+    [/^Skipped oversized file \(25 MB limit\): (.*)$/, "跳过超大文件（25 MB 限制）：$1"],
     [/^Uploading… · (.*)$/, "正在上传… · $1"],
     [/^Exporting… (.*)$/, "正在导出… $1"],
     [/^Uploading… · (.*)$/, "正在上传… · $1"],
@@ -260,7 +260,7 @@ function translateUiText(value) {
     [/^✓ Loaded (\d+) branches loaded; enter a keyword to filter · Branch list reached the 2,000-branch safety limit$/, "✓ 已加载 $1 个分支；达到 2,000 个分支的安全上限。"],
     [/^File exceeds the extension's 25 MB per-file upload limit: (.*)$/, "文件超过扩展设定的单文件 25 MB 上传上限：$1"],
     [/^File exceeds the extension's 25 MB per-file export limit$/, "文件超过扩展设定的单文件 25 MB 导出上限"],
-    [/^Skipped oversized file \(25 MB limit\\): (.*)$/, "跳过超大文件（25 MB 限制）：$1"]
+    [/^Skipped oversized file \(25 MB limit\): (.*)$/, "跳过超大文件（25 MB 限制）：$1"]
   ];
   for (const [pattern, replacement] of patterns) {
     if (pattern.test(value)) return value.replace(pattern, replacement);
