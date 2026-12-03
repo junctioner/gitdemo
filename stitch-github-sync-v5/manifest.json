@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Stitch GitHub Sync v5",
+  "name": "GitHub Stitch Sync",
   "version": "2.6.0",
   "description": "GitHub and local file sync for Google Stitch with a unified upload queue and editable upload types.",
   "permissions": [
@@ -29,7 +29,7 @@
     "96": "icons/icon-96.png"
   },
   "sidebar_action": {
-    "default_title": "Stitch GitHub Sync v5",
+    "default_title": "GitHub Stitch Sync",
     "default_panel": "sidebar.html",
     "default_icon": "icons/icon-48.png",
     "open_at_install": false
