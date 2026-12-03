@@ -464,17 +464,20 @@ async function uploadDesignContextFiles({ projectId, files = [] }) {
     if (!Array.isArray(files) || files.length === 0) throw new Error("No materials to import");
 
     const session = await createStitchMcpSession(apiKey);
-    const results = [];
-    for (const file of files) {
+    const results = await mapWithConcurrency(files, 2, async (file) => {
       try {
         if (!/\.(md|markdown|txt|json)$/i.test(file.fileName || "")) {
           throw new Error("Design context supports Markdown, TXT, and JSON only");
         }
-        if (!file.base64Content) throw new Error("File content is empty");
-        const binary = atob(String(file.base64Content).replace(/\s/g, ""));
-        if (!binary.length) throw new Error("File content is empty");
-        const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-        const sourceText = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+        let sourceText = typeof file.textContent === "string" ? file.textContent : "";
+        if (typeof file.textContent !== "string") {
+          if (!file.base64Content) throw new Error("File content is empty");
+          const binary = atob(String(file.base64Content).replace(/\s/g, ""));
+          if (!binary.length) throw new Error("File content is empty");
+          const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+          sourceText = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+        }
+        if (!sourceText.length) throw new Error("File content is empty");
         const referenceText =
           "# 资料来源：" + String(file.fileName).replace(/[\r\n#]/g, " ") +
           "\n\n" + sourceText;
@@ -483,23 +486,23 @@ async function uploadDesignContextFiles({ projectId, files = [] }) {
           projectId: targetProject,
           designMdBase64: bytesToBase64(referenceBytes.buffer),
         });
-        results.push({
+        return {
           clientId: file.clientId || "",
           fileName: file.fileName,
           status: "success",
           instanceId: result.id || "",
           instanceType: result.type || "TEXT_INSTANCE",
           label: result.label || file.fileName,
-        });
+        };
       } catch (err) {
-        results.push({
+        return {
           clientId: file.clientId || "",
           fileName: file.fileName,
           status: "error",
           error: safeError(err),
-        });
+        };
       }
-    }
+    });
     return {
       success: results.every((item) => item.status === "success"),
       projectId: targetProject,
@@ -563,6 +566,20 @@ async function listProjectScreens({ projectId }) {
   }
 }
 
+async function mapWithConcurrency(items, limit, worker) {
+  const results = new Array(items.length);
+  let nextIndex = 0;
+  const workerCount = Math.min(Math.max(1, limit), items.length);
+  await Promise.all(Array.from({ length: workerCount }, async () => {
+    while (true) {
+      const index = nextIndex++;
+      if (index >= items.length) return;
+      results[index] = await worker(items[index], index);
+    }
+  }));
+  return results;
+}
+
 async function uploadFiles({ projectId, files = [] }) {
   const cfg = await getAuthConfig();
   const apiKey = cfg.stitchApiKey || "";
@@ -577,14 +594,13 @@ async function uploadFiles({ projectId, files = [] }) {
     return { success: false, error: "No files to upload", results: [] };
   }
 
-  const results = [];
-  for (const file of files) {
+  const results = await mapWithConcurrency(files, 2, async (file) => {
     try {
       const result = await uploadOneStitchFile(file, targetProject, apiKey);
-      results.push({ clientId: file.clientId || "", fileName: file.fileName, status: "success", screenId: result.screenId });
+      return { clientId: file.clientId || "", fileName: file.fileName, status: "success", screenId: result.screenId };
     } catch (err) {
-      results.push({ clientId: file.clientId || "", fileName: file.fileName, status: "error", error: safeError(err) });
+      return { clientId: file.clientId || "", fileName: file.fileName, status: "error", error: safeError(err) };
     }
-  }
+  });
   return { success: results.every((item) => item.status === "success"), results };
 }
