@@ -49,14 +49,34 @@ function reportUploadProgress(action, payload) {
 function fetchWithTimeout(url, options = {}, timeoutMs = 30000) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  let timerActive = true;
+  const clearTimer = () => {
+    if (!timerActive) return;
+    timerActive = false;
+    clearTimeout(timeoutId);
+  };
   return fetch(url, { ...options, signal: controller.signal })
+    .then((response) => {
+      const body = response.body;
+      if (body && typeof body.cancel === "function") {
+        const cancel = body.cancel.bind(body);
+        body.cancel = (...args) => cancel(...args).finally(clearTimer);
+      }
+      for (const methodName of ["json", "text", "arrayBuffer", "blob", "formData"]) {
+        if (typeof response[methodName] !== "function") continue;
+        const consume = response[methodName].bind(response);
+        response[methodName] = (...args) => consume(...args).finally(clearTimer);
+      }
+      if (!body) clearTimer();
+      return response;
+    })
     .catch((error) => {
+      clearTimer();
       if (error && error.name === "AbortError") {
         throw new Error("Request timed out after " + Math.round(timeoutMs / 1000) + " seconds");
       }
       throw error;
-    })
-    .finally(() => clearTimeout(timeoutId));
+    });
 }
 
 
