@@ -7,6 +7,38 @@ function setStatus(msg, error = false) {
 function isStitchUrl(url) {
   return Boolean(url && url.startsWith("https://stitch.google.com/"));
 }
+
+// 仅在 Project ID 未配置时，从当前活动的 Stitch 标签页 URL 提取项目 ID。
+async function resolveProjectId() {
+  const input = $("projectIdInput");
+  const existing = input.value.trim() || String(apiState.projectId || "").trim();
+  if (existing) {
+    if (!input.value.trim()) input.value = existing;
+    return existing;
+  }
+
+  try {
+    const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+    if (!tab || !isStitchUrl(tab.url)) return "";
+
+    const url = new URL(tab.url);
+    const queryId = url.searchParams.get("projectId") || url.searchParams.get("project");
+    const pathMatch = url.pathname.match(/(?:^|\\/)projects\\/([^/?#]+)/i);
+    const projectId = String(queryId || (pathMatch && pathMatch[1]) || "").trim();
+    if (!projectId) return "";
+
+    input.value = projectId;
+    if ($("authStatus")) {
+      $("authStatus").textContent =
+        (apiState.hasApiKey ? "API Key 已保存" : "尚未配置 API Key") +
+        " · 已从当前 Stitch 页面获取 Project ID";
+    }
+    return projectId;
+  } catch (error) {
+    console.warn("从当前 Stitch 页面获取 Project ID 失败：", error);
+    return "";
+  }
+}
 function formatBytes(n) {
   if (n < 1024) return n + " B";
   if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
@@ -709,7 +741,7 @@ function renderProjectScreens(screens) {
 }
 
 async function refreshProjectScreens() {
-  const projectId = $("projectIdInput").value.trim() || apiState.projectId || "";
+  const projectId = await resolveProjectId();
   if (!projectId) {
     $("screensStatus").textContent = "请先填写并保存 Stitch Project ID";
     $("exportItemsStatus").textContent = "请先填写并保存 Stitch Project ID";
@@ -772,13 +804,14 @@ function apiLog(message) {
 }
 
 $("saveApiBtn").addEventListener("click", async () => {
+  const projectId = await resolveProjectId();
   const r = await browser.runtime.sendMessage({
     action: "API_SAVE_CONFIG",
     payload: {
       apiKey: $("apiKeyInput").value.trim() === SAVED_API_KEY_MASK
         ? ""
         : $("apiKeyInput").value.trim(),
-      projectId: $("projectIdInput").value.trim(),
+      projectId,
     },
   });
   if (!r || !r.success) return apiLog("API 配置保存失败");
@@ -855,7 +888,7 @@ function arrayBufferToBase64(buffer) {
 async function uploadDesignContextFiles(files, sourceLabel) {
   if (!files.length) return apiLog("没有可导入的设计参考资料");
   if (!apiState.hasApiKey) return apiLog("请先填写并保存 Stitch API Key");
-  const projectId = $("projectIdInput").value.trim() || apiState.projectId;
+  const projectId = await resolveProjectId();
   if (!projectId) return apiLog("请先填写 Stitch Project ID");
   apiLog("开始将 " + files.length + " 份资料作为设计上下文导入项目…");
   const result = await browser.runtime.sendMessage({
