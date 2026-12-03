@@ -526,6 +526,7 @@ async function uploadDesignContextFiles({ projectId, files = [] }) {
     if (!Array.isArray(files) || files.length === 0) throw new Error("No materials to import");
 
     const session = await createStitchMcpSession(apiKey);
+    let completed = 0;
     const results = await mapWithConcurrency(files, 2, async (file) => {
       try {
         if (!/\.(md|markdown|txt|json)$/i.test(file.fileName || "")) {
@@ -540,6 +541,9 @@ async function uploadDesignContextFiles({ projectId, files = [] }) {
           sourceText = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
         }
         if (!sourceText.length) throw new Error("File content is empty");
+        if (new TextEncoder().encode(sourceText).byteLength > 25 * 1024 * 1024) {
+          throw new Error("File exceeds the extension's 25 MB per-file upload limit: " + file.fileName);
+        }
         const referenceText =
           "# 资料来源：" + String(file.fileName).replace(/[\r\n#]/g, " ") +
           "\n\n" + sourceText;
@@ -563,6 +567,14 @@ async function uploadDesignContextFiles({ projectId, files = [] }) {
           status: "error",
           error: safeError(err),
         };
+      } finally {
+        completed++;
+        reportUploadProgress("API_UPLOAD_PROGRESS", {
+          operation: "context",
+          completed,
+          total: files.length,
+          fileName: file.fileName,
+        });
       }
     });
     return {
