@@ -23,8 +23,10 @@ async function resolveProjectId() {
 
     const url = new URL(tab.url);
     const queryId = url.searchParams.get("projectId") || url.searchParams.get("project");
-    const pathMatch = url.pathname.match(/(?:^|\\/)projects\\/([^/?#]+)/i);
-    const projectId = String(queryId || (pathMatch && pathMatch[1]) || "").trim();
+    const pathParts = url.pathname.split("/").filter(Boolean);
+    const projectsIndex = pathParts.findIndex((part) => part.toLowerCase() === "projects");
+    const pathId = projectsIndex >= 0 ? pathParts[projectsIndex + 1] : "";
+    const projectId = String(queryId || pathId || "").trim();
     if (!projectId) return "";
 
     input.value = projectId;
@@ -538,6 +540,8 @@ async function refreshApiState() {
     (r.projectId ? " · Project ID 已保存" : " · 尚未配置 Project ID");
   if (r.projectId && !$("projectIdInput").value) {
     $("projectIdInput").value = r.projectId;
+  } else if (!r.projectId && !$("projectIdInput").value.trim()) {
+    await resolveProjectId();
   }
   // Display only a fixed mask; the real saved secret is never read back into the page.
   // Focusing the field clears the mask so a replacement key can be entered safely.
@@ -916,7 +920,7 @@ async function uploadDesignContextFiles(files, sourceLabel) {
 async function uploadPreparedFiles(files, sourceLabel) {
   if (!files.length) return false;
   if (!apiState.hasApiKey) { apiLog("请先填写并保存 Stitch API Key"); return false; }
-  const projectId = $("projectIdInput").value.trim() || apiState.projectId;
+  const projectId = await resolveProjectId();
   if (!projectId) { apiLog("请先填写 Stitch Project ID"); return false; }
   apiLog("开始上传 " + files.length + " 个文件到「随手记 App」…");
   const result = await browser.runtime.sendMessage({
@@ -1026,7 +1030,7 @@ async function downloadPendingGithubFiles(items) {
 async function uploadPendingFiles() {
   if (!pendingUploads.length) return apiLog("待上传列表为空");
   if (!apiState.hasApiKey) return apiLog("请先填写并保存 Stitch API Key");
-  const projectId = $("projectIdInput").value.trim() || apiState.projectId;
+  const projectId = await resolveProjectId();
   if (!projectId) return apiLog("请先填写 Stitch Project ID");
 
   const supportedItems = pendingUploads.filter((item) => item.uploadType === "context" || item.uploadType === "screen");
