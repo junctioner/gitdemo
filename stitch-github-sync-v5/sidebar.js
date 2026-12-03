@@ -1102,6 +1102,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
+  document.querySelectorAll("[data-close-config]").forEach(button => {
+    button.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      showConnectionConfig(button.dataset.closeConfig, false);
+    });
+  });
+
   document.querySelectorAll("[data-open]").forEach(button => {
     const targetId = button.dataset.open;
     showConnectionConfig("", false);
