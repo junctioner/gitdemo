@@ -658,9 +658,10 @@ async function refreshProjectScreens() {
   const projectId = $("projectIdInput").value.trim() || apiState.projectId || "";
   if (!projectId) {
     $("screensStatus").textContent = "请先填写并保存 Stitch Project ID";
+    $("exportItemsStatus").textContent = "请先填写并保存 Stitch Project ID";
     return;
   }
-  const button = $("refreshScreensBtn");
+  const button = $("refreshProjectExportBtn") || $("refreshScreensBtn");
   button.disabled = true;
   button.textContent = "读取中…";
   $("screensStatus").textContent = "正在读取 Stitch 项目屏幕列表…";
@@ -703,7 +704,8 @@ async function refreshProjectScreens() {
     apiLog("已刷新项目屏幕列表，共 " + (result.screens || []).length + " 个");
   } catch (error) {
     $("screensStatus").textContent = "读取失败：" + (error.message || String(error));
-    apiLog("读取 Stitch Screens 失败：" + (error.message || String(error)));
+    $("exportItemsStatus").textContent = "读取失败：" + (error.message || String(error));
+    apiLog("读取 Stitch 项目产物失败：" + (error.message || String(error)));
   } finally {
     button.disabled = false;
     button.textContent = "刷新列表";
