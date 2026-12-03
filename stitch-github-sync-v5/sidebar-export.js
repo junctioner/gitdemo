@@ -33,8 +33,73 @@ function bytesToBase64(buffer) {
   return btoa(binary);
 }
 
+function isAllowedStitchAssetUrl(value) {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    return url.protocol === "https:" &&
+      (host === "storage.googleapis.com" ||
+       host === "googleusercontent.com" ||
+       host.endsWith(".googleusercontent.com"));
+  } catch (_) {
+    return false;
+  }
+}
+
+async function fetchExportAsset(url) {
+  if (!isAllowedStitchAssetUrl(url)) {
+    throw new Error("The asset URL is not from an approved Google download host");
+  }
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw new Error("Failed to download asset: HTTP " + response.status);
+    const buffer = await response.arrayBuffer();
+    if (buffer.byteLength > 25 * 1024 * 1024) {
+      throw new Error("File exceeds the extension's 25 MB per-file export limit");
+    }
+    return buffer;
+  } catch (error) {
+    if (error && error.name === "AbortError") throw new Error("Asset download timed out after 30 seconds");
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+function uniqueExportItems(items) {
+  const used = new Set();
+  return items.map((item) => {
+    const original = item.fileName || "stitch-export";
+    const dot = original.lastIndexOf(".");
+    const stem = dot > 0 ? original.slice(0, dot) : original;
+    const extension = dot > 0 ? original.slice(dot) : "";
+    let candidate = original;
+    let suffix = 2;
+    while (used.has(candidate.toLowerCase())) {
+      candidate = stem + " (" + suffix++ + ")" + extension;
+    }
+    used.add(candidate.toLowerCase());
+    return { ...item, fileName: candidate };
+  });
+}
+
+function updateExportProgress(completed, total) {
+  const progress = $("exportProgress");
+  const text = $("exportProgressText");
+  if (!progress || !text) return;
+  progress.max = Math.max(1, total || 1);
+  progress.value = Math.min(completed || 0, progress.max);
+  text.textContent = total
+    ? "Exporting… " + Math.round((completed / total) * 100) + "% (" + completed + "/" + total + ")"
+    : "";
+  progress.hidden = !total;
+  text.hidden = !total;
+}
+
 async function exportSelectedProjectItems() {
-  const selected = projectExportItems.filter((item) => item.selected);
+  const selected = uniqueExportItems(projectExportItems.filter((item) => item.selected));
   if (!selected.length) return setStatus("Select Stitch assets to export first", true);
   const config = await getConfig();
   if (!config) return;
@@ -45,17 +110,18 @@ async function exportSelectedProjectItems() {
   const originalText = button.textContent;
   button.textContent = "Exporting…";
   let succeeded = 0;
+  updateExportProgress(0, selected.length);
   try {
-    for (const item of selected) {
+    for (let index = 0; index < selected.length; index++) {
+      const item = selected[index];
       const path = (directory ? directory + "/" : "") + item.fileName;
       try {
         let base64Content;
         if (item.kind === "text") {
           base64Content = bytesToBase64(new TextEncoder().encode(item.content || "").buffer);
         } else {
-          const response = await fetch(item.url);
-          if (!response.ok) throw new Error("Failed to download asset: HTTP " + response.status);
-          base64Content = bytesToBase64(await response.arrayBuffer());
+          const buffer = await fetchExportAsset(item.url);
+          base64Content = bytesToBase64(buffer);
         }
         const result = await browser.runtime.sendMessage({
           action: "GITHUB_PUSH_FILE",
@@ -67,11 +133,13 @@ async function exportSelectedProjectItems() {
       } catch (error) {
         apiLog("Export failed: " + path + " · " + (error.message || String(error)));
       }
+      updateExportProgress(index + 1, selected.length);
     }
     setStatus("Export complete: " + succeeded + " / " + selected.length + " items", succeeded === selected.length ? false : true);
   } finally {
     button.disabled = false;
     button.textContent = originalText;
+    updateExportProgress(0, 0);
   }
 }
 
