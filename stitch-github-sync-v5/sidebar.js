@@ -2,268 +2,268 @@
 let selectedUiLanguage = "auto";
 let currentUiLanguage = (navigator.languages?.[0] || navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
 const I18N = {
-  "项目资料与界面设计双向同步工作台": "Two-way workspace for project files and UI designs",
-  "⚙ 配置": "⚙ Settings",
-  "界面语言": "Interface language",
-  "跟随浏览器": "Follow browser",
-  "简体中文": "简体中文",
-  "GitHub 连接配置": "GitHub connection",
-  "Stitch 连接配置": "Stitch connection",
-  "隐藏执行日志": "Hide activity log",
-  "显示执行日志": "Show activity log",
-  "等待操作…": "Waiting for an action…",
-  "Owner / 组织（输入后自动加载仓库）": "Owner / Organization (loads repositories automatically)",
-  "Owner 变化时自动加载仓库列表": "Repository list loads when Owner changes",
-  "Personal Access Token（可选；为空时只加载公开仓库）": "Personal Access Token (optional; public repositories only if empty)",
-  "填写后可加载有权限访问的仓库": "Load repositories you have permission to access",
-  "仓库（Owner 加载后启用）": "Repository (available after loading Owner)",
-  "加载仓库": "Load repositories",
-  "请先验证 Owner": "Validate the Owner first",
-  "分支（选择仓库后自动加载）": "Branch (loads automatically after selecting a repository)",
-  "请先验证仓库": "Validate the repository first",
-  "保存 GitHub 配置": "Save GitHub settings",
-  "正在读取 API 配置…": "Reading API settings…",
-  "输入 Google Stitch API Key": "Enter Google Stitch API Key",
+  " ": " 下的全部产物",
+  " · Project ID detected from the current Stitch page": " · 已从当前 Stitch 页面获取 Project ID",
+  " · Project ID not configured": " · 尚未配置 Project ID",
+  " · Project ID saved": " · Project ID 已保存",
+  " · Text node ID: ": " · 文本节点 ID: ",
+  " accessible repositories": " 个可访问仓库",
+  " branches loaded; enter a keyword to filter": " 个分支；输入关键字可筛选",
+  " connection settings": " 连接配置",
+  " exportable files (": " 个可导出文件（",
+  " files as design context…": " 份资料作为设计上下文导入项目…",
+  " files to Stitch…": " 个文件到「随手记 App」…",
+  " items": " 项",
+  " public repositories": " 个公开仓库",
+  " Screens": " 个 Screens",
+  " Screens, ": " 个 Screens，",
+  " Select all": " 全选",
+  " selected": " 项已选",
+  " text materials)": " 份文本资料）",
+  "; enter a keyword to filter": "；可输入关键字过滤",
+  ". Use HTML, PNG, JPG, or WEBP; convert Markdown to HTML first.": "。请使用 HTML、PNG、JPG 或 WEBP；Markdown 请先转换为 HTML。",
+  "⚙ Settings": "⚙ 配置",
+  "✓ Selected: ": "✓ 已选择：",
+  "✓ Valid Owner: ": "✓ Owner 有效：",
+  "0 files": "0 个文件",
+  "0 items": "0 项",
+  "1. Exportable Stitch project assets": "1. Stitch 项目可导出产物",
+  "1. GitHub repository files": "1. GitHub 仓库文件",
+  "2. Files queued for upload": "2. 待上传文件",
+  "2. GitHub destination": "2. GitHub 保存位置",
+  "A Personal Access Token is required to export to GitHub": "导出到 GitHub 需要填写 Personal Access Token",
+  "Activity log": "执行日志",
+  "Added to upload queue (not downloaded yet): ": "已加入待上传列表（尚未下载）：",
+  "Added to upload queue; total: ": "已加入待上传列表；当前共 ",
+  "API Key not configured": "尚未配置 API Key",
+  "API Key saved": "API Key 已保存",
+  "API settings saved; key is masked": "API 配置已保存；Key 以掩码显示",
+  "Auto-detect from a Stitch project page or enter manually": "可从 Stitch 项目页自动获取，也可手动输入",
+  "Branch (loads automatically after selecting a repository)": "分支（选择仓库后自动加载）",
+  "Branches load automatically after selecting a repository": "选择仓库后自动加载分支",
+  "call failed": "调用失败",
+  "Close": "关闭",
+  "Close GitHub connection settings": "关闭 GitHub 连接配置",
+  "Close Stitch connection settings": "关闭 Stitch 连接配置",
+  "Configure GitHub and refresh the file list first": "请先配置 GitHub 并刷新文件列表",
+  "Design context": "设计上下文",
+  "Design context import complete. Materials are saved as canvas text nodes; no HTML Screen is created": "设计上下文导入完成；资料作为画布文本节点保存，不会创建 HTML Screen",
+  "Design context imported: ": "设计上下文已导入 ",
+  "Design context supports Markdown, TXT, and JSON only": "设计上下文仅支持 Markdown、TXT、JSON 资料",
+  "Design reference materials": "设计参考资料",
+  "Design reference materials (canvas text nodes)": "设计参考资料（画布文本节点）",
+  "Destination folder": "目标目录",
+  "Download failed": "下载失败",
+  "Downloading and uploading…": "正在下载并上传…",
+  "Drag-and-drop and paste events dispatched; acceptance depends on the current Stitch UI": "已派发拖拽与粘贴事件；页面是否接受取决于 Stitch 当前界面实现",
+  "e.g. designs/stitch-export": "例如 designs/stitch-export",
+  "Enter a new key to replace the saved key": "输入新 Key 可替换已保存的 Key",
+  "Enter an Owner": "请输入 Owner",
+  "Enter an Owner first": "请先填写 Owner",
+  "Enter and save the Stitch API Key first": "请先填写并保存 Stitch API Key",
+  "Enter and save the Stitch Project ID first": "请先填写并保存 Stitch Project ID",
+  "Enter Google Stitch API Key": "输入 Google Stitch API Key",
+  "Enter Owner and Repo": "请填写 Owner 和 Repo",
+  "Enter Owner and repository name": "请填写 Owner 和仓库名称",
+  "Enter repository name or keyword": "输入仓库名或关键字",
+  "Enter the Stitch Project ID first": "请先填写 Stitch Project ID",
+  "Export complete: ": "导出完成：成功 ",
+  "Export failed: ": "导出失败：",
+  "Export selected assets to GitHub": "导出所选产物到 GitHub",
+  "Export Stitch assets to GitHub": "Stitch 产物导出 GitHub",
+  "Exported successfully: ": "导出成功：",
+  "Exporting…": "正在导出…",
+  "Extraction failed": "提取失败",
+  "Failed to check target file: HTTP ": "检查目标文件失败: HTTP ",
+  "Failed to download asset: HTTP ": "下载产物失败：HTTP ",
+  "Failed to download or upload queued files. Files remain in the queue: ": "下载或上传待处理文件失败，文件仍保留在列表中：",
+  "Failed to get Project ID from the current Stitch page: ": "从当前 Stitch 页面获取 Project ID 失败：",
+  "Failed to import design context: ": "设计上下文导入失败 ",
+  "Failed to load branches": "分支加载失败",
+  "Failed to load repository list": "仓库列表读取失败",
+  "Failed to read Screens": "读取 Screens 失败",
+  "Failed to read Stitch project assets: ": "读取 Stitch 项目产物失败：",
+  "Failed to save API settings": "API 配置保存失败",
+  "Failed to write to GitHub": "GitHub 写入失败",
+  "Failed: ": "失败 ",
+  "File content is empty": "文件内容为空",
+  "File is empty or exceeds the GitHub Blob API limit: ": "文件为空或超过 GitHub Blob API 限制: ",
+  "File not found: ": "未找到文件: ",
+  "Follow browser": "跟随浏览器",
+  "GitHub connection": "GitHub 连接配置",
+  "GitHub files retrieved. Starting upload to Stitch…": "GitHub 文件读取完成，开始上传 Stitch…",
+  "GitHub settings saved": "GitHub 配置已保存",
+  "GitHub username or organization": "GitHub 用户名或组织名",
+  "Hide ": "隐藏 ",
+  "Hide activity log": "隐藏执行日志",
+  "Import GitHub files to Stitch": "GitHub 文件导入 Stitch",
+  "Imported materials will appear here": "导入后会显示在这里",
+  "Injected through the file picker": "已通过文件选择器注入",
+  "Interface language": "界面语言",
+  "Invalid file data format: ": "文件数据格式无效：",
+  "Invalid GitHub settings. Cannot download queued files": "GitHub 配置无效，无法下载待上传文件",
+  "Invalid Owner or repository list is inaccessible": "Owner 无效或仓库列表无法访问",
+  "Load list": "加载列表",
+  "Load repositories": "加载仓库",
+  "Load repositories you have permission to access": "填写后可加载有权限访问的仓库",
+  "Loaded ": "已加载 ",
+  "Loading branches…": "正在加载分支…",
+  "Loading public repositories…": "正在加载公开仓库…",
+  "Loading repositories accessible to this Owner…": "正在加载 Owner 可访问的仓库…",
+  "Loading…": "加载中…",
+  "Markdown, TXT, and JSON files are imported as design context; HTML and images are uploaded as Screens. File types are detected by extension and can be changed individually in the upload queue.": "Markdown、TXT、JSON 等资料作为设计上下文导入；HTML 与图片作为 Screen 上传。文件类型会按扩展名自动识别，也可以在待上传列表中逐项调整。",
+  "No code detected. Generate content in Stitch and open Code View first.": "未检测到代码。请先在 Stitch 中生成并打开 Code View。",
+  "No design reference materials to import": "没有可导入的设计参考资料",
+  "No design reference text nodes found in the project": "项目中暂未查询到设计参考文本节点",
+  "No exportable assets. Check whether the project contains downloadable Screens or text materials": "没有可导出的产物；请检查项目是否包含可下载的 Screens 或文本资料",
+  "No files in this repository": "仓库中没有文件",
+  "No files to inject": "没有可注入的文件",
+  "No files to upload": "没有可上传的文件",
+  "No matching repositories": "没有匹配的仓库",
+  "No materials to import": "没有可导入的资料",
+  "No Screens found in this project. If an upload just succeeded, refresh later; the Stitch backend list may be delayed.": "当前项目暂未查询到 Screens。若刚上传成功，可稍后刷新；Stitch 后端列表可能存在同步延迟。",
+  "No supported files to upload": "没有可上传的受支持文件",
+  "Not all design context files were imported": "设计上下文未全部导入",
+  "Not all files were uploaded": "上传未全部成功",
+  "Not loaded": "尚未加载",
+  "Open Stitch": "打开 Stitch",
+  "Owner / Organization (loads repositories automatically)": "Owner / 组织（输入后自动加载仓库）",
+  "Owner changed. Preparing to load repositories…": "Owner 已变化，正在准备加载仓库…",
+  "Personal Access Token (optional; public repositories only if empty)": "Personal Access Token（可选；为空时只加载公开仓库）",
+  "Private": "私有",
+  "Project ": "项目 ",
+  "Project assets have not been loaded. Click “Load list” to retrieve them": "尚未加载项目产物，点击“加载列表”读取",
+  "Project ID not found. Open a Stitch project page or enter the Project ID manually": "未获取到 Project ID，请打开 Stitch 项目页面，或手动输入 Project ID",
+  "Public": "公开",
+  "Read failed: ": "读取失败：",
+  "Reading API settings…": "正在读取 API 配置…",
+  "Reading files from GitHub: ": "开始从 GitHub 批量读取 ",
+  "Reading repository files…": "正在读取仓库文件…",
+  "Reading Stitch project Screens…": "正在读取 Stitch 项目屏幕列表…",
+  "Reading…": "读取中…",
+  "Refresh files": "刷新文件",
+  "Refresh list": "刷新列表",
+  "Refresh the Stitch project asset list": "请刷新 Stitch 项目产物列表",
+  "Reload": "重新加载",
+  "Remove": "移除",
+  "Removed from upload queue: ": "已从待上传列表移除：",
+  "Repository (available after loading Owner)": "仓库（Owner 加载后启用）",
+  "Repository does not belong to this Owner": "仓库不属于当前 Owner",
+  "Repository list loads when Owner changes": "Owner 变化时自动加载仓库列表",
+  "Repository validation failed": "仓库验证失败",
+  "Save GitHub settings": "保存 GitHub 配置",
+  "Save Stitch settings": "保存 Stitch 配置",
+  "Screen HTML and screenshots can be exported separately; design references are exported as text files.": "Screens 可分别导出 HTML 和截图；设计参考资料按文本文件导出。",
+  "Screen screenshot": "Screen 截图",
+  "Select a repository from the list to load its branches": "选择列表中的仓库，自动加载分支",
+  "Select a valid Owner and repository first": "请先选择有效 Owner 和仓库",
+  "Select all": "全选",
+  "Select all assets under ": "选择 ",
+  "Select GitHub files to add them here": "请从 GitHub 勾选文件后加入，或从 GitHub 勾选文件",
+  "Select or enter a branch": "选择或输入分支",
+  "Select repository files to add to the upload queue. Markdown, text, JSON, HTML, and images are supported.": "选择仓库中的资料，加入待上传清单；支持 Markdown、文本、JSON、HTML 和图片。",
+  "Select Stitch assets to export first": "请先勾选要导出的 Stitch 产物",
+  "Selected assets are named by type and saved here. Defaults to stitch-exports if left empty.": "所选产物会按类型生成文件名并保存到此目录；留空时使用 stitch-exports。",
+  "Selected GitHub files are added to this list": "勾选 GitHub 文件后，会自动加入列表",
+  "Show ": "显示 ",
+  "Show activity log": "显示执行日志",
+  "Show GitHub connection settings": "显示 GitHub 连接配置",
+  "Show Stitch connection settings": "显示 Stitch 连接配置",
+  "Simplified Chinese": "简体中文",
+  "Skipped unsupported files: ": "跳过不支持的文件：",
+  "Starting import of ": "开始将 ",
+  "Starting upload of ": "开始上传 ",
+  "Stitch connection": "Stitch 连接配置",
   "Stitch Project ID": "Stitch Project ID",
-  "可从 Stitch 项目页自动获取，也可手动输入": "Auto-detect from a Stitch project page or enter manually",
-  "保存 Stitch 配置": "Save Stitch settings",
-  "GitHub 文件导入 Stitch": "Import GitHub files to Stitch",
-  "刷新文件": "Refresh files",
-  "1. GitHub 仓库文件": "1. GitHub repository files",
-  "选择仓库中的资料，加入待上传清单；支持 Markdown、文本、JSON、HTML 和图片。": "Select repository files to add to the upload queue. Markdown, text, JSON, HTML, and images are supported.",
-  "请先配置 GitHub 并刷新文件列表": "Configure GitHub and refresh the file list first",
-  "2. 待上传文件": "2. Files queued for upload",
-  "0 个文件": "0 files",
-  "勾选 GitHub 文件后，会自动加入列表": "Selected GitHub files are added to this list",
-  "上传所选文件到 Stitch": "Upload selected files to Stitch",
-  "设计参考资料（画布文本节点）": "Design reference materials (canvas text nodes)",
-  "尚未加载": "Not loaded",
-  "导入后会显示在这里": "Imported materials will appear here",
-  "Markdown、TXT、JSON 等资料作为设计上下文导入；HTML 与图片作为 Screen 上传。文件类型会按扩展名自动识别，也可以在待上传列表中逐项调整。": "Markdown, TXT, and JSON files are imported as design context; HTML and images are uploaded as Screens. File types are detected by extension and can be changed individually in the upload queue.",
-  "Stitch 产物导出 GitHub": "Export Stitch assets to GitHub",
-  "1. Stitch 项目可导出产物": "1. Exportable Stitch project assets",
-  "加载列表": "Load list",
-  "刷新列表": "Refresh list",
-  "尚未加载项目产物，点击“加载列表”读取": "Project assets have not been loaded. Click “Load list” to retrieve them",
-  "全选": "Select all",
-  " 全选": " Select all",
-  "0 项": "0 items",
-  "请刷新 Stitch 项目产物列表": "Refresh the Stitch project asset list",
-  "Screens 可分别导出 HTML 和截图；设计参考资料按文本文件导出。": "Screen HTML and screenshots can be exported separately; design references are exported as text files.",
-  "2. GitHub 保存位置": "2. GitHub destination",
-  "目标目录": "Destination folder",
-  "所选产物会按类型生成文件名并保存到此目录；留空时使用 stitch-exports。": "Selected assets are named by type and saved here. Defaults to stitch-exports if left empty.",
-  "导出所选产物到 GitHub": "Export selected assets to GitHub",
-  "执行日志": "Activity log",
-  "同步操作记录": "Sync activity",
-  "关闭": "Close",
-  "关闭 GitHub 连接配置": "Close GitHub connection settings",
-  "关闭 Stitch 连接配置": "Close Stitch connection settings",
-  "GitHub 用户名或组织名": "GitHub username or organization",
-  "输入仓库名或关键字": "Enter repository name or keyword",
-  "选择或输入分支": "Select or enter a branch",
-  "同步方向": "Sync direction",
-  "当前页面不是 Stitch 项目页面，请打开 Stitch 项目页面，或手动输入 Project ID": "This tab is not a Stitch project page. Open a Stitch project page or enter the Project ID manually",
-  "未检测到 Stitch 项目 ID，请打开具体项目页面，或手动输入 Project ID": "Stitch Project ID not detected. Open a specific project page or enter the Project ID manually",
-  "API Key 已保存": "API Key saved",
-  "尚未配置 API Key": "API Key not configured",
-  " · 已从当前 Stitch 页面获取 Project ID": " · Project ID detected from the current Stitch page",
-  "等待加载仓库列表": "Waiting to load repository list",
-  "选择仓库后自动加载分支": "Branches load automatically after selecting a repository",
-  "没有匹配的仓库": "No matching repositories",
-  "私有": "Private",
-  "公开": "Public",
-  "加载中…": "Loading…",
-  "正在加载 Owner 可访问的仓库…": "Loading repositories accessible to this Owner…",
-  "正在加载公开仓库…": "Loading public repositories…",
-  "仓库列表读取失败": "Failed to load repository list",
-  " 个可访问仓库": " accessible repositories",
-  " 个公开仓库": " public repositories",
-  "；可输入关键字过滤": "; enter a keyword to filter",
-  "已保存的仓库不在当前可访问列表中，请重新选择": "The saved repository is not in the accessible list. Please select it again",
-  "Owner 无效或仓库列表无法访问": "Invalid Owner or repository list is inaccessible",
-  "重新加载": "Reload",
-  "请输入 Owner": "Enter an Owner",
-  "Owner 已变化，正在准备加载仓库…": "Owner changed. Preparing to load repositories…",
-  "正在验证仓库…": "Validating repository…",
-  "仓库验证失败": "Repository validation failed",
-  "正在加载分支…": "Loading branches…",
-  "分支加载失败": "Failed to load branches",
-  " 个分支；输入关键字可筛选": " branches loaded; enter a keyword to filter",
-  "选择列表中的仓库，自动加载分支": "Select a repository from the list to load its branches",
-  "已从待上传列表移除：": "Removed from upload queue: ",
-  "已加入待上传列表（尚未下载）：": "Added to upload queue (not downloaded yet): ",
-  "仓库中没有文件": "No files in this repository",
-  "请填写 Owner 和 Repo": "Enter Owner and Repo",
-  "请先选择有效 Owner 和仓库": "Select a valid Owner and repository first",
-  "显示 GitHub 连接配置": "Show GitHub connection settings",
-  "GitHub 配置已保存": "GitHub settings saved",
-  "正在读取仓库文件…": "Reading repository files…",
-  "当前标签页不是 Stitch": "The current tab is not Stitch",
-  "提取失败": "Extraction failed",
-  "请先勾选要导出的 Stitch 产物": "Select Stitch assets to export first",
-  "导出到 GitHub 需要填写 Personal Access Token": "A Personal Access Token is required to export to GitHub",
-  "正在导出…": "Exporting…",
-  "下载产物失败：HTTP ": "Failed to download asset: HTTP ",
-  "GitHub 写入失败": "Failed to write to GitHub",
-  "导出成功：": "Exported successfully: ",
-  "导出失败：": "Export failed: ",
-  "导出完成：成功 ": "Export complete: ",
-  " 项": " items",
-  "输入新 Key 可替换已保存的 Key": "Enter a new key to replace the saved key",
-  " · Project ID 已保存": " · Project ID saved",
-  " · 尚未配置 Project ID": " · Project ID not configured",
-  " 项已选": " selected",
-  "没有可导出的产物；请检查项目是否包含可下载的 Screens 或文本资料": "No exportable assets. Check whether the project contains downloadable Screens or text materials",
-  "选择 ": "Select all assets under ",
-  " 下的全部产物": " ",
-  "未命名 Screen": "Untitled Screen",
-  "设计参考资料": "Design reference materials",
-  "项目中暂未查询到设计参考文本节点": "No design reference text nodes found in the project",
-  "当前项目暂未查询到 Screens。若刚上传成功，可稍后刷新；Stitch 后端列表可能存在同步延迟。": "No Screens found in this project. If an upload just succeeded, refresh later; the Stitch backend list may be delayed.",
-  "未知": "Unknown",
-  "打开 Stitch": "Open Stitch",
-  "查看预览图": "View preview image",
-  "查看 HTML": "View HTML",
-  "请先填写并保存 Stitch Project ID": "Enter and save the Stitch Project ID first",
-  "读取中…": "Reading…",
-  "正在读取 Stitch 项目屏幕列表…": "Reading Stitch project Screens…",
-  "读取 Screens 失败": "Failed to read Screens",
-  " 个 Screens，": " Screens, ",
-  " 份文本资料）": " text materials)",
-  "项目 ": "Project ",
-  " 个可导出文件（": " exportable files (",
-  "读取失败：": "Read failed: ",
-  "读取 Stitch 项目产物失败：": "Failed to read Stitch project assets: ",
-  "API 配置保存失败": "Failed to save API settings",
-  "API 配置已保存；Key 以掩码显示": "API settings saved; key is masked",
-  "显示 Stitch 连接配置": "Show Stitch connection settings",
-  "不支持的文件类型：": "Unsupported file type: ",
-  "没有可导入的设计参考资料": "No design reference materials to import",
-  "请先填写并保存 Stitch API Key": "Enter and save the Stitch API Key first",
-  "未获取到 Project ID，请打开 Stitch 项目页面，或手动输入 Project ID": "Project ID not found. Open a Stitch project page or enter the Project ID manually",
-  "开始将 ": "Starting import of ",
-  " 份资料作为设计上下文导入项目…": " files as design context…",
-  "设计上下文已导入 ": "Design context imported: ",
-  "设计上下文导入失败 ": "Failed to import design context: ",
-  " · 文本节点 ID: ": " · Text node ID: ",
-  "设计上下文未全部导入": "Not all design context files were imported",
-  "设计上下文导入完成；资料作为画布文本节点保存，不会创建 HTML Screen": "Design context import complete. Materials are saved as canvas text nodes; no HTML Screen is created",
-  "开始上传 ": "Starting upload of ",
-  " 个文件到「随手记 App」…": " files to Stitch…",
-  "成功 ": "Success: ",
-  "失败 ": "Failed: ",
-  "上传未全部成功": "Not all files were uploaded",
-  "上传完成": "Upload complete",
-  "设计上下文": "Design context",
-  "不支持": "Unsupported",
-  "请从 GitHub 勾选文件后加入，或从 GitHub 勾选文件": "Select GitHub files to add them here",
-  "移除": "Remove",
-  "已加入待上传列表；当前共 ": "Added to upload queue; total: ",
-  "GitHub 配置无效，无法下载待上传文件": "Invalid GitHub settings. Cannot download queued files",
-  "开始从 GitHub 批量读取 ": "Reading files from GitHub: ",
-  "下载失败": "Download failed",
-  "待上传列表为空": "Upload queue is empty",
-  "跳过不支持的文件：": "Skipped unsupported files: ",
-  "没有可上传的受支持文件": "No supported files to upload",
-  "正在下载并上传…": "Downloading and uploading…",
-  "GitHub 文件读取完成，开始上传 Stitch…": "GitHub files retrieved. Starting upload to Stitch…",
-  "待上传列表": "Upload queue",
-  "下载或上传待处理文件失败，文件仍保留在列表中：": "Failed to download or upload queued files. Files remain in the queue: ",
-  "隐藏 ": "Hide ",
-  "显示 ": "Show ",
-  " 连接配置": " connection settings"
+  "Stitch Project ID not detected. Open a specific project page or enter the Project ID manually": "未检测到 Stitch 项目 ID，请打开具体项目页面，或手动输入 Project ID",
+  "Success: ": "成功 ",
+  "Sync activity": "同步操作记录",
+  "Sync direction": "同步方向",
+  "The current tab is not Stitch": "当前标签页不是 Stitch",
+  "The saved repository is not in the accessible list. Please select it again": "已保存的仓库不在当前可访问列表中，请重新选择",
+  "This tab is not a Stitch project page. Open a Stitch project page or enter the Project ID manually": "当前页面不是 Stitch 项目页面，请打开 Stitch 项目页面，或手动输入 Project ID",
+  "Two-way workspace for project files and UI designs": "项目资料与界面设计双向同步工作台",
+  "Unknown": "未知",
+  "Unrecognized data returned by Stitch MCP: ": "Stitch MCP 返回了无法识别的数据：",
+  "Unsupported": "不支持",
+  "Unsupported file type: ": "不支持的文件类型：",
+  "Untitled Screen": "未命名 Screen",
+  "Upload complete": "上传完成",
+  "Upload queue": "待上传列表",
+  "Upload queue is empty": "待上传列表为空",
+  "Upload selected files to Stitch": "上传所选文件到 Stitch",
+  "Validate the Owner first": "请先验证 Owner",
+  "Validate the repository first": "请先验证仓库",
+  "Validating repository…": "正在验证仓库…",
+  "View HTML": "查看 HTML",
+  "View preview image": "查看预览图",
+  "Waiting for an action…": "等待操作…",
+  "Waiting to load repository list": "等待加载仓库列表",
+  "简体中文": "简体中文"
 };
 function translateUiText(value) {
-  if (currentUiLanguage !== "en" || !value) return value;
+  if (currentUiLanguage !== "zh" || !value) return value;
   if (Object.prototype.hasOwnProperty.call(I18N, value)) return I18N[value];
   const patterns = [
-    [/^✓ Owner 有效：(.*)$/, "✓ Valid Owner: $1"],
-    [/^✓ 已选择：(.*)$/, "✓ Selected: $1"],
-    [/^导出成功：(.*)$/, "Exported successfully: $1"],
-    [/^设计上下文已导入 (.*)$/, "Design context imported: $1"],
-    [/^设计上下文导入失败 (.*)$/, "Failed to import design context: $1"],
-    [/^成功 (.*)$/, "Success: $1"],
-    [/^失败 (.*)$/, "Failed: $1"],
-    [/^跳过不支持的文件：(.*)$/, "Skipped unsupported files: $1"],
-    [/^不支持的文件类型：(.*)。请使用 HTML、PNG、JPG 或 WEBP；Markdown 请先转换为 HTML。$/, "Unsupported file type: $1. Use HTML, PNG, JPG, or WEBP; convert Markdown to HTML first."],
-    [/^文件数据格式无效：(.*)$/, "Invalid file data format: $1"],
-    [/^未找到文件: (.*)$/, "File not found: $1"],
-    [/^文件为空或超过 GitHub Blob API 限制: (.*)$/, "File is empty or exceeds the GitHub Blob API limit: $1"],
-    [/^检查目标文件失败: HTTP (\d+)$/, "Failed to check target file: HTTP $1"],
-    [/^Stitch MCP 返回了无法识别的数据：(.*)$/, "Unrecognized data returned by Stitch MCP: $1"],
-    [/^Stitch (.+) 调用失败$/, "Stitch $1 call failed"],
-    [/^读取失败：(.*)$/, "Read failed: $1"],
-    [/^读取 Stitch 项目产物失败：(.*)$/, "Failed to read Stitch project assets: $1"],
-    [/^导出失败：(.*)$/, "Export failed: $1"],
-    [/^下载产物失败：HTTP (\d+)$/, "Failed to download asset: HTTP $1"],
-    [/^下载或上传待处理文件失败，文件仍保留在列表中：(.*)$/, "Failed to download or upload queued files. Files remain in the queue: $1"],
-    [/^已从待上传列表移除：(.*)$/, "Removed from upload queue: $1"],
-    [/^已加入待上传列表（尚未下载）：(.*)$/, "Added to upload queue (not downloaded yet): $1"],
-    [/^开始上传 (\d+) 个文件到「随手记 App」…$/, "Starting upload of $1 files to Stitch…"],
-    [/^开始将 (\d+) 份资料作为设计上下文导入项目…$/, "Starting import of $1 files as design context…"],
-    [/^开始从 GitHub 批量读取 (\d+) 个文件…$/, "Reading $1 files from GitHub…"],
-    [/^已加载 (\d+) 个文件$/, "$1 files loaded"],
-    [/^(\d+) 个文件$/, "$1 files"],
-    [/^(\d+) 项$/, "$1 items"],
-    [/^(\d+) \/ (\d+) 项已选$/, "$1 / $2 items selected"],
-    [/^(\d+) 项已选$/, "$1 items selected"],
-    [/^已加载 (\d+) 个分支；输入关键字可筛选$/, "$1 branches loaded; enter a keyword to filter"],
-    [/^项目 (.+) · (\d+) 个可导出文件（(\d+) 个 Screens，(\d+) 份文本资料）$/, "Project $1 · $2 exportable files ($3 Screens, $4 text materials)"],
-    [/^项目 (.+) · (\d+) 份设计参考资料 · (\d+) 个 Screens$/, "Project $1 · $2 design reference materials · $3 Screens"],
-    [/^导出完成：成功 (\d+) \/ (\d+) 项$/, "Export complete: $1 / $2 items successful"]
+    [/^✓ Valid Owner: (.*)$/, "✓ Owner 有效：$1"],
+    [/^✓ Selected: (.*)$/, "✓ 已选择：$1"],
+    [/^Exported successfully: (.*)$/, "导出成功：$1"],
+    [/^Design context imported: (.*)$/, "设计上下文已导入 $1"],
+    [/^Failed to import design context: (.*)$/, "设计上下文导入失败 $1"],
+    [/^Success: (.*)$/, "成功 $1"],
+    [/^Failed: (.*)$/, "失败 $1"],
+    [/^Skipped unsupported files: (.*)$/, "跳过不支持的文件：$1"],
+    [/^Unsupported file type: (.*)\\. Use HTML, PNG, JPG, or WEBP; convert Markdown to HTML first\\.$/, "不支持的文件类型：$1。请使用 HTML、PNG、JPG 或 WEBP；Markdown 请先转换为 HTML。"],
+    [/^Invalid file data format: (.*)$/, "文件数据格式无效：$1"],
+    [/^File not found: (.*)$/, "未找到文件: $1"],
+    [/^File is empty or exceeds the GitHub Blob API limit: (.*)$/, "文件为空或超过 GitHub Blob API 限制: $1"],
+    [/^Failed to check target file: HTTP (\\d+)$/, "检查目标文件失败: HTTP $1"],
+    [/^Unrecognized data returned by Stitch MCP: (.*)$/, "Stitch MCP 返回了无法识别的数据：$1"],
+    [/^Stitch (.+) call failed$/, "Stitch $1 调用失败"],
+    [/^Read failed: (.*)$/, "读取失败：$1"],
+    [/^Failed to read Stitch project assets: (.*)$/, "读取 Stitch 项目产物失败：$1"],
+    [/^Export failed: (.*)$/, "导出失败：$1"],
+    [/^Failed to download asset: HTTP (\\d+)$/, "下载产物失败：HTTP $1"],
+    [/^Failed to download or upload queued files\\. Files remain in the queue: (.*)$/, "下载或上传待处理文件失败，文件仍保留在列表中：$1"],
+    [/^Removed from upload queue: (.*)$/, "已从待上传列表移除：$1"],
+    [/^Added to upload queue \\(not downloaded yet\\): (.*)$/, "已加入待上传列表（尚未下载）：$1"],
+    [/^Starting upload of (\\d+) files to Stitch…$/, "开始上传 $1 个文件到 Stitch…"],
+    [/^Starting import of (\\d+) files as design context…$/, "开始将 $1 份资料作为设计上下文导入项目…"],
+    [/^Reading (\\d+) files from GitHub…$/, "开始从 GitHub 批量读取 $1 个文件…"],
+    [/^(\\d+) files loaded$/, "已加载 $1 个文件"],
+    [/^(\\d+) files$/, "$1 个文件"],
+    [/^(\\d+) items$/, "$1 项"],
+    [/^(\\d+) \/ (\\d+) items selected$/, "$1 / $2 项已选"],
+    [/^(\\d+) items selected$/, "$1 项已选"],
+    [/^(\\d+) branches loaded; enter a keyword to filter$/, "已加载 $1 个分支；输入关键字可筛选"],
+    [/^Project (.+) · (\\d+) exportable files \\((\\d+) Screens, (\\d+) text materials\\)$/, "项目 $1 · $2 个可导出文件（$3 个 Screens，$4 份文本资料）"],
+    [/^Project (.+) · (\\d+) design reference materials · (\\d+) Screens$/, "项目 $1 · $2 份设计参考资料 · $3 个 Screens"],
+    [/^Export complete: (\\d+) \/ (\\d+) items successful$/, "导出完成：成功 $1 / $2 项"]
   ];
-  for (const [pattern, replacement] of patterns) if (pattern.test(value)) return value.replace(pattern, replacement);
+  for (const [pattern, replacement] of patterns) {
+    if (pattern.test(value)) return value.replace(pattern, replacement);
+  }
   return value;
 }
 const originalTextNodes = new WeakMap();
 const originalAttributes = new WeakMap();
-Object.assign(I18N, {
-  "。请使用 HTML、PNG、JPG 或 WEBP；Markdown 请先转换为 HTML。":". Use HTML, PNG, JPG, or WEBP; convert Markdown to HTML first.",
-  "没有可上传的文件":"No files to upload",
-  "没有可注入的文件":"No files to inject",
-  "已通过文件选择器注入":"Injected through the file picker",
-  "已派发拖拽与粘贴事件；页面是否接受取决于 Stitch 当前界面实现":"Drag-and-drop and paste events dispatched; acceptance depends on the current Stitch UI",
-  "未检测到代码。请先在 Stitch 中生成并打开 Code View。":"No code detected. Generate content in Stitch and open Code View first."
-});
-Object.assign(I18N, {
-  "例如 designs/stitch-export":"e.g. designs/stitch-export",
-  "✓ Owner 有效：":"✓ Valid Owner: ", 
-  "从当前 Stitch 页面获取 Project ID 失败：":"Failed to get Project ID from the current Stitch page: ",
-  "✓ 已选择：":"✓ Selected: ",
-  "已加载 ":"Loaded ",
-  " 个 Screens":" Screens",
-  "Screen 截图":"Screen screenshot",
-  "项目中暂未查询到设计参考文本节点":"No design reference text nodes found in the project",
-  "未找到文件: ":"File not found: ",
-  "文件为空或超过 GitHub Blob API 限制: ":"File is empty or exceeds the GitHub Blob API limit: ",
-  "检查目标文件失败: HTTP ":"Failed to check target file: HTTP ",
-  "文件数据格式无效：":"Invalid file data format: ",
-  "不支持的文件类型：":"Unsupported file type: ",
-  "Stitch MCP 返回了无法识别的数据：":"Unrecognized data returned by Stitch MCP: ",
-  "调用失败":"call failed",
-  "请先填写 Owner":"Enter an Owner first",
-  "请填写 Owner 和仓库名称":"Enter Owner and repository name",
-  "仓库不属于当前 Owner":"Repository does not belong to this Owner",
-  "请先填写并保存 Stitch API Key":"Enter and save the Stitch API Key first",
-  "请先填写 Stitch Project ID":"Enter the Stitch Project ID first",
-  "没有可导入的资料":"No materials to import",
-  "设计上下文仅支持 Markdown、TXT、JSON 资料":"Design context supports Markdown, TXT, and JSON only",
-  "文件内容为空":"File content is empty",
-  "没有可上传的文件":"No files to upload"
-});
+
 function translateTextNode(node) {
-  if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
-  const original = originalTextNodes.get(node);
-  const translated = translateUiText(original);
+  const current = node.nodeValue;
+  const previous = originalTextNodes.get(node);
+  if (previous === undefined || current !== translateUiText(previous)) {
+    originalTextNodes.set(node, current);
+  }
+  const translated = translateUiText(originalTextNodes.get(node));
   if (node.nodeValue !== translated) node.nodeValue = translated;
 }
 function translateAttribute(el, attr) {
   let values = originalAttributes.get(el);
   if (!values) { values = {}; originalAttributes.set(el, values); }
-  if (!(attr in values)) values[attr] = el.getAttribute(attr);
+  const current = el.getAttribute(attr) || "";
+  if (!(attr in values) || current !== translateUiText(values[attr])) values[attr] = current;
   const translated = translateUiText(values[attr]);
-  if (el.getAttribute(attr) !== translated) el.setAttribute(attr, translated);
+  if (current !== translated) el.setAttribute(attr, translated);
 }
 function translateNodeTree(root) {
   if (root.nodeType === Node.TEXT_NODE) {
@@ -300,13 +300,7 @@ function initializeUiLanguage() {
   const observer = new MutationObserver(records => records.forEach(record => {
     if (record.type === "characterData") translateTextNode(record.target);
     else if (record.type === "attributes") {
-      const value = record.target.getAttribute(record.attributeName) || "";
-      if (/[\u4e00-\u9fff]/.test(value)) {
-        let values = originalAttributes.get(record.target);
-        if (!values) { values = {}; originalAttributes.set(record.target, values); }
-        values[record.attributeName] = value;
-        translateAttribute(record.target, record.attributeName);
-      }
+      translateAttribute(record.target, record.attributeName);
     } else record.addedNodes.forEach(translateNodeTree);
   }));
   observer.observe(document.body, {subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label"]});
@@ -322,7 +316,7 @@ function isStitchUrl(url) {
   return Boolean(url && url.startsWith("https://stitch.google.com/"));
 }
 
-// 仅在 Project ID 未配置时，从当前活动的 Stitch 标签页 URL 提取项目 ID。
+// 仅在 Project ID 未配置时，从当前活动的 Stitch 标签页 URL 提取Project ID。
 async function resolveProjectId() {
   const input = $("projectIdInput");
   const existing = input.value.trim() || String(apiState.projectId || "").trim();
@@ -336,7 +330,7 @@ async function resolveProjectId() {
     if (!tab || !isStitchUrl(tab.url)) {
       if ($("authStatus")) {
         $("authStatus").textContent =
-          "当前页面不是 Stitch 项目页面，请打开 Stitch 项目页面，或手动输入 Project ID";
+          "This tab is not a Stitch project page. Open a Stitch project page or enter the Project ID manually";
       }
       return "";
     }
@@ -350,7 +344,7 @@ async function resolveProjectId() {
     if (!projectId) {
       if ($("authStatus")) {
         $("authStatus").textContent =
-          "未检测到 Stitch 项目 ID，请打开具体项目页面，或手动输入 Project ID";
+          "Stitch Project ID not detected. Open a specific project page or enter the Project ID manually";
       }
       return "";
     }
@@ -358,12 +352,12 @@ async function resolveProjectId() {
     input.value = projectId;
     if ($("authStatus")) {
       $("authStatus").textContent =
-        (apiState.hasApiKey ? "API Key 已保存" : "尚未配置 API Key") +
-        " · 已从当前 Stitch 页面获取 Project ID";
+        (apiState.hasApiKey ? "API Key saved" : "API Key not configured") +
+        " · Project ID detected from the current Stitch page";
     }
     return projectId;
   } catch (error) {
-    console.warn("从当前 Stitch 页面获取 Project ID 失败：", error);
+    console.warn("Failed to get Project ID from the current Stitch page: ", error);
     return "";
   }
 }
@@ -399,8 +393,8 @@ function clearRepoState() {
   $("ghBranch").value = "";
   $("branchOptions").replaceChildren();
   closeRepoOptions();
-  setFieldStatus("repoStatus", "等待加载仓库列表");
-  setFieldStatus("branchStatus", "选择仓库后自动加载分支");
+  setFieldStatus("repoStatus", "Waiting to load repository list");
+  setFieldStatus("branchStatus", "Branches load automatically after selecting a repository");
   updateDependencyState();
 }
 function closeRepoOptions() {
@@ -427,7 +421,7 @@ function renderRepoOptions(query = "") {
   if (!matches.length) {
     const empty = document.createElement("div");
     empty.className = "repo-empty";
-    empty.textContent = "没有匹配的仓库";
+    empty.textContent = "No matching repositories";
     list.append(empty);
   } else
     matches.slice(0, 100).forEach((r) => {
@@ -439,7 +433,7 @@ function renderRepoOptions(query = "") {
       name.className = "repo-option-name";
       name.textContent = r.full_name;
       const meta = document.createElement("small");
-      meta.textContent = (r.private ? "私有" : "公开") + " · " + (r.default_branch || "main");
+      meta.textContent = (r.private ? "Private" : "Public") + " · " + (r.default_branch || "main");
       option.append(name, meta);
       option.addEventListener("mousedown", (e) => e.preventDefault());
       option.addEventListener("click", () => selectRepo(r));
@@ -456,24 +450,24 @@ async function loadRepositories({ restoreSelection = false } = {}) {
   if (!owner) return;
   const button = $("loadReposBtn");
   button.disabled = true;
-  button.textContent = "加载中…";
-  setFieldStatus("repoStatus", token ? "正在加载 Owner 可访问的仓库…" : "正在加载公开仓库…");
+  button.textContent = "Loading…";
+  setFieldStatus("repoStatus", token ? "Loading repositories accessible to this Owner…" : "Loading public repositories…");
   try {
     const result = await browser.runtime.sendMessage({
       action: "GITHUB_LIST_REPOS",
       payload: { token, owner },
     });
     if (seq !== ownerValidationSeq) return;
-    if (!result?.success) throw new Error(result?.error || "仓库列表读取失败");
+    if (!result?.success) throw new Error(result?.error || "Failed to load repository list");
     availableRepos = result.repos || [];
     ownerValid = true;
-    setFieldStatus("ownerStatus", "✓ Owner 有效：" + owner);
+    setFieldStatus("ownerStatus", "✓ Valid Owner: " + owner);
     setFieldStatus(
       "repoStatus",
-      "已加载 " +
+      "Loaded " +
         availableRepos.length +
-        (token ? " 个可访问仓库" : " 个公开仓库") +
-        "；可输入关键字过滤"
+        (token ? " accessible repositories" : " public repositories") +
+        "; enter a keyword to filter"
     );
     updateDependencyState();
     if (restoreSelection) {
@@ -490,7 +484,7 @@ async function loadRepositories({ restoreSelection = false } = {}) {
         else {
           $("ghRepo").value = "";
           $("ghBranch").value = "";
-          setFieldStatus("repoStatus", "已保存的仓库不在当前可访问列表中，请重新选择", true);
+          setFieldStatus("repoStatus", "The saved repository is not in the accessible list. Please select it again", true);
         }
       }
     } else renderRepoOptions($("ghRepo").value);
@@ -499,13 +493,13 @@ async function loadRepositories({ restoreSelection = false } = {}) {
       ownerValid = false;
       availableRepos = [];
       setFieldStatus("ownerStatus", error.message, true);
-      setFieldStatus("repoStatus", "Owner 无效或仓库列表无法访问", true);
+      setFieldStatus("repoStatus", "Invalid Owner or repository list is inaccessible", true);
       updateDependencyState();
     }
   } finally {
     if (seq === ownerValidationSeq) {
       button.disabled = !ownerValid;
-      button.textContent = "重新加载";
+      button.textContent = "Reload";
     }
   }
 }
@@ -517,11 +511,11 @@ function scheduleOwnerLoad() {
   ownerValid = false;
   clearRepoState();
   if (!owner) {
-    setFieldStatus("ownerStatus", "请输入 Owner");
+    setFieldStatus("ownerStatus", "Enter an Owner");
     updateDependencyState();
     return;
   }
-  setFieldStatus("ownerStatus", "Owner 已变化，正在准备加载仓库…");
+  setFieldStatus("ownerStatus", "Owner changed. Preparing to load repositories…");
   ownerLoadTimer = setTimeout(loadRepositories, 450);
 }
 async function validateRepo(repoName, defaultBranch = "") {
@@ -531,22 +525,22 @@ async function validateRepo(repoName, defaultBranch = "") {
   repoValid = false;
   updateDependencyState();
   if (!ownerValid || !repoName) return false;
-  setFieldStatus("repoStatus", "正在验证仓库…");
+  setFieldStatus("repoStatus", "Validating repository…");
   const r = await browser.runtime.sendMessage({
     action: "GITHUB_VALIDATE_REPO",
     payload: { owner, repo: repoName, token },
   });
   if (seq !== repoValidationSeq) return false;
   if (!r?.success) {
-    setFieldStatus("repoStatus", r?.error || "仓库验证失败", true);
+    setFieldStatus("repoStatus", r?.error || "Repository validation failed", true);
     return false;
   }
   repoValid = true;
   $("ghRepo").value = r.repo.name;
   $("ghBranch").value = defaultBranch || r.repo.default_branch || "";
   updateConnectionStatus();
-  setFieldStatus("repoStatus", "✓ 已选择：" + r.repo.full_name);
-  setFieldStatus("branchStatus", "正在加载分支…");
+  setFieldStatus("repoStatus", "✓ Selected: " + r.repo.full_name);
+  setFieldStatus("branchStatus", "Loading branches…");
   updateDependencyState();
   const branches = await browser.runtime.sendMessage({
     action: "GITHUB_LIST_BRANCHES",
@@ -554,7 +548,7 @@ async function validateRepo(repoName, defaultBranch = "") {
   });
   if (seq !== repoValidationSeq) return false;
   if (!branches?.success) {
-    setFieldStatus("branchStatus", branches?.error || "分支加载失败", true);
+    setFieldStatus("branchStatus", branches?.error || "Failed to load branches", true);
     return true;
   }
   const data = $("branchOptions");
@@ -566,7 +560,7 @@ async function validateRepo(repoName, defaultBranch = "") {
   });
   setFieldStatus(
     "branchStatus",
-    "✓ 已加载 " + branches.branches.length + " 个分支；输入关键字可筛选"
+    "✓ Loaded " + branches.branches.length + " branches loaded; enter a keyword to filter"
   );
   return true;
 }
@@ -590,7 +584,7 @@ function initRepoPicker() {
     $("ghBranch").value = "";
     $("branchOptions").replaceChildren();
     updateDependencyState();
-    setFieldStatus("repoStatus", "选择列表中的仓库，自动加载分支");
+    setFieldStatus("repoStatus", "Select a repository from the list to load its branches");
     if (ownerValid) renderRepoOptions(input.value);
   });
   input.addEventListener("keydown", (event) => {
@@ -634,7 +628,7 @@ function handleGithubFileSelection(checkbox) {
   if (!checkbox.checked) {
     pendingUploads = pendingUploads.filter((item) => item.key !== key);
     renderPendingUploads();
-    apiLog("已从待上传列表移除：" + path);
+    apiLog("Removed from upload queue: " + path);
     return;
   }
 
@@ -653,14 +647,14 @@ function handleGithubFileSelection(checkbox) {
     });
   }
   renderPendingUploads();
-  apiLog("已加入待上传列表（尚未下载）：" + path);
+  apiLog("Added to upload queue (not downloaded yet): " + path);
 }
 
 function renderFiles(files, selected = []) {
   const root = $("fileList");
   root.textContent = "";
   if (!files.length) {
-    root.innerHTML = '<p class="hint">仓库中没有文件</p>';
+    root.innerHTML = '<p class="hint">No files in this repository</p>';
     return;
   }
   files.forEach((f, i) => {
@@ -692,11 +686,11 @@ async function getConfig() {
     branch: $("ghBranch").value.trim() || "main",
   };
   if (!config.owner || !config.repo) {
-    setStatus("请填写 Owner 和 Repo", true);
+    setStatus("Enter Owner and Repo", true);
     return null;
   }
   if (!ownerValid || !repoValid) {
-    setStatus("请先选择有效 Owner 和仓库", true);
+    setStatus("Select a valid Owner and repository first", true);
     return null;
   }
   return config;
@@ -725,7 +719,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   await refreshApiState();
 });
 $("saveConfigBtn").addEventListener("click", async () => {
-  if (!ownerValid || !repoValid) return setStatus("请先选择有效 Owner 和仓库", true);
+  if (!ownerValid || !repoValid) return setStatus("Select a valid Owner and repository first", true);
   const c = {
     ghToken: $("ghToken").value.trim(),
     ghOwner: $("ghOwner").value.trim(),
@@ -737,24 +731,24 @@ $("saveConfigBtn").addEventListener("click", async () => {
   $("githubConnectionArea").classList.remove("open");
   const githubToggle = document.querySelector('[data-open="githubConnectionArea"]');
   githubToggle?.setAttribute("aria-expanded", "false");
-  if (githubToggle) githubToggle.title = "显示 GitHub 连接配置";
-  setStatus("GitHub 配置已保存");
+  if (githubToggle) githubToggle.title = "Show GitHub connection settings";
+  setStatus("GitHub settings saved");
 });
 $("loadFilesBtn").addEventListener("click", async () => {
   const c = await getConfig();
   if (!c) return;
-  setStatus("正在读取仓库文件…");
+  setStatus("Reading repository files…");
   const r = await browser.runtime.sendMessage({ action: "GITHUB_GET_TREE", payload: c });
   if (!r.success) return setStatus(r.error, true);
   const selected = checkedItems().map((x) => x.path);
   renderFiles(r.files, selected);
   await browser.storage.local.set({ cachedFiles: r.files, selectedFiles: selected });
-  setStatus("已加载 " + r.files.length + " 个文件");
+  setStatus("Loaded " + r.files.length + " 个文件");
 });
 async function fetchStitchData() {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   if (!tab || !isStitchUrl(tab.url)) {
-    setStatus("当前标签页不是 Stitch", true);
+    setStatus("The current tab is not Stitch", true);
     return null;
   }
   await browser.scripting
@@ -762,7 +756,7 @@ async function fetchStitchData() {
     .catch(() => {});
   const r = await browser.tabs.sendMessage(tab.id, { action: "EXTRACT_FROM_STITCH" });
   if (!r || !r.success) {
-    setStatus(r?.error || "提取失败", true);
+    setStatus(r?.error || "Extraction failed", true);
     return null;
   }
   return r;
@@ -787,15 +781,15 @@ function bytesToBase64(buffer) {
 
 async function exportSelectedProjectItems() {
   const selected = projectExportItems.filter((item) => item.selected);
-  if (!selected.length) return setStatus("请先勾选要导出的 Stitch 产物", true);
+  if (!selected.length) return setStatus("Select Stitch assets to export first", true);
   const config = await getConfig();
   if (!config) return;
-  if (!config.token) return setStatus("导出到 GitHub 需要填写 Personal Access Token", true);
+  if (!config.token) return setStatus("A Personal Access Token is required to export to GitHub", true);
   const directory = ($("exportPath").value.trim() || "stitch-exports").replace(/^\/+|\/+$/g, "");
   const button = $("exportToGithubBtn");
   button.disabled = true;
   const originalText = button.textContent;
-  button.textContent = "正在导出…";
+  button.textContent = "Exporting…";
   let succeeded = 0;
   try {
     for (const item of selected) {
@@ -806,21 +800,21 @@ async function exportSelectedProjectItems() {
           base64Content = bytesToBase64(new TextEncoder().encode(item.content || "").buffer);
         } else {
           const response = await fetch(item.url);
-          if (!response.ok) throw new Error("下载产物失败：HTTP " + response.status);
+          if (!response.ok) throw new Error("Failed to download asset: HTTP " + response.status);
           base64Content = bytesToBase64(await response.arrayBuffer());
         }
         const result = await browser.runtime.sendMessage({
           action: "GITHUB_PUSH_FILE",
           payload: { ...config, path, base64Content, message: "Export Stitch artifact: " + path },
         });
-        if (!result || !result.success) throw new Error(result?.error || "GitHub 写入失败");
+        if (!result || !result.success) throw new Error(result?.error || "Failed to write to GitHub");
         succeeded++;
-        apiLog("导出成功：" + path);
+        apiLog("Exported successfully: " + path);
       } catch (error) {
-        apiLog("导出失败：" + path + " · " + (error.message || String(error)));
+        apiLog("Export failed: " + path + " · " + (error.message || String(error)));
       }
     }
-    setStatus("导出完成：成功 " + succeeded + " / " + selected.length + " 项", succeeded === selected.length ? false : true);
+    setStatus("Export complete: " + succeeded + " / " + selected.length + " items", succeeded === selected.length ? false : true);
   } finally {
     button.disabled = false;
     button.textContent = originalText;
@@ -834,7 +828,7 @@ $("refreshProjectExportBtn").addEventListener("click", async () => {
   const projectId = await resolveProjectId();
   if (!projectId) {
     const message =
-      "当前页面不是 Stitch 项目页面，请打开 Stitch 项目页面，或手动输入 Project ID";
+      "This tab is not a Stitch project page. Open a Stitch project page or enter the Project ID manually";
     if ($("authStatus")) $("authStatus").textContent = message;
     $("screensStatus").textContent = message;
     $("exportItemsStatus").textContent = message;
@@ -842,7 +836,7 @@ $("refreshProjectExportBtn").addEventListener("click", async () => {
   }
 
   exportListRequested = true;
-  $("refreshProjectExportBtn").textContent = "刷新列表";
+  $("refreshProjectExportBtn").textContent = "Refresh list";
   await refreshProjectScreens();
 });
 $("selectAllExportCheckbox").addEventListener("change", () => {
@@ -873,8 +867,8 @@ async function refreshApiState() {
   if (!r || !r.success) return;
   apiState = r;
   $("authStatus").textContent =
-    (r.hasApiKey ? "API Key 已保存" : "尚未配置 API Key") +
-    (r.projectId ? " · Project ID 已保存" : " · 尚未配置 Project ID");
+    (r.hasApiKey ? "API Key saved" : "API Key not configured") +
+    (r.projectId ? " · Project ID saved" : " · Project ID not configured");
   if (r.projectId && !$("projectIdInput").value) {
     $("projectIdInput").value = r.projectId;
   } else if (!r.projectId && !$("projectIdInput").value.trim()) {
@@ -883,7 +877,7 @@ async function refreshApiState() {
   // Display only a fixed mask; the real saved secret is never read back into the page.
   // Focusing the field clears the mask so a replacement key can be entered safely.
   const apiKeyInput = $("apiKeyInput");
-  apiKeyInput.placeholder = "输入新 Key 可替换已保存的 Key";
+  apiKeyInput.placeholder = "Enter a new key to replace the saved key";
   apiKeyInput.value = r.hasApiKey ? SAVED_API_KEY_MASK : "";
   updateConnectionStatus();
 }
@@ -905,11 +899,11 @@ function renderExportItems() {
     selectAllCheckbox.indeterminate = selectedCount > 0 && selectedCount < projectExportItems.length;
     selectAllCheckbox.disabled = projectExportItems.length === 0;
   }
-  $("exportItemsCount").textContent = selectedCount + " / " + projectExportItems.length + " 项已选";
+  $("exportItemsCount").textContent = selectedCount + " / " + projectExportItems.length + " selected";
   if (!projectExportItems.length) {
     const empty = document.createElement("p");
     empty.className = "hint";
-    empty.textContent = "没有可导出的产物；请检查项目是否包含可下载的 Screens 或文本资料";
+    empty.textContent = "No exportable assets. Check whether the project contains downloadable Screens or text materials";
     root.append(empty);
     return;
   }
@@ -924,7 +918,7 @@ function renderExportItems() {
     checkbox.type = "checkbox";
     checkbox.checked = items.length > 0 && items.every((item) => item.selected);
     checkbox.indeterminate = items.some((item) => item.selected) && !checkbox.checked;
-    checkbox.setAttribute("aria-label", "选择 " + title + " 下的全部产物");
+    checkbox.setAttribute("aria-label", "Select all assets under " + title + " ");
     checkbox.addEventListener("click", (event) => event.stopPropagation());
     checkbox.addEventListener("change", () => {
       items.forEach((item) => { item.selected = checkbox.checked; });
@@ -975,14 +969,14 @@ function renderExportItems() {
     screenGroups.get(screenId).push(item);
   });
   screenGroups.forEach((items) => {
-    const title = items[0].title.replace(/ · (HTML|截图)$/, "") || "未命名 Screen";
+    const title = items[0].title.replace(/ · (HTML|截图)$/, "") || "Untitled Screen";
     const screenFolder = createFolder(title, items, { open: true });
     items.forEach((item) => appendLeaf(screenFolder.children, item));
     screensFolder.children.append(screenFolder.folder);
   });
   root.append(screensFolder.folder);
 
-  const docsFolder = createFolder("设计参考资料", referenceItems, { open: true });
+  const docsFolder = createFolder("Design reference materials", referenceItems, { open: true });
   referenceItems.forEach((item) => appendLeaf(docsFolder.children, item));
   root.append(docsFolder.folder);
 }
@@ -990,11 +984,11 @@ function renderExportItems() {
 function renderReferenceDocs(docs) {
   const container = $("referenceDocsList");
   container.replaceChildren();
-  $("referenceDocsCount").textContent = docs.length + " 项";
+  $("referenceDocsCount").textContent = docs.length + " items";
   if (!docs.length) {
     const empty = document.createElement("p");
     empty.className = "hint";
-    empty.textContent = "项目中暂未查询到设计参考文本节点";
+    empty.textContent = "No design reference text nodes found in the project";
     container.append(empty);
     return;
   }
@@ -1003,7 +997,7 @@ function renderReferenceDocs(docs) {
     card.className = "reference-doc-card";
     const title = document.createElement("div");
     title.className = "reference-doc-title";
-    title.textContent = doc.title || "设计参考资料";
+    title.textContent = doc.title || "Design reference materials";
     const meta = document.createElement("div");
     meta.className = "reference-doc-meta";
     meta.textContent = (doc.type || "TEXT_INSTANCE") + (doc.id ? " · ID: " + doc.id : "");
@@ -1024,7 +1018,7 @@ function renderProjectScreens(screens) {
   if (!screens.length) {
     const empty = document.createElement("p");
     empty.className = "hint";
-    empty.textContent = "当前项目暂未查询到 Screens。若刚上传成功，可稍后刷新；Stitch 后端列表可能存在同步延迟。";
+    empty.textContent = "No Screens found in this project. If an upload just succeeded, refresh later; the Stitch backend list may be delayed.";
     container.append(empty);
     return;
   }
@@ -1044,12 +1038,12 @@ function renderProjectScreens(screens) {
     info.className = "screen-info";
     const title = document.createElement("div");
     title.className = "screen-title";
-    title.textContent = screen.title || "未命名 Screen";
+    title.textContent = screen.title || "Untitled Screen";
     const meta = document.createElement("div");
     meta.className = "screen-meta";
     meta.textContent =
       (screen.deviceType ? screen.deviceType + " · " : "") +
-      "Screen ID: " + (screen.screenId || "未知");
+      "Screen ID: " + (screen.screenId || "Unknown");
     info.append(title, meta);
     const links = document.createElement("div");
     links.className = "screen-links";
@@ -1057,14 +1051,14 @@ function renderProjectScreens(screens) {
     projectLink.href = "https://stitch.withgoogle.com/";
     projectLink.target = "_blank";
     projectLink.rel = "noopener noreferrer";
-    projectLink.textContent = "打开 Stitch";
+    projectLink.textContent = "Open Stitch";
     links.append(projectLink);
     if (isHttpsUrl(previewUrl)) {
       const previewLink = document.createElement("a");
       previewLink.href = previewUrl;
       previewLink.target = "_blank";
       previewLink.rel = "noopener noreferrer";
-      previewLink.textContent = "查看预览图";
+      previewLink.textContent = "View preview image";
       links.append(previewLink);
     }
     if (isHttpsUrl(screen.htmlUrl || "")) {
@@ -1072,7 +1066,7 @@ function renderProjectScreens(screens) {
       htmlLink.href = screen.htmlUrl;
       htmlLink.target = "_blank";
       htmlLink.rel = "noopener noreferrer";
-      htmlLink.textContent = "查看 HTML";
+      htmlLink.textContent = "View HTML";
       links.append(htmlLink);
     }
     info.append(links);
@@ -1084,20 +1078,20 @@ function renderProjectScreens(screens) {
 async function refreshProjectScreens() {
   const projectId = await resolveProjectId();
   if (!projectId) {
-    $("screensStatus").textContent = "请先填写并保存 Stitch Project ID";
-    $("exportItemsStatus").textContent = "请先填写并保存 Stitch Project ID";
+    $("screensStatus").textContent = "Enter and save the Stitch Project ID first";
+    $("exportItemsStatus").textContent = "Enter and save the Stitch Project ID first";
     return;
   }
   const button = $("refreshProjectExportBtn") || $("refreshScreensBtn");
   button.disabled = true;
-  button.textContent = "读取中…";
-  $("screensStatus").textContent = "正在读取 Stitch 项目屏幕列表…";
+  button.textContent = "Reading…";
+  $("screensStatus").textContent = "Reading Stitch project Screens…";
   try {
     const result = await browser.runtime.sendMessage({
       action: "API_LIST_SCREENS",
       payload: { projectId },
     });
-    if (!result || !result.success) throw new Error(result?.error || "读取 Screens 失败");
+    if (!result || !result.success) throw new Error(result?.error || "Failed to read Screens");
     renderProjectScreens(result.screens || []);
     renderReferenceDocs(result.referenceDocs || []);
     projectExportItems = [];
@@ -1105,37 +1099,37 @@ async function refreshProjectScreens() {
       const base = safeExportName(screen.title || screen.screenId || "screen");
       if (screen.htmlUrl) projectExportItems.push({
         id: "screen-html:" + screen.screenId, kind: "url", kindLabel: "Screen HTML",
-        title: (screen.title || "未命名 Screen") + " · HTML",
+        title: (screen.title || "Untitled Screen") + " · HTML",
         fileName: base + ".html", url: screen.htmlUrl, selected: false,
       });
       if (screen.screenshotUrl) projectExportItems.push({
-        id: "screen-image:" + screen.screenId, kind: "url", kindLabel: "Screen 截图",
-        title: (screen.title || "未命名 Screen") + " · 截图",
+        id: "screen-image:" + screen.screenId, kind: "url", kindLabel: "Screen screenshot",
+        title: (screen.title || "Untitled Screen") + " · 截图",
         fileName: base + ".png", url: screen.screenshotUrl, selected: false,
       });
     });
     (result.referenceDocs || []).forEach((doc, index) => {
-      const base = safeExportName(doc.title || "设计参考资料");
+      const base = safeExportName(doc.title || "Design reference materials");
       projectExportItems.push({
-        id: "reference:" + (doc.id || index), kind: "text", kindLabel: "设计参考资料",
-        title: doc.title || "设计参考资料", fileName: base + ".md",
+        id: "reference:" + (doc.id || index), kind: "text", kindLabel: "Design reference materials",
+        title: doc.title || "Design reference materials", fileName: base + ".md",
         content: doc.content || "", selected: false,
       });
     });
     renderExportItems();
     $("exportItemsStatus").textContent =
-      "项目 " + projectId + " · " + projectExportItems.length + " 个可导出文件（" +
-      (result.screens || []).length + " 个 Screens，" + (result.referenceDocs || []).length + " 份文本资料）";
+      "Project " + projectId + " · " + projectExportItems.length + " exportable files (" +
+      (result.screens || []).length + " Screens, " + (result.referenceDocs || []).length + " text materials)";
     $("screensStatus").textContent =
-      "项目 " + projectId + " · " + (result.referenceDocs || []).length + " 份设计参考资料 · " + (result.screens || []).length + " 个 Screens";
+      "Project " + projectId + " · " + (result.referenceDocs || []).length + " 份Design reference materials · " + (result.screens || []).length + " Screens";
     apiLog("已刷新项目屏幕列表，共 " + (result.screens || []).length + " 个");
   } catch (error) {
-    $("screensStatus").textContent = "读取失败：" + (error.message || String(error));
-    $("exportItemsStatus").textContent = "读取失败：" + (error.message || String(error));
-    apiLog("读取 Stitch 项目产物失败：" + (error.message || String(error)));
+    $("screensStatus").textContent = "Read failed: " + (error.message || String(error));
+    $("exportItemsStatus").textContent = "Read failed: " + (error.message || String(error));
+    apiLog("Failed to read Stitch project assets: " + (error.message || String(error)));
   } finally {
     button.disabled = false;
-    button.textContent = exportListRequested ? "刷新列表" : "加载列表";
+    button.textContent = exportListRequested ? "Refresh list" : "Load list";
   }
 }
 
@@ -1155,14 +1149,14 @@ $("saveApiBtn").addEventListener("click", async () => {
       projectId,
     },
   });
-  if (!r || !r.success) return apiLog("API 配置保存失败");
+  if (!r || !r.success) return apiLog("Failed to save API settings");
   // Refresh the fixed mask after saving; never display or retrieve the real secret.
-  apiLog("API 配置已保存；Key 以掩码显示");
+  apiLog("API settings saved; key is masked");
   await refreshApiState();
   $("stitchConnectionArea").classList.remove("open");
   const stitchToggle = document.querySelector('[data-open="stitchConnectionArea"]');
   stitchToggle?.setAttribute("aria-expanded", "false");
-  if (stitchToggle) stitchToggle.title = "显示 Stitch 连接配置";
+  if (stitchToggle) stitchToggle.title = "Show Stitch connection settings";
 });
 
 function escapeHtml(value) {
@@ -1199,7 +1193,7 @@ function normalizeUploadFile(fileName, mimeType, arrayBuffer, title) {
     };
   }
   if (!/\.(html?|png|jpe?g|webp)$/i.test(lower)) {
-    throw new Error("不支持的文件类型：" + fileName);
+    throw new Error("Unsupported file type: " + fileName);
   }
   return {
     fileName,
@@ -1227,27 +1221,27 @@ function arrayBufferToBase64(buffer) {
 }
 
 async function uploadDesignContextFiles(files, sourceLabel) {
-  if (!files.length) return apiLog("没有可导入的设计参考资料");
-  if (!apiState.hasApiKey) return apiLog("请先填写并保存 Stitch API Key");
+  if (!files.length) return apiLog("No design reference materials to import");
+  if (!apiState.hasApiKey) return apiLog("Enter and save the Stitch API Key first");
   const projectId = await resolveProjectId();
-  if (!projectId) return apiLog("未获取到 Project ID，请打开 Stitch 项目页面，或手动输入 Project ID");
-  apiLog("开始将 " + files.length + " 份资料作为设计上下文导入项目…");
+  if (!projectId) return apiLog("Project ID not found. Open a Stitch project page or enter the Project ID manually");
+  apiLog("Starting import of " + files.length + " files as design context…");
   const result = await browser.runtime.sendMessage({
     action: "API_UPLOAD_DESIGN_CONTEXT",
     payload: { projectId, files },
   });
   for (const item of result.results || []) {
     apiLog(
-      (item.status === "success" ? "设计上下文已导入 " : "设计上下文导入失败 ") +
+      (item.status === "success" ? "Design context imported: " : "Failed to import design context: ") +
       item.fileName +
-      (item.instanceId ? " · 文本节点 ID: " + item.instanceId : "") +
+      (item.instanceId ? " · Text node ID: " + item.instanceId : "") +
       (item.error ? " · " + item.error : "")
     );
   }
   if (!result.success) {
-    apiLog(sourceLabel + "设计上下文未全部导入" + (result.error ? " · " + result.error : ""));
+    apiLog(sourceLabel + "Not all design context files were imported" + (result.error ? " · " + result.error : ""));
   } else {
-    apiLog(sourceLabel + "设计上下文导入完成；资料作为画布文本节点保存，不会创建 HTML Screen");
+    apiLog(sourceLabel + "Design context import complete. Materials are saved as canvas text nodes; no HTML Screen is created");
   }
   await refreshProjectScreens();
   return Boolean(result && result.success);
@@ -1256,24 +1250,24 @@ async function uploadDesignContextFiles(files, sourceLabel) {
 
 async function uploadPreparedFiles(files, sourceLabel) {
   if (!files.length) return false;
-  if (!apiState.hasApiKey) { apiLog("请先填写并保存 Stitch API Key"); return false; }
+  if (!apiState.hasApiKey) { apiLog("Enter and save the Stitch API Key first"); return false; }
   const projectId = await resolveProjectId();
-  if (!projectId) { apiLog("未获取到 Project ID，请打开 Stitch 项目页面，或手动输入 Project ID"); return false; }
-  apiLog("开始上传 " + files.length + " 个文件到「随手记 App」…");
+  if (!projectId) { apiLog("Project ID not found. Open a Stitch project page or enter the Project ID manually"); return false; }
+  apiLog("Starting upload of " + files.length + " files to Stitch…");
   const result = await browser.runtime.sendMessage({
     action: "API_UPLOAD_FILES",
     payload: { projectId, files },
   });
   for (const item of result.results || []) {
     apiLog(
-      (item.status === "success" ? "成功 " : "失败 ") +
+      (item.status === "success" ? "Success: " : "Failed: ") +
       item.fileName +
       (item.screenId ? " · Screen ID: " + item.screenId : "") +
       (item.error ? " · " + item.error : "")
     );
   }
-  if (!result.success) apiLog(sourceLabel + "上传未全部成功");
-  else apiLog(sourceLabel + "上传完成");
+  if (!result.success) apiLog(sourceLabel + "Not all files were uploaded");
+  else apiLog(sourceLabel + "Upload complete");
   await refreshApiState();
   if (result.success) await refreshProjectScreens();
   return Boolean(result && result.success);
@@ -1285,7 +1279,7 @@ function getDefaultUploadType(fileName) {
   if (/\.(html?|png|jpe?g|webp)$/.test(name)) return "screen";
   return "unsupported";
 }
-const uploadTypeLabels = { context: "设计上下文", screen: "Screen", unsupported: "不支持" };
+const uploadTypeLabels = { context: "Design context", screen: "Screen", unsupported: "Unsupported" };
 let pendingUploads = [];
 function renderPendingUploads() {
   const root = $("pendingUploadList");
@@ -1294,7 +1288,7 @@ function renderPendingUploads() {
   if (!pendingUploads.length) {
     const empty = document.createElement("p");
     empty.className = "hint";
-    empty.textContent = "请从 GitHub 勾选文件后加入，或从 GitHub 勾选文件";
+    empty.textContent = "Select GitHub files to add them here";
     root.append(empty);
     return;
   }
@@ -1319,7 +1313,7 @@ function renderPendingUploads() {
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "btn-small";
-    remove.textContent = "移除";
+    remove.textContent = "Remove";
     remove.addEventListener("click", () => { pendingUploads.splice(index, 1); renderPendingUploads(); });
     row.append(name, select, remove);
     root.append(row);
@@ -1332,23 +1326,23 @@ function addPendingFiles(files, source) {
     pendingUploads.push({ ...file, key, source, uploadType: getDefaultUploadType(file.fileName) });
   }
   renderPendingUploads();
-  apiLog("已加入待上传列表；当前共 " + pendingUploads.length + " 个文件");
+  apiLog("Added to upload queue; total: " + pendingUploads.length + " 个文件");
 }
 async function downloadPendingGithubFiles(items) {
   const githubItems = items.filter((item) => item.source === "github" && !item.arrayBuffer);
   if (!githubItems.length) return items;
 
   const config = await getConfig();
-  if (!config) throw new Error("GitHub 配置无效，无法下载待上传文件");
+  if (!config) throw new Error("Invalid GitHub settings. Cannot download queued files");
 
-  apiLog("开始从 GitHub 批量读取 " + githubItems.length + " 个文件…");
+  apiLog("Reading files from GitHub: " + githubItems.length + " 个文件…");
   const results = await Promise.all(githubItems.map(async (item) => {
     const result = await browser.runtime.sendMessage({
       action: "GITHUB_GET_FILE",
       payload: { ...config, path: item.githubPath, sha: item.githubSha || "" },
     });
     if (!result || !result.success) {
-      throw new Error(item.githubPath + "： " + (result?.error || "下载失败"));
+      throw new Error(item.githubPath + "： " + (result?.error || "Download failed"));
     }
     return {
       key: item.key,
@@ -1365,24 +1359,24 @@ async function downloadPendingGithubFiles(items) {
 }
 
 async function uploadPendingFiles() {
-  if (!pendingUploads.length) return apiLog("待上传列表为空");
-  if (!apiState.hasApiKey) return apiLog("请先填写并保存 Stitch API Key");
+  if (!pendingUploads.length) return apiLog("Upload queue is empty");
+  if (!apiState.hasApiKey) return apiLog("Enter and save the Stitch API Key first");
   const projectId = await resolveProjectId();
-  if (!projectId) return apiLog("未获取到 Project ID，请打开 Stitch 项目页面，或手动输入 Project ID");
+  if (!projectId) return apiLog("Project ID not found. Open a Stitch project page or enter the Project ID manually");
 
   const supportedItems = pendingUploads.filter((item) => item.uploadType === "context" || item.uploadType === "screen");
   const unsupported = pendingUploads.filter((item) => item.uploadType === "unsupported");
-  if (unsupported.length) apiLog("跳过不支持的文件：" + unsupported.map((x) => x.fileName).join("、"));
-  if (!supportedItems.length) return apiLog("没有可上传的受支持文件");
+  if (unsupported.length) apiLog("Skipped unsupported files: " + unsupported.map((x) => x.fileName).join("、"));
+  if (!supportedItems.length) return apiLog("No supported files to upload");
 
   const button = $("uploadPendingBtn");
   button.disabled = true;
   const originalText = button.textContent;
-  button.textContent = "正在下载并上传…";
+  button.textContent = "Downloading and uploading…";
   try {
     // Fetch all selected GitHub files concurrently only after the upload button is pressed.
     const readyItems = await downloadPendingGithubFiles(supportedItems);
-    apiLog("GitHub 文件读取完成，开始上传 Stitch…");
+    apiLog("GitHub files retrieved. Starting upload to Stitch…");
 
     const contextItems = readyItems.filter((item) => item.uploadType === "context");
     const screenItems = readyItems.filter((item) => item.uploadType === "screen");
@@ -1392,21 +1386,21 @@ async function uploadPendingFiles() {
       const ok = await uploadDesignContextFiles(contextItems.map((item) => ({
         fileName: item.fileName,
         base64Content: arrayBufferToBase64(item.arrayBuffer),
-      })), "待上传列表");
+      })), "Upload queue");
       if (ok) completedKeys.push(...contextItems.map((item) => item.key));
     }
     if (screenItems.length) {
       const prepared = screenItems.map((item) =>
         normalizeUploadFile(item.fileName, item.mimeType || "", item.arrayBuffer, item.title || item.fileName)
       );
-      const ok = await uploadPreparedFiles(prepared, "待上传列表");
+      const ok = await uploadPreparedFiles(prepared, "Upload queue");
       if (ok) completedKeys.push(...screenItems.map((item) => item.key));
     }
 
     pendingUploads = pendingUploads.filter((item) => !completedKeys.includes(item.key));
     renderPendingUploads();
   } catch (error) {
-    apiLog("下载或上传待处理文件失败，文件仍保留在列表中：" + (error.message || String(error)));
+    apiLog("Failed to download or upload queued files. Files remain in the queue: " + (error.message || String(error)));
   } finally {
     button.disabled = false;
     button.textContent = originalText;
@@ -1468,7 +1462,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (trigger) {
         trigger.setAttribute("aria-expanded", String(isVisible));
         const service = id === "githubConnectionArea" ? "GitHub" : "Stitch";
-        trigger.title = (isVisible ? "隐藏 " : "显示 ") + service + " 连接配置";
+        trigger.title = (isVisible ? "Hide " : "Show ") + service + " connection settings";
       }
     });
   }
@@ -1485,7 +1479,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     executionLogVisible = Boolean(visible);
     if (executionLogSection) executionLogSection.hidden = !executionLogVisible;
     if (toggleExecutionLogItem) {
-      toggleExecutionLogItem.textContent = executionLogVisible ? "隐藏执行日志" : "显示执行日志";
+      toggleExecutionLogItem.textContent = executionLogVisible ? "Hide activity log" : "Show activity log";
       toggleExecutionLogItem.setAttribute("aria-pressed", String(executionLogVisible));
     }
     try {
