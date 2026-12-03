@@ -3,6 +3,8 @@ let apiState = {};
 const SAVED_API_KEY_MASK = "••••••••••••";
 const MAX_UPLOAD_FILE_BYTES = 25 * 1024 * 1024;
 let queueUploadInProgress = false;
+let queueUploadBaseCompleted = 0;
+let queueUploadTotal = 0;
 
 function updateUploadProgress(completed, total, label = "") {
   const progress = $("uploadProgress");
@@ -17,9 +19,13 @@ function updateUploadProgress(completed, total, label = "") {
 }
 
 browser.runtime.onMessage.addListener((message) => {
-  if (!message || message.action !== "API_UPLOAD_PROGRESS" || queueUploadInProgress) return undefined;
+  if (!message || message.action !== "API_UPLOAD_PROGRESS") return undefined;
   const payload = message.payload || {};
-  updateUploadProgress(payload.completed || 0, payload.total || 0, payload.fileName || "Uploading…");
+  const completed = queueUploadInProgress
+    ? queueUploadBaseCompleted + (payload.completed || 0)
+    : (payload.completed || 0);
+  const total = queueUploadInProgress ? queueUploadTotal : (payload.total || 0);
+  updateUploadProgress(completed, total, payload.fileName || "Uploading…");
   return undefined;
 });
 
@@ -606,6 +612,8 @@ async function uploadPendingFiles() {
   const originalText = button.textContent;
   button.textContent = "Downloading and uploading…";
   queueUploadInProgress = true;
+  queueUploadBaseCompleted = 0;
+  queueUploadTotal = uploadableItems.length;
   updateUploadProgress(0, uploadableItems.length, "Uploading…");
   try {
     const completedKeys = new Set();
@@ -620,6 +628,7 @@ async function uploadPendingFiles() {
       const screenItems = readyItems.filter((item) => item.uploadType === "screen");
 
       if (contextItems.length) {
+        queueUploadBaseCompleted = offset;
         const result = await uploadDesignContextFiles(contextItems.map((item) => ({
           clientId: item.key,
           fileName: item.fileName,
@@ -631,6 +640,7 @@ async function uploadPendingFiles() {
       }
 
       if (screenItems.length) {
+        queueUploadBaseCompleted = offset + contextItems.length;
         const prepared = screenItems.map((item) =>
           normalizeUploadFile(item.fileName, item.mimeType || "", item.arrayBuffer, item.title || item.fileName, item.key)
         );
@@ -657,6 +667,8 @@ async function uploadPendingFiles() {
     apiLog("Failed to process upload queue. Files not confirmed successful remain queued: " + (error.message || String(error)));
   } finally {
     queueUploadInProgress = false;
+    queueUploadBaseCompleted = 0;
+    queueUploadTotal = 0;
     button.disabled = false;
     button.textContent = originalText;
     updateUploadProgress(0, 0);
