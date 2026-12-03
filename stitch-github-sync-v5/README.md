@@ -53,9 +53,19 @@ Firefox 扩展：在 GitHub 与 Google Stitch 之间同步项目资料和设计�
 - `downloads`：将内容保存到本地。
 - `host_permissions`：访问 GitHub API、Stitch 与 Google API 域名。
 
+## 稳定性与文件限制
+
+- GitHub API 和 Stitch API 请求设置 30 秒超时；超时后会返回可读错误，避免界面无限等待。
+- 仓库和分支列表采用分页读取，最多读取 2,000 条；达到上限时会显示提示。
+- GitHub 递归文件树会检查 API 的 `truncated` 标记；如果 GitHub 截断了结果，界面会提示文件列表可能不完整。
+- 单个上传或导出文件限制为 25 MB，用于控制浏览器扩展的内存占用；超限文件会保留在上传队列中并显示提示。
+- 上传队列和 Stitch 产物导出显示当前进度；上传失败的文件不会自动从队列移除。
+- 本地下载创建的 Blob URL 会在下载完成/中断后释放，并设有兜底释放时间。
+- 导出 Stitch 产物时，只接受 HTTPS 的 Google Storage / Googleusercontent 下载地址，防止误请求非预期主机。
+
 ## 已知限制
 
-Stitch 页面 DOM 和文件注入方式可能变化；注入事件发送成功不代表页面一定接受文件。Screens 上传接口的权限、项目归属和账号配额仍需使用用户自己的 API Key 验证。
+Stitch 页面 DOM 和文件注入方式可能变化；注入事件发送成功不代表页面一定接受文件。Screens 上传接口的权限、项目归属和账号配额仍需使用用户自己的 API Key 验证。GitHub 仓库或分支超过 2,000 条时，当前列表只展示前 2,000 条；GitHub 递归文件树被截断时需要缩小目录范围后重新读取。
 
 ## 代码格式化（Prettier）
 
