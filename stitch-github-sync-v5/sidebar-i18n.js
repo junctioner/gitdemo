@@ -251,16 +251,16 @@ function translateUiText(value) {
     [/^Added to upload queue; total: (\d+) files$/, "已加入待上传列表；当前共 $1 个文件"],
     [/^Refreshed project Screens: (\d+)$/, "已刷新项目屏幕列表，共 $1 个"],
     [/^Request timed out after (\d+) seconds$/, "请求在 $1 秒后超时"],
-    [/^Skipped oversized file \\(25 MB limit\\): (.*)$/, "跳过超大文件（25 MB 限制）：$1"],
+    [/^Skipped oversized file \(25 MB limit\\): (.*)$/, "跳过超大文件（25 MB 限制）：$1"],
     [/^Uploading… · (.*)$/, "正在上传… · $1"],
     [/^Exporting… (.*)$/, "正在导出… $1"],
     [/^Uploading… · (.*)$/, "正在上传… · $1"],
-    [/^Loaded (\\d+) files · GitHub truncated this repository tree; the displayed file list may be incomplete\\. Load a smaller directory or use the GitHub web interface for the full tree\\.$/, "已加载 $1 个文件；GitHub 截断了文件树，当前列表可能不完整，请缩小目录范围或在 GitHub 网页中查看完整列表。"],
-    [/^Loaded (\\d+) (accessible|public) repositories; enter a keyword to filter · Repository list reached the 2,000-repository safety limit$/, "已加载 $1 个$2仓库；达到 2,000 个仓库的安全上限。"],
-    [/^✓ Loaded (\\d+) branches loaded; enter a keyword to filter · Branch list reached the 2,000-branch safety limit$/, "✓ 已加载 $1 个分支；达到 2,000 个分支的安全上限。"],
+    [/^Loaded (\d+) files · GitHub truncated this repository tree; the displayed file list may be incomplete\. Load a smaller directory or use the GitHub web interface for the full tree\.$/, "已加载 $1 个文件；GitHub 截断了文件树，当前列表可能不完整，请缩小目录范围或在 GitHub 网页中查看完整列表。"],
+    [/^Loaded (\d+) (accessible|public) repositories; enter a keyword to filter · Repository list reached the 2,000-repository safety limit$/, "已加载 $1 个$2仓库；达到 2,000 个仓库的安全上限。"],
+    [/^✓ Loaded (\d+) branches loaded; enter a keyword to filter · Branch list reached the 2,000-branch safety limit$/, "✓ 已加载 $1 个分支；达到 2,000 个分支的安全上限。"],
     [/^File exceeds the extension's 25 MB per-file upload limit: (.*)$/, "文件超过扩展设定的单文件 25 MB 上传上限：$1"],
     [/^File exceeds the extension's 25 MB per-file export limit$/, "文件超过扩展设定的单文件 25 MB 导出上限"],
-    [/^Skipped oversized file \\(25 MB limit\\): (.*)$/, "跳过超大文件（25 MB 限制）：$1"]
+    [/^Skipped oversized file \(25 MB limit\\): (.*)$/, "跳过超大文件（25 MB 限制）：$1"]
   ];
   for (const [pattern, replacement] of patterns) {
     if (pattern.test(value)) return value.replace(pattern, replacement);
