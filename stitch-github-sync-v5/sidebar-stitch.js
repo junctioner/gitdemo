@@ -11,7 +11,7 @@ function updateUploadProgress(completed, total, label = "") {
   progress.max = Math.max(1, total || 1);
   progress.value = Math.min(completed || 0, progress.max);
   const percent = total ? Math.round((completed / total) * 100) : 0;
-  text.textContent = (label ? label + " · " : "") + percent + "% (" + (completed || 0) + "/" + (total || 0) + ")";
+  text.textContent = "Uploading… · " + (label ? label + " · " : "") + percent + "% (" + (completed || 0) + "/" + (total || 0) + ")";
   progress.hidden = !total;
   text.hidden = !total;
 }
