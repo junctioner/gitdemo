@@ -263,6 +263,49 @@ function checkedItems() {
     sha: x.dataset.sha || "",
   }));
 }
+const githubFileLoadTokens = new Map();
+
+async function handleGithubFileSelection(checkbox) {
+  const path = checkbox.value;
+  const key = "github:" + path;
+  const token = (githubFileLoadTokens.get(path) || 0) + 1;
+  githubFileLoadTokens.set(path, token);
+
+  if (!checkbox.checked) {
+    pendingUploads = pendingUploads.filter((item) => item.key !== key);
+    renderPendingUploads();
+    apiLog("已从待上传列表移除：" + path);
+    return;
+  }
+
+  try {
+    const config = await getConfig();
+    if (!config) {
+      checkbox.checked = false;
+      return;
+    }
+    apiLog("正在读取 GitHub 文件：" + path);
+    const result = await browser.runtime.sendMessage({
+      action: "GITHUB_GET_FILE",
+      payload: { ...config, path, sha: checkbox.dataset.sha || "" },
+    });
+    if (githubFileLoadTokens.get(path) !== token || !checkbox.checked) return;
+    if (!result || !result.success) throw new Error(result?.error || "读取文件失败：" + path);
+
+    addPendingFiles([{
+      fileName: path,
+      title: path,
+      mimeType: "",
+      arrayBuffer: base64ToArrayBuffer(result.base64Content),
+    }], "github");
+  } catch (error) {
+    if (githubFileLoadTokens.get(path) === token) {
+      checkbox.checked = false;
+      apiLog("加入待上传列表失败：" + (error.message || String(error)));
+    }
+  }
+}
+
 function renderFiles(files, selected = []) {
   const root = $("fileList");
   root.textContent = "";
@@ -279,6 +322,7 @@ function renderFiles(files, selected = []) {
     cb.dataset.sha = f.sha || "";
     cb.id = "file_" + i;
     cb.checked = selected.includes(f.path);
+    cb.addEventListener("change", () => handleGithubFileSelection(cb));
     const label = document.createElement("label");
     label.htmlFor = cb.id;
     label.textContent = f.path;
@@ -797,32 +841,7 @@ async function uploadPendingFiles() {
     apiLog("上传待处理文件失败：" + (error.message || String(error)));
   }
 }
-$("addGithubFilesBtn").addEventListener("click", async () => {
-  try {
-    const config = await getConfig();
-    if (!config) return;
-    const selected = checkedItems();
-    if (!selected.length) return apiLog("请先在 GitHub 文件列表中勾选文件");
-    const files = [];
-    for (let i = 0; i < selected.length; i++) {
-      apiLog("从 GitHub 读取 " + (i + 1) + "/" + selected.length + "：" + selected[i].path);
-      const result = await browser.runtime.sendMessage({
-        action: "GITHUB_GET_FILE",
-        payload: { ...config, ...selected[i] },
-      });
-      if (!result || !result.success) throw new Error(result?.error || "读取失败：" + selected[i].path);
-      files.push({
-        fileName: selected[i].path,
-        title: selected[i].path,
-        mimeType: "",
-        arrayBuffer: base64ToArrayBuffer(result.base64Content),
-      });
-    }
-    addPendingFiles(files, "github");
-  } catch (error) {
-    apiLog("加入 GitHub 文件失败：" + (error.message || String(error)));
-  }
-});
+
 $("apiFileInput").addEventListener("change", async () => {
   try {
     const selected = Array.from($("apiFileInput").files);
