@@ -160,7 +160,8 @@ async function loadRepositories({ restoreSelection = false } = {}) {
       "Loaded " +
         availableRepos.length +
         (token ? " accessible repositories" : " public repositories") +
-        "; enter a keyword to filter"
+        "; enter a keyword to filter" +
+        (result.truncated ? " · " + result.warning : "")
     );
     updateDependencyState();
     if (restoreSelection) {
@@ -253,7 +254,9 @@ async function validateRepo(repoName, defaultBranch = "") {
   });
   setFieldStatus(
     "branchStatus",
-    "✓ Loaded " + branches.branches.length + " branches loaded; enter a keyword to filter"
+    "✓ Loaded " + branches.branches.length + " branches loaded; enter a keyword to filter" +
+      (branches.truncated ? " · " + branches.warning : ""),
+    Boolean(branches.truncated)
   );
   return true;
 }
@@ -330,6 +333,7 @@ function handleGithubFileSelection(checkbox) {
     pendingUploads.push({
       fileName: path,
       title: path,
+      size: Number(checkbox.dataset.size || 0),
       mimeType: "",
       arrayBuffer: null,
       githubPath: path,
@@ -357,6 +361,7 @@ function renderFiles(files, selected = []) {
     cb.type = "checkbox";
     cb.value = f.path;
     cb.dataset.sha = f.sha || "";
+    cb.dataset.size = String(f.size || 0);
     cb.id = "file_" + i;
     cb.checked = selected.includes(f.path);
     cb.addEventListener("change", () => handleGithubFileSelection(cb));
@@ -432,9 +437,12 @@ $("loadFilesBtn").addEventListener("click", async () => {
   if (!c) return;
   setStatus("Reading repository files…");
   const r = await browser.runtime.sendMessage({ action: "GITHUB_GET_TREE", payload: c });
-  if (!r.success) return setStatus(r.error, true);
+  if (!r || !r.success) return setStatus(r?.error || "Failed to read repository files", true);
   const selected = checkedItems().map((x) => x.path);
-  renderFiles(r.files, selected);
-  await browser.storage.local.set({ cachedFiles: r.files, selectedFiles: selected });
-  setStatus("Loaded " + r.files.length + " files");
+  renderFiles(r.files || [], selected);
+  await browser.storage.local.set({ cachedFiles: r.files || [], selectedFiles: selected });
+  setStatus(
+    "Loaded " + (r.files || []).length + " files" + (r.truncated ? " · " + r.warning : ""),
+    Boolean(r.truncated)
+  );
 });
