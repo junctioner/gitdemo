@@ -226,6 +226,7 @@ Object.assign(I18N, {
   "未检测到代码。请先在 Stitch 中生成并打开 Code View。":"No code detected. Generate content in Stitch and open Code View first."
 });
 Object.assign(I18N, {
+  "例如 designs/stitch-export":"e.g. designs/stitch-export",
   "✓ Owner 有效：":"✓ Valid Owner: ", 
   "从当前 Stitch 页面获取 Project ID 失败：":"Failed to get Project ID from the current Stitch page: ",
   "✓ 已选择：":"✓ Selected: ",
