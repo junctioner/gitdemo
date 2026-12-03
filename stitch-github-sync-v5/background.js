@@ -68,7 +68,7 @@ function fetchWithTimeout(url, options = {}, timeoutMs = 30000) {
         response[methodName] = (...args) => consume(...args)
           .catch((error) => {
             if (error && error.name === "AbortError") {
-              throw new Error("Request timed out after " + Math.round(timeoutMs / 1000) + " seconds");
+              throw new Error("Request timed out after " + Math.max(1, Math.ceil(timeoutMs / 1000)) + " seconds");
             }
             throw error;
           })
