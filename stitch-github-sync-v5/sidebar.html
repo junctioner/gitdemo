@@ -106,6 +106,8 @@
         </div>
         <div id="pendingUploadList" class="pending-upload-list"><p class="hint">Selected GitHub files are added to this list</p></div>
         <button id="uploadPendingBtn" class="btn-primary full" type="button">Upload selected files to Stitch</button>
+        <progress id="uploadProgress" class="operation-progress" max="1" value="0" hidden></progress>
+        <div id="uploadProgressText" class="operation-progress-text" hidden></div>
       </div>
       <div class="section-card">
         <div class="screens-toolbar">
@@ -141,6 +143,8 @@
         <small class="hint">Selected assets are named by type and saved here. Defaults to stitch-exports if left empty.</small>
       </div>
       <button id="exportToGithubBtn" class="btn-primary full" type="button">Export selected assets to GitHub</button>
+      <progress id="exportProgress" class="operation-progress" max="1" value="0" hidden></progress>
+      <div id="exportProgressText" class="operation-progress-text" hidden></div>
     </section>
 
     <section id="executionLogSection" class="section-card" aria-label="Activity log">
