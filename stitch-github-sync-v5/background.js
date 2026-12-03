@@ -192,8 +192,10 @@ async function listUserRepos({ token, owner }) {
       { headers }
     );
     if (probe.status === 404) {
+      await probe.body?.cancel?.();
       endpoint = `https://api.github.com/orgs/${encodedOwner}/repos`;
     } else if (!probe.ok) {
+      await probe.body?.cancel?.();
       throw new Error(`GitHub API ${probe.status}: ${probe.statusText}`);
     } else {
       await probe.body?.cancel?.();
@@ -288,7 +290,10 @@ async function pushFileToRepo({ token, owner, repo, path, content, base64Content
       headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" },
     });
     if (check.ok) sha = (await check.json()).sha;
-    else if (check.status !== 404) throw new Error(`Failed to check target file: HTTP ${check.status}`);
+    else {
+      await check.body?.cancel?.();
+      if (check.status !== 404) throw new Error(`Failed to check target file: HTTP ${check.status}`);
+    }
     let encodedContent = base64Content;
     if (!encodedContent) {
       const bytes = new TextEncoder().encode(content || "");
